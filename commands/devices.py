@@ -24,17 +24,57 @@ import argparse
 def configure_parser(parser):
     sub = parser.add_subparsers(dest="sub_sub_command", help="Sub commands")
     devices_add = sub.add_parser("add", help="Add a device")
-    devices_details = sub.add_parser("details", help="Show device details")
-    devices_details.add_argument("name", help="Name of the device")
+
+    devices_config = sub.add_parser("config", help="Device configuration")
+
+    # "add"
+    devices_config.add_argument("hostname", help="Hostname of the device")
+    devices_config.add_argument("--raw", action="store_true", default=False,
+                                help="Return the raw configuration. "
+                                     "By default configuration is returned "
+                                     "after the template rendering")
+
+    # "details"
+    devices_details = sub.add_parser("details", help="Details of a device")
+    devices_details.add_argument("hostname", help="Hostname of the device")
+
+    # "list"
     devices_list = sub.add_parser("list", help="List available devices")
+
+    # "update"
+    devices_update = sub.add_parser("update", help="Update device properties")
+    devices_update.add_argument("hostname",
+                                help="Hostname of the device")
+    devices_update.add_argument("--description", default=None,
+                                help="Update the description")
+    display = devices_update.add_mutually_exclusive_group()
+    display.add_argument("--public", default=None, action="store_true",
+                         help="Make the device public")
+    display.add_argument("--private", dest="public", action="store_false",
+                         help="Make the device private")
+    devices_update.add_argument("--status", default=None,
+                                choices=["OFFLINE", "IDLE", "RUNNING",
+                                         "OFFLINING", "RETIRED", "RESERVED"],
+                                help="Update the device status")
+    devices_update.add_argument("--health", default=None,
+                                choices=["UNKNOWN", "PASS", "FAIL", "LOOPING"],
+                                help="Update the device health status")
+    devices_update.add_argument("--worker", default=None,
+                                help="Update the worker")
 
 
 def help():
     return "Manage devices"
 
 
+def handle_config(proxy, options):
+    config = proxy.scheduler.devices.config(options.hostname,
+                                            options.raw)
+    print(config)
+
+
 def handle_details(proxy, options):
-    device = proxy.scheduler.devices.details(options.name)
+    device = proxy.scheduler.devices.details(options.hostname)
     print("name        : %s" % device["hostname"])
     print("device-type : %s" % device["device_type"])
     print("status      : %s" % device["status"])
@@ -55,10 +95,24 @@ def handle_list(proxy, options):
         print(device)
 
 
+def handle_update(proxy, options):
+    proxy.scheduler.devices.update(options.hostname,
+                                   options.status,
+                                   options.health,
+                                   options.description,
+                                   options.worker,
+                                   options.public)
+
+
 def handle(proxy, options):
     if options.sub_sub_command == "add":
         handle_add(proxy, options)
+    elif options.sub_sub_command == "config":
+        handle_config(proxy, options)
     elif options.sub_sub_command == "details":
         handle_details(proxy, options)
+    elif options.sub_sub_command == "update":
+        handle_update(proxy, options)
     else:
+        # Fallback to "list"
         handle_list(proxy, options)
