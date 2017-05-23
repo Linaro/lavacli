@@ -24,23 +24,24 @@ import argparse
 def configure_parser(parser):
     sub = parser.add_subparsers(dest="sub_sub_command", help="Sub commands")
     workers_add = sub.add_parser("add", help="Add a worker")
-    workers_add.add_argument("name", type=str, help="Name of the worker")
+    workers_add.add_argument("hostname", type=str,
+                             help="Hostname of the worker")
     workers_add.add_argument("--description", type=str, default=None,
                              help="Worker description")
     workers_add.add_argument("--disabled", action="store_true",
                              default=False, help="Create a disabled worker")
 
-    workers_details = sub.add_parser("details", help="Show worker details")
-    workers_details.add_argument("name", help="Name of the worker")
+    workers_details = sub.add_parser("details", help="Details of a worker")
+    workers_details.add_argument("hostname", help="Hostname of the worker")
 
     workers_list = sub.add_parser("list", help="List workers")
 
-    set_parser = sub.add_parser("set", help="Set worker properties")
-    set_parser.add_argument("name", type=str,
-                            help="Name of the worker")
-    set_parser.add_argument("--description", type=str, default=None,
-                            help="Worker description")
-    display = set_parser.add_mutually_exclusive_group()
+    update_parser = sub.add_parser("update", help="Update worker properties")
+    update_parser.add_argument("hostname", type=str,
+                               help="Hostname of the worker")
+    update_parser.add_argument("--description", type=str, default=None,
+                               help="Worker description")
+    display = update_parser.add_mutually_exclusive_group()
     display.add_argument("--disable", action="store_false",
                          default=None, dest="display",
                          help="Disable the worker")
@@ -54,13 +55,13 @@ def help():
 
 
 def handle_add(proxy, options):
-    ret = proxy.scheduler.workers.add(options.name,
+    ret = proxy.scheduler.workers.add(options.hostname,
                                       options.description,
                                       options.disabled)
 
 
 def handle_details(proxy, options):
-    worker = proxy.scheduler.workers.details(options.name)
+    worker = proxy.scheduler.workers.details(options.hostname)
     print("hostname    : %s" % worker["hostname"])
     print("description : %s" % worker["description"])
     print("master      : %s" % worker["master"])
@@ -75,10 +76,10 @@ def handle_list(proxy, options):
         print(worker)
 
 
-def handle_set(proxy, options):
-    proxy.scheduler.workers.set(options.name,
-                                options.description,
-                                not options.display)
+def handle_update(proxy, options):
+    proxy.scheduler.workers.update(options.hostname,
+                                   options.description,
+                                   not options.display)
 
 
 def handle(proxy, options):
@@ -86,8 +87,8 @@ def handle(proxy, options):
         handle_add(proxy, options)
     elif options.sub_sub_command == "details":
         handle_details(proxy, options)
-    elif options.sub_sub_command == "set":
-        handle_set(proxy, options)
+    elif options.sub_sub_command == "update":
+        handle_update(proxy, options)
     else:
         # Fallback to "list"
         handle_list(proxy, options)
