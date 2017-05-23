@@ -22,7 +22,11 @@ import argparse
 
 import xmlrpc.client
 
-from commands import devices, device_types
+from commands import (
+    devices,
+    device_types,
+    workers
+)
 
 
 def parser(commands):
@@ -42,7 +46,8 @@ def parser(commands):
 
 def main():
     commands = {"devices": devices,
-                "device-types": device_types}
+                "device-types": device_types,
+                "workers": workers}
 
     # Parse the command line
     options = parser(commands).parse_args()
