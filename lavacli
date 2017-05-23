@@ -54,7 +54,9 @@ def main():
 
     # Connect to the RPC endpoint
     try:
-        with xmlrpc.client.ServerProxy(options.uri) as proxy:
+        # allow_none is True because the server does support it (lava-server is
+        # written in python)
+        with xmlrpc.client.ServerProxy(options.uri, allow_none=True) as proxy:
             commands[options.sub_command].handle(proxy, options)
     except xmlrpc.client.Error as exc:
         print("Unable to call '%s.%s': %s" % (options.sub_command,
