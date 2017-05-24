@@ -29,14 +29,22 @@ def configure_parser(parser):
     workers_add.add_argument("--disabled", action="store_true",
                              default=False, help="Create a disabled worker")
 
-    workers_details = sub.add_parser("details", help="Details of a worker")
-    workers_details.add_argument("hostname", help="Hostname of the worker")
-
-    workers_list = sub.add_parser("list", help="List workers")
-
+    # "add"
     update_parser = sub.add_parser("update", help="Update worker properties")
     update_parser.add_argument("hostname", type=str,
                                help="Hostname of the worker")
+
+    # "config"
+    # TODO: get and set the configuration in /etc/lava-server/dispatcher.d/
+
+    # "details"
+    workers_details = sub.add_parser("details", help="Details of a worker")
+    workers_details.add_argument("hostname", help="Hostname of the worker")
+
+    # "list"
+    workers_list = sub.add_parser("list", help="List workers")
+
+    # "update"
     update_parser.add_argument("--description", type=str, default=None,
                                help="Worker description")
     display = update_parser.add_mutually_exclusive_group()
