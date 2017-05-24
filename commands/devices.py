@@ -21,16 +21,17 @@
 
 def configure_parser(parser):
     sub = parser.add_subparsers(dest="sub_sub_command", help="Sub commands")
-    devices_add = sub.add_parser("add", help="Add a device")
-
-    devices_config = sub.add_parser("config", help="Device configuration")
 
     # "add"
+    devices_add = sub.add_parser("add", help="Add a device")
+
+    # "config"
+    devices_config = sub.add_parser("config", help="Device configuration")
     devices_config.add_argument("hostname", help="Hostname of the device")
     devices_config.add_argument("--raw", action="store_true", default=False,
                                 help="Return the raw configuration. "
-                                     "By default configuration is returned "
-                                     "after the template rendering")
+                                     "By default the template is rendered.")
+    # TODO: set the device configuration
 
     # "details"
     devices_details = sub.add_parser("details", help="Details of a device")
@@ -38,6 +39,17 @@ def configure_parser(parser):
 
     # "list"
     devices_list = sub.add_parser("list", help="List available devices")
+
+    # "tags"
+    devices_tags = sub.add_parser("tags", help="Manage tags")
+    tags_sub = devices_tags.add_subparsers(dest="sub_sub_sub_command",
+                                           help="Sub commands")
+    tags_add = tags_sub.add_parser("add", help="Add a tag")
+    tags_add.add_argument("hostname", help="Hostname of the device")
+    tags_add.add_argument("tag", help="Name of the tag")
+    tags_rm = tags_sub.add_parser("rm", help="Remove a tag")
+    tags_rm.add_argument("hostname", help="Hostname of the device")
+    tags_rm.add_argument("tag", help="Name of the tag")
 
     # "update"
     devices_update = sub.add_parser("update", help="Update device properties")
@@ -84,6 +96,7 @@ def handle_details(proxy, options):
     print("device-dict : %s" % bool(device["device_dict"]))
     print("worker      : %s" % device["worker"])
     print("current job : %s" % device["current_job"])
+    print("tags        : %s" % device["tags"])
 
 
 def handle_list(proxy, options):
@@ -92,6 +105,15 @@ def handle_list(proxy, options):
         # TODO: improve printing
         print(device)
 
+
+def handle_tags(proxy, options):
+    if options.sub_sub_sub_command == "add":
+        proxy.scheduler.devices.tags.add(options.hostname, options.tag)
+    elif options.sub_sub_sub_command == "rm":
+        proxy.scheduler.devices.tags.rm(options.hostname, options.tag)
+    else:
+        # TODO; print an error
+        pass
 
 def handle_update(proxy, options):
     proxy.scheduler.devices.update(options.hostname,
@@ -109,6 +131,8 @@ def handle(proxy, options):
         handle_config(proxy, options)
     elif options.sub_sub_command == "details":
         handle_details(proxy, options)
+    elif options.sub_sub_command == "tags":
+        handle_tags(proxy, options)
     elif options.sub_sub_command == "update":
         handle_update(proxy, options)
     else:
