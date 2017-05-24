@@ -56,12 +56,14 @@ def main():
     try:
         # allow_none is True because the server does support it (lava-server is
         # written in python)
-        with xmlrpc.client.ServerProxy(options.uri, allow_none=True) as proxy:
-            commands[options.sub_command].handle(proxy, options)
+        proxy = xmlrpc.client.ServerProxy(options.uri, allow_none=True)
+        commands[options.sub_command].handle(proxy, options)
     except xmlrpc.client.Error as exc:
         print("Unable to call '%s.%s': %s" % (options.sub_command,
                                             options.sub_sub_command,
                                             str(exc)))
+    except ConnectionError as exc:
+        print("Unable to connect to '%s': %s" % (options.uri, str(exc)))
 
 
 if __name__ == '__main__':
