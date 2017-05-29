@@ -26,6 +26,24 @@ def configure_parser(parser):
 
     # "add"
     devices_add = sub.add_parser("add", help="Add a device")
+    devices_add.add_argument("hostname", help="Hostname of the device")
+    devices_add.add_argument("--type", required=True, help="Device-type")
+    devices_add.add_argument("--worker", required=True, help="Worker hostname")
+
+    owner = devices_add.add_mutually_exclusive_group()
+    owner.add_argument("--user", default=None, help="Device owner")
+    owner.add_argument("--group", default=None, help="Device owner")
+
+    devices_add.add_argument("--status", default=None,
+                             choices=["OFFLINE", "IDLE", "RUNNING",
+                                      "OFFLINING", "RETIRED", "RESERVED"],
+                             help="Update the device status")
+    devices_add.add_argument("--health", default=None,
+                             choices=["UNKNOWN", "PASS", "FAIL", "LOOPING"],
+                             help="Update the device health status")
+
+    devices_add.add_argument("--private", action="store_true", default=False,
+                             help="Private device, public by default")
 
     # "config"
     devices_config = sub.add_parser("config", help="Device configuration")
@@ -93,8 +111,10 @@ def help():
 
 
 def handle_add(proxy, options):
-    # TODO: handle add!
-    pass
+    proxy.scheduler.devices.add(options.hostname, options.type,
+                                options.worker, options.user,
+                                options.group, not options.private,
+                                options.status, options.health)
 
 
 def handle_config(proxy, options):
