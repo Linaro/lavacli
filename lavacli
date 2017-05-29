@@ -25,6 +25,7 @@ import xmlrpc.client
 from commands import (
     devices,
     device_types,
+    jobs,
     tags,
     workers
 )
@@ -48,6 +49,7 @@ def parser(commands):
 def main():
     commands = {"devices": devices,
                 "device-types": device_types,
+                "jobs": jobs,
                 "tags": tags,
                 "workers": workers}
 
