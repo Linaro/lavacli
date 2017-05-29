@@ -21,11 +21,26 @@
 
 def configure_parser(parser):
     sub = parser.add_subparsers(dest="sub_sub_command", help="Sub commands")
-    dt_add = sub.add_parser("add", help="Add a device type")
 
+    # "add"
+    dt_add = sub.add_parser("add", help="Add a device type")
+    dt_add.add_argument("name", help="Name of the device-type")
+    dt_add.add_argument("--description", default=None,
+                        help="Device-type description")
+    dt_add.add_argument("--owners-only", action="store_true", default=False,
+                        help="Devices are only visible to owners")
+    dt_health = dt_add.add_argument_group("health check")
+    dt_health.add_argument("--health-frequency", default=24,
+                           help="How often to run health checks.")
+    dt_health.add_argument("--health-denominator", default="hours",
+                           choices=["hours", "jobs"],
+                           help="Initiate health checks by hours or by jobs.")
+
+    # "details"
     dt_details = sub.add_parser("details", help="Show device-type details")
     dt_details.add_argument("name", help="Name of the device-type")
 
+    # "list"
     dt_list = sub.add_parser("list", help="List available device-types")
     dt_list.add_argument("--all", "-a", dest="show_all",
                          default=False, action="store_true",
@@ -35,6 +50,10 @@ def configure_parser(parser):
 
 def help():
     return "Manage device-types"
+
+
+def handle_add(proxy, options):
+    pass
 
 
 def handle_details(proxy, options):
