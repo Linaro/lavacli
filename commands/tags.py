@@ -41,7 +41,7 @@ def help():
 
 
 def handle_add(proxy, options):
-    pass
+    proxy.scheduler.tags.add(options.tag, options.description)
 
 
 def handle_list(proxy, options):
@@ -52,7 +52,7 @@ def handle_list(proxy, options):
 
 
 def handle_rm(proxy, options):
-    pass
+    proxy.scheduler.tags.rm(options.tag)
 
 
 def handle(proxy, options):
