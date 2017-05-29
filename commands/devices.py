@@ -18,6 +18,8 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
+import argparse
+
 
 def configure_parser(parser):
     sub = parser.add_subparsers(dest="sub_sub_command", help="Sub commands")
@@ -27,18 +29,27 @@ def configure_parser(parser):
 
     # "config"
     devices_config = sub.add_parser("config", help="Device configuration")
-    devices_config.add_argument("hostname", help="Hostname of the device")
-    devices_config.add_argument("--raw", action="store_true", default=False,
-                                help="Return the raw configuration. "
-                                     "By default the template is rendered.")
-    # TODO: set the device configuration
+    config_sub = devices_config.add_subparsers(dest="sub_sub_sub_command",
+                                               help="Sub commands")
+    config_get = config_sub.add_parser("get",
+                                       help="Get the device configuration")
+    config_get.add_argument("hostname", help="Hostname of the device")
+    config_get.add_argument("--raw", action="store_true", default=False,
+                            help="Return the raw configuration. "
+                                 "By default the template is rendered.")
+
+    config_set = config_sub.add_parser("set",
+                                       help="Set the device configuration")
+    config_set.add_argument("hostname", help="Hostname of the device")
+    config_set.add_argument("config", type=argparse.FileType('r'),
+                            help="Configuration file")
 
     # "details"
     devices_details = sub.add_parser("details", help="Details of a device")
     devices_details.add_argument("hostname", help="Hostname of the device")
 
     # "list"
-    devices_list = sub.add_parser("list", help="List available devices")
+    sub.add_parser("list", help="List available devices")
 
     # "tags"
     devices_tags = sub.add_parser("tags", help="Manage tags")
@@ -47,6 +58,10 @@ def configure_parser(parser):
     tags_add = tags_sub.add_parser("add", help="Add a tag")
     tags_add.add_argument("hostname", help="Hostname of the device")
     tags_add.add_argument("tag", help="Name of the tag")
+
+    tags_list = tags_sub.add_parser("list", help="List tags")
+    tags_list.add_argument("hostname", help="Hostname of the device")
+
     tags_rm = tags_sub.add_parser("rm", help="Remove a tag")
     tags_rm.add_argument("hostname", help="Hostname of the device")
     tags_rm.add_argument("tag", help="Name of the tag")
@@ -77,10 +92,20 @@ def help():
     return "Manage devices"
 
 
+def handle_add(proxy, options):
+    # TODO: handle add!
+    pass
+
+
 def handle_config(proxy, options):
-    config = proxy.scheduler.devices.config(options.hostname,
-                                            options.raw)
-    print(config)
+    if options.sub_sub_sub_command == "get":
+        config = proxy.scheduler.devices.get_config(options.hostname,
+                                                    options.raw)
+        print(config)
+    else:
+        config = options.config.read()
+        proxy.scheduler.devices.set_config(options.hostname,
+                                           config)
 
 
 def handle_details(proxy, options):
@@ -112,8 +137,8 @@ def handle_tags(proxy, options):
     elif options.sub_sub_sub_command == "rm":
         proxy.scheduler.devices.tags.rm(options.hostname, options.tag)
     else:
-        # TODO; print an error
-        pass
+        print(proxy.scheduler.devices.tags.list(options.hostname))
+
 
 def handle_update(proxy, options):
     proxy.scheduler.devices.update(options.hostname,
