@@ -18,6 +18,8 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
+import argparse
+
 
 def configure_parser(parser):
     sub = parser.add_subparsers(dest="sub_sub_command", help="Sub commands")
@@ -27,6 +29,8 @@ def configure_parser(parser):
     dt_add.add_argument("name", help="Name of the device-type")
     dt_add.add_argument("--description", default=None,
                         help="Device-type description")
+    dt_add.add_argument("--hide", dest="display", action="store_false",
+                        default=True, help="Device is hidden in the UI")
     dt_add.add_argument("--owners-only", action="store_true", default=False,
                         help="Devices are only visible to owners")
     dt_health = dt_add.add_argument_group("health check")
@@ -35,6 +39,23 @@ def configure_parser(parser):
     dt_health.add_argument("--health-denominator", default="hours",
                            choices=["hours", "jobs"],
                            help="Initiate health checks by hours or by jobs.")
+
+    # "config"
+    devices_config = sub.add_parser("config", help="Device-type configuration")
+    dt_sub = devices_config.add_subparsers(dest="sub_sub_sub_command",
+                                           help="Sub commands")
+    dt_get = dt_sub.add_parser("get",
+                               help="Get the device-type configuration")
+    dt_get.add_argument("name", help="Name of the device-type")
+    dt_get.add_argument("--raw", action="store_true", default=False,
+                        help="Return the raw configuration. "
+                             "By default the template is rendered.")
+
+    dt_set = dt_sub.add_parser("set",
+                               help="Set the device-type configuration")
+    dt_set.add_argument("name", help="Name of the device-type")
+    dt_set.add_argument("config", type=argparse.FileType('r'),
+                        help="Configuration file")
 
     # "details"
     dt_details = sub.add_parser("details", help="Show device-type details")
@@ -53,6 +74,13 @@ def help():
 
 
 def handle_add(proxy, options):
+    proxy.scheduler.device_types.add(options.name, options.description,
+                                     options.display, options.owners_only,
+                                     options.health_frequency,
+                                     options.health_denominator)
+
+
+def handle_config(proxy, options):
     pass
 
 
@@ -61,7 +89,7 @@ def handle_details(proxy, options):
     print("name            : %s" % dt["name"])
     print("description     : %s" % dt["description"])
     print("display         : %s" % dt["display"])
-    print("public          : %s" % dt["owners_only"])
+    print("owners only     : %s" % dt["owners_only"])
     print("health disabled : %s" % dt["health_disabled"])
     print("aliases         : %s" % dt["aliases"])
     print("devices         : %s" % dt["devices"])
@@ -77,6 +105,8 @@ def handle_list(proxy, options):
 def handle(proxy, options):
     if options.sub_sub_command == "add":
         handle_add(proxy, options)
+    elif options.sub_sub_command == "config":
+        handle_config(proxy, options)
     elif options.sub_sub_command == "details":
         handle_details(proxy, options)
     else:
