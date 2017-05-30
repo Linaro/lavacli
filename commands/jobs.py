@@ -18,6 +18,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
+import sys
 import time
 import yaml
 
@@ -25,52 +26,105 @@ import yaml
 def configure_parser(parser):
     sub = parser.add_subparsers(dest="sub_sub_command", help="Sub commands")
 
+    # "details"
+    jobs_details = sub.add_parser("details", help="Job details")
+    jobs_details.add_argument("job_id", help="Job id")
+
+    # "list"
+    jobs_list = sub.add_parser("list", help="List jobs")
+    jobs_list.add_argument("--limit", type=int, default=10,
+                           help="Limit to N jobs")
+
+    # "logs"
     jobs_logs = sub.add_parser("logs", help="Get logs")
     jobs_logs.add_argument("job_id", help="Job id")
     jobs_logs.add_argument("--no-follow", default=False, action="store_true",
                            help="Do not keep polling until the end of the job")
     jobs_logs.add_argument("--polling", default=5, type=int,
                            help="Polling in seconds, 5s by default")
+    jobs_logs.add_argument("--raw", default=False, action="store_true",
+                           help="Print raw logs")
 
 
 def help():
     return "Manage jobs"
 
 
-# Shell colors
-COLORS = {"exception": "\033[1;31m]",
-          "error": "\033[1;31m",
-          "warning": "\033[1;33m",
-          "info": "\033[1;37m",
-          "debug": "",
-          "target": "\033[32m",
-          "kbd": "\033[0;35m",
-          "results": "\033[1;34m"}
-COLORS_END = "\033[0m"
+def handle_details(proxy, options):
+    job = proxy.scheduler.jobs.details(options.job_id)
+    print("id          : %s" % job["id"])
+    print("description : %s" % job["description"])
+    print("submitter   : %s" % job["submitter"])
+    print("device-type : %s" % job["device_type"])
+    print("device      : %s" % job["device"])
+    print("health-check: %s" % job["health_check"])
+    print("status      : %s" % job["status"])
+    print("pipeline    : %s" % job["pipeline"])
+    print("tags        : %s" % str(job["tags"]))
+    print("visibility  : %s" % job["visibility"])
+    print("submit time : %s" % job["submit_time"])
+    print("start time  : %s" % job["start_time"])
+    print("end time    : %s" % job["end_time"])
 
 
-def print_logs(logs):
-    for line in logs:
-        timestamp = line["dt"].split(".")[0]
-        level = line["lvl"]
-        if isinstance(line["msg"], dict) and "sending" in line["msg"].keys():
-            level = "kbd"
-            msg = str(line["msg"]["sending"])
-        else:
-            msg = str(line["msg"])
-        msg = msg.rstrip("\n")
+def handle_list(proxy, options):
+    jobs = proxy.scheduler.jobs.list(options.limit)
+    for job in jobs:
+        print(job)
 
-        print("\033[1;30m" + timestamp + "\033[0m " +
-              COLORS[level] + msg + COLORS_END)
+
+def print_logs(logs, raw, colors):
+    if raw:
+        for line in logs:
+            print(line)
+    else:
+        for line in logs:
+            timestamp = line["dt"].split(".")[0]
+            level = line["lvl"]
+            if isinstance(line["msg"], dict) and \
+               "sending" in line["msg"].keys():
+                level = "kbd"
+                msg = str(line["msg"]["sending"])
+            else:
+                msg = str(line["msg"])
+            msg = msg.rstrip("\n")
+
+            print(colors["dt"] + timestamp + colors["end"] + " " +
+                  colors[level] + msg + colors["end"])
 
 
 def handle_logs(proxy, options):
+    # Shell colors
+    if sys.stdout.isatty():
+        colors = {"exception": "\033[1;31m]",
+                  "error": "\033[1;31m",
+                  "warning": "\033[1;33m",
+                  "info": "\033[1;37m",
+                  "debug": "",
+                  "target": "\033[32m",
+                  "kbd": "\033[0;35m",
+                  "results": "\033[1;34m",
+                  "dt": "\033[1;30m",
+                  "end": "\033[0m"}
+    else:
+        colors = {"exception": "",
+                  "error": "",
+                  "warning": "",
+                  "info": "",
+                  "debug": "",
+                  "target": "",
+                  "kbd": "",
+                  "results": "",
+                  "dt": "",
+                  "end": ""}
+
+    # Loop
     lines = 0
     while True:
         (finished, data) = proxy.scheduler.jobs.logs(options.job_id, lines)
         logs = yaml.load(str(data), Loader=yaml.CLoader)
         if logs:
-            print_logs(logs)
+            print_logs(logs, options.raw, colors)
             lines += len(logs)
         # Loop only if the job is not finished
         if finished or options.no_follow:
@@ -81,5 +135,9 @@ def handle_logs(proxy, options):
 
 
 def handle(proxy, options):
-    if options.sub_sub_command == "logs":
+    if options.sub_sub_command == "details":
+        handle_details(proxy, options)
+    elif options.sub_sub_command == "logs":
         handle_logs(proxy, options)
+    else:
+        handle_list(proxy, options)
