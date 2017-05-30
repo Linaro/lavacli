@@ -48,13 +48,14 @@ def load_config(identity):
 
 
 def parser(commands):
-    parser = argparse.ArgumentParser()
-    url = parser.add_mutually_exclusive_group(required=True)
+    parser_obj = argparse.ArgumentParser()
+    url = parser_obj.add_mutually_exclusive_group(required=True)
     url.add_argument("--uri", type=str, default=None,
                      help="URI of the lava-server RPC endpoint")
     url.add_argument("--identity", "-i", type=str, default=None,
                      help="Server identity")
-    root = parser.add_subparsers(dest="sub_command", help="Sub commands")
+
+    root = parser_obj.add_subparsers(dest="sub_command", help="Sub commands")
 
     keys = list(commands.keys())
     keys.sort()
@@ -62,7 +63,7 @@ def parser(commands):
         cls = commands[name]
         cls.configure_parser(root.add_parser(name, help=cls.help()))
 
-    return parser
+    return parser_obj
 
 
 def main():
@@ -97,8 +98,8 @@ def main():
         return commands[options.sub_command].handle(proxy, options)
     except xmlrpc.client.Error as exc:
         print("Unable to call '%s.%s': %s" % (options.sub_command,
-                                            options.sub_sub_command,
-                                            str(exc)))
+                                              options.sub_sub_command,
+                                              str(exc)))
     except ConnectionError as exc:
         print("Unable to connect to '%s': %s" % (options.uri, str(exc)))
 
