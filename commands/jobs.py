@@ -18,6 +18,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
+import argparse
 import sys
 import time
 import yaml
@@ -25,6 +26,10 @@ import yaml
 
 def configure_parser(parser):
     sub = parser.add_subparsers(dest="sub_sub_command", help="Sub commands")
+
+    # "cancel"
+    jobs_cancel = sub.add_parser("cancel", help="Cancel job")
+    jobs_cancel.add_argument("job_id", help="Job id")
 
     # "details"
     jobs_details = sub.add_parser("details", help="Job details")
@@ -45,9 +50,18 @@ def configure_parser(parser):
     jobs_logs.add_argument("--raw", default=False, action="store_true",
                            help="Print raw logs")
 
+    # "submit"
+    jobs_submit = sub.add_parser("submit", help="Submit job")
+    jobs_submit.add_argument("definition", type=argparse.FileType('r'),
+                             help="Job definition")
+
 
 def help():
     return "Manage jobs"
+
+
+def handle_cancel(proxy, options):
+    proxy.scheduler.jobs.cancel(options.job_id)
 
 
 def handle_details(proxy, options):
@@ -134,10 +148,19 @@ def handle_logs(proxy, options):
         time.sleep(options.polling)
 
 
+def handle_submit(proxy, options):
+    job_id = proxy.scheduler.jobs.submit(options.definition.read())
+    print(job_id)
+
+
 def handle(proxy, options):
-    if options.sub_sub_command == "details":
+    if options.sub_sub_command == "cancel":
+        handle_cancel(proxy, options)
+    elif options.sub_sub_command == "details":
         handle_details(proxy, options)
     elif options.sub_sub_command == "logs":
         handle_logs(proxy, options)
+    elif options.sub_sub_command == "submit":
+        handle_submit(proxy, options)
     else:
         handle_list(proxy, options)
