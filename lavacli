@@ -19,7 +19,9 @@
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
 import argparse
-
+import configparser
+import os
+import sys
 import xmlrpc.client
 
 from commands import (
@@ -31,10 +33,27 @@ from commands import (
 )
 
 
+def load_config(identity):
+    # Build the path to the configuration file
+    config_dir = os.environ.get("XDG_CONFIG_HOME") or "~/.config"
+    config_filename = os.path.expanduser(os.path.join(config_dir, "lavacli.ini"))
+
+    # load configuration from file
+    config = configparser.ConfigParser()
+    config.read(config_filename)
+
+    if identity in config:
+        return config[identity]
+    return None
+
+
 def parser(commands):
     parser = argparse.ArgumentParser()
-    parser.add_argument('uri', type=str,
-                        help="URI of the lava-server RPC endpoint")
+    url = parser.add_mutually_exclusive_group(required=True)
+    url.add_argument("--uri", type=str, default=None,
+                     help="URI of the lava-server RPC endpoint")
+    url.add_argument("--identity", "-i", type=str, default=None,
+                     help="Server identity")
     root = parser.add_subparsers(dest="sub_command", help="Sub commands")
 
     keys = list(commands.keys())
@@ -54,14 +73,28 @@ def main():
                 "workers": workers}
 
     # Parse the command line
-    options = parser(commands).parse_args()
+    parser_obj = parser(commands)
+    options = parser_obj.parse_args()
+
+    if options.uri is None:
+        config = load_config(options.identity)
+        if config is None:
+            print("Unknown identity '%s'" % options.identity)
+            return 1
+        options.uri = config["uri"]
+
+    # Check that a sub_command was given
+    if options.sub_command is None:
+        parser_obj.print_help()
+        return 1
 
     # Connect to the RPC endpoint
     try:
         # allow_none is True because the server does support it (lava-server is
         # written in python)
         proxy = xmlrpc.client.ServerProxy(options.uri, allow_none=True)
-        commands[options.sub_command].handle(proxy, options)
+        # FIXME: return the right value
+        return commands[options.sub_command].handle(proxy, options)
     except xmlrpc.client.Error as exc:
         print("Unable to call '%s.%s': %s" % (options.sub_command,
                                             options.sub_sub_command,
@@ -69,6 +102,8 @@ def main():
     except ConnectionError as exc:
         print("Unable to connect to '%s': %s" % (options.uri, str(exc)))
 
+    return 1
+
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())
