@@ -29,7 +29,7 @@ def configure_parser(parser):
                           help="Tag description")
 
     # "list"
-    tags_list = sub.add_parser("list", help="List tags")
+    sub.add_parser("list", help="List tags")
 
     # "rm"
     tags_rm = sub.add_parser("rm", help="Remove a tag")

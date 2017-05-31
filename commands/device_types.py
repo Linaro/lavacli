@@ -110,4 +110,5 @@ def handle(proxy, options):
     elif options.sub_sub_command == "details":
         handle_details(proxy, options)
     else:
+        # Fallback to "list"
         handle_list(proxy, options)
