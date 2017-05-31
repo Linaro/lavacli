@@ -19,6 +19,7 @@
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
 import argparse
+import datetime
 import sys
 import time
 import yaml
@@ -49,6 +50,17 @@ def configure_parser(parser):
                            help="Polling in seconds, 5s by default")
     jobs_logs.add_argument("--raw", default=False, action="store_true",
                            help="Print raw logs")
+
+    # "run"
+    jobs_run = sub.add_parser("run", help="Run the job")
+    jobs_run.add_argument("definition", type=argparse.FileType('r'),
+                          help="Job definition")
+    jobs_run.add_argument("--no-follow", default=False, action="store_true",
+                          help="Do not keep polling until the end of the job")
+    jobs_run.add_argument("--polling", default=5, type=int,
+                          help="Polling in seconds, 5s by default")
+    jobs_run.add_argument("--raw", default=False, action="store_true",
+                          help="Print raw logs")
 
     # "submit"
     jobs_submit = sub.add_parser("submit", help="Submit job")
@@ -87,7 +99,31 @@ def handle_list(proxy, options):
         print(job)
 
 
-def print_logs(logs, raw, colors):
+if sys.stdout.isatty():
+    COLORS = {"exception": "\033[1;31m]",
+              "error": "\033[1;31m",
+              "warning": "\033[1;33m",
+              "info": "\033[1;37m",
+              "debug": "",
+              "target": "\033[32m",
+              "kbd": "\033[0;35m",
+              "results": "\033[1;34m",
+              "dt": "\033[1;30m",
+              "end": "\033[0m"}
+else:
+    COLORS = {"exception": "",
+              "error": "",
+              "warning": "",
+              "info": "",
+              "debug": "",
+              "target": "",
+              "kbd": "",
+              "results": "",
+              "dt": "",
+              "end": ""}
+
+
+def print_logs(logs, raw):
     if raw:
         for line in logs:
             print(line)
@@ -103,42 +139,18 @@ def print_logs(logs, raw, colors):
                 msg = str(line["msg"])
             msg = msg.rstrip("\n")
 
-            print(colors["dt"] + timestamp + colors["end"] + " " +
-                  colors[level] + msg + colors["end"])
+            print(COLORS["dt"] + timestamp + COLORS["end"] + " " +
+                  COLORS[level] + msg + COLORS["end"])
 
 
 def handle_logs(proxy, options):
-    # Shell colors
-    if sys.stdout.isatty():
-        colors = {"exception": "\033[1;31m]",
-                  "error": "\033[1;31m",
-                  "warning": "\033[1;33m",
-                  "info": "\033[1;37m",
-                  "debug": "",
-                  "target": "\033[32m",
-                  "kbd": "\033[0;35m",
-                  "results": "\033[1;34m",
-                  "dt": "\033[1;30m",
-                  "end": "\033[0m"}
-    else:
-        colors = {"exception": "",
-                  "error": "",
-                  "warning": "",
-                  "info": "",
-                  "debug": "",
-                  "target": "",
-                  "kbd": "",
-                  "results": "",
-                  "dt": "",
-                  "end": ""}
-
     # Loop
     lines = 0
     while True:
         (finished, data) = proxy.scheduler.jobs.logs(options.job_id, lines)
         logs = yaml.load(str(data), Loader=yaml.CLoader)
         if logs:
-            print_logs(logs, options.raw, colors)
+            print_logs(logs, options.raw)
             lines += len(logs)
         # Loop only if the job is not finished
         if finished or options.no_follow:
@@ -153,6 +165,17 @@ def handle_submit(proxy, options):
     print(job_id)
 
 
+def handle_run(proxy, options):
+    job_id = proxy.scheduler.jobs.submit(options.definition.read())
+    print_logs([{"dt": datetime.datetime.utcnow().isoformat(),
+                 "lvl": "debug",
+                 "msg": "Job %s submitted" % job_id}],
+               options.raw)
+    # Add the job_id to options for handle_logs
+    options.job_id = job_id
+    handle_logs(proxy, options)
+
+
 def handle(proxy, options):
     if options.sub_sub_command == "cancel":
         handle_cancel(proxy, options)
@@ -160,6 +183,8 @@ def handle(proxy, options):
         handle_details(proxy, options)
     elif options.sub_sub_command == "logs":
         handle_logs(proxy, options)
+    elif options.sub_sub_command == "run":
+        handle_run(proxy, options)
     elif options.sub_sub_command == "submit":
         handle_submit(proxy, options)
     else:
