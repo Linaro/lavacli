@@ -21,11 +21,13 @@
 
 def configure_parser(parser):
     sub = parser.add_subparsers(dest="sub_sub_command", help="Sub commands")
+    sub.required = True
 
     # "methods"
     sys_methods = sub.add_parser("methods", help="List methods")
     sys_sub = sys_methods.add_subparsers(dest="sub_sub_sub_command",
                                          help="Sub commands")
+    sys_sub.required = True
     sys_sub.add_parser("list", help="List available methods")
 
     sys_help = sys_sub.add_parser("help", help="Method help")

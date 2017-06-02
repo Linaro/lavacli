@@ -21,6 +21,7 @@
 
 def configure_parser(parser):
     sub = parser.add_subparsers(dest="sub_sub_command", help="Sub commands")
+    sub.required = True
 
     # "add"
     tags_add = sub.add_parser("add", help="Add a tag")

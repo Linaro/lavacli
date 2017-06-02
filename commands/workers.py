@@ -23,6 +23,7 @@ import argparse
 
 def configure_parser(parser):
     sub = parser.add_subparsers(dest="sub_sub_command", help="Sub commands")
+    sub.required = True
 
     # "add"
     workers_add = sub.add_parser("add", help="Add a worker")
@@ -38,6 +39,7 @@ def configure_parser(parser):
     workers_config = sub.add_parser("config", help="Worker configuration")
     config_sub = workers_config.add_subparsers(dest="sub_sub_sub_command",
                                                help="Sub commands")
+    config_sub.required = True
     config_get = config_sub.add_parser("get",
                                        help="Get the worker configuration")
     config_get.add_argument("hostname", type=str,

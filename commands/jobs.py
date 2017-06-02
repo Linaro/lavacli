@@ -27,6 +27,7 @@ import yaml
 
 def configure_parser(parser):
     sub = parser.add_subparsers(dest="sub_sub_command", help="Sub commands")
+    sub.required = True
 
     # "cancel"
     jobs_cancel = sub.add_parser("cancel", help="Cancel job")

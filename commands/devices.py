@@ -23,6 +23,7 @@ import argparse
 
 def configure_parser(parser):
     sub = parser.add_subparsers(dest="sub_sub_command", help="Sub commands")
+    sub.required = True
 
     # "add"
     devices_add = sub.add_parser("add", help="Add a device")
@@ -49,6 +50,7 @@ def configure_parser(parser):
     devices_config = sub.add_parser("config", help="Device configuration")
     config_sub = devices_config.add_subparsers(dest="sub_sub_sub_command",
                                                help="Sub commands")
+    config_sub.required = True
     config_get = config_sub.add_parser("get",
                                        help="Get the device configuration")
     config_get.add_argument("hostname", help="Hostname of the device")
@@ -73,6 +75,7 @@ def configure_parser(parser):
     devices_tags = sub.add_parser("tags", help="Manage tags")
     tags_sub = devices_tags.add_subparsers(dest="sub_sub_sub_command",
                                            help="Sub commands")
+    tags_sub.required = True
     tags_add = tags_sub.add_parser("add", help="Add a tag")
     tags_add.add_argument("hostname", help="Hostname of the device")
     tags_add.add_argument("tag", help="Name of the tag")

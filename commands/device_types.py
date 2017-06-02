@@ -23,6 +23,7 @@ import argparse
 
 def configure_parser(parser):
     sub = parser.add_subparsers(dest="sub_sub_command", help="Sub commands")
+    sub.required = True
 
     # "add"
     dt_add = sub.add_parser("add", help="Add a device type")
@@ -44,6 +45,7 @@ def configure_parser(parser):
     devices_config = sub.add_parser("config", help="Device-type configuration")
     dt_sub = devices_config.add_subparsers(dest="sub_sub_sub_command",
                                            help="Sub commands")
+    dt_sub.required = True
     dt_get = dt_sub.add_parser("get",
                                help="Get the device-type configuration")
     dt_get.add_argument("name", help="Name of the device-type")
