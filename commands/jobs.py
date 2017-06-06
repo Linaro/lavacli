@@ -33,14 +33,13 @@ def configure_parser(parser):
     jobs_cancel = sub.add_parser("cancel", help="Cancel job")
     jobs_cancel.add_argument("job_id", help="Job id")
 
-    # "details"
-    jobs_details = sub.add_parser("details", help="Job details")
-    jobs_details.add_argument("job_id", help="Job id")
-
     # "list"
     jobs_list = sub.add_parser("list", help="List jobs")
     jobs_list.add_argument("--limit", type=int, default=10,
                            help="Limit to N jobs")
+    jobs_list.add_argument("--yaml", dest="output_format", default=None,
+                           action="store_const", const="yaml",
+                           help="Print as yaml")
 
     # "logs"
     jobs_logs = sub.add_parser("logs", help="Get logs")
@@ -63,6 +62,13 @@ def configure_parser(parser):
     jobs_run.add_argument("--raw", default=False, action="store_true",
                           help="Print raw logs")
 
+    # "show"
+    jobs_show = sub.add_parser("show", help="Job details")
+    jobs_show.add_argument("job_id", help="Job id")
+    jobs_show.add_argument("--yaml", dest="output_format",
+                           action="store_const", const="yaml",
+                           default=None, help="Print as yaml")
+
     # "submit"
     jobs_submit = sub.add_parser("submit", help="Submit job")
     jobs_submit.add_argument("definition", type=argparse.FileType('r'),
@@ -77,27 +83,16 @@ def handle_cancel(proxy, options):
     proxy.scheduler.jobs.cancel(options.job_id)
 
 
-def handle_details(proxy, options):
-    job = proxy.scheduler.jobs.details(options.job_id)
-    print("id          : %s" % job["id"])
-    print("description : %s" % job["description"])
-    print("submitter   : %s" % job["submitter"])
-    print("device-type : %s" % job["device_type"])
-    print("device      : %s" % job["device"])
-    print("health-check: %s" % job["health_check"])
-    print("status      : %s" % job["status"])
-    print("pipeline    : %s" % job["pipeline"])
-    print("tags        : %s" % str(job["tags"]))
-    print("visibility  : %s" % job["visibility"])
-    print("submit time : %s" % job["submit_time"])
-    print("start time  : %s" % job["start_time"])
-    print("end time    : %s" % job["end_time"])
-
-
 def handle_list(proxy, options):
     jobs = proxy.scheduler.jobs.list(options.limit)
-    for job in jobs:
-        print(job)
+    if options.output_format == "yaml":
+        print(yaml.dump(jobs).rstrip("\n"))
+    else:
+        print("Jobs:")
+        for job in jobs:
+            print("* %s: %s [%s] (%s)" % (job["id"], job["status"],
+                                          job["submitter"],
+                                          job["description"]))
 
 
 if sys.stdout.isatty():
@@ -161,6 +156,30 @@ def handle_logs(proxy, options):
         time.sleep(options.polling)
 
 
+def handle_show(proxy, options):
+    job = proxy.scheduler.jobs.show(options.job_id)
+
+    if options.output_format == "yaml":
+        job["submit_time"] = job["submit_time"].value
+        job["start_time"] = job["start_time"].value
+        job["end_time"] = job["end_time"].value
+        print(yaml.dump(job).rstrip("\n"))
+    else:
+        print("id          : %s" % job["id"])
+        print("description : %s" % job["description"])
+        print("submitter   : %s" % job["submitter"])
+        print("device-type : %s" % job["device_type"])
+        print("device      : %s" % job["device"])
+        print("health-check: %s" % job["health_check"])
+        print("status      : %s" % job["status"])
+        print("pipeline    : %s" % job["pipeline"])
+        print("tags        : %s" % str(job["tags"]))
+        print("visibility  : %s" % job["visibility"])
+        print("submit time : %s" % job["submit_time"])
+        print("start time  : %s" % job["start_time"])
+        print("end time    : %s" % job["end_time"])
+
+
 def handle_submit(proxy, options):
     job_id = proxy.scheduler.jobs.submit(options.definition.read())
     print(job_id)
@@ -180,12 +199,12 @@ def handle_run(proxy, options):
 def handle(proxy, options):
     if options.sub_sub_command == "cancel":
         handle_cancel(proxy, options)
-    elif options.sub_sub_command == "details":
-        handle_details(proxy, options)
     elif options.sub_sub_command == "logs":
         handle_logs(proxy, options)
     elif options.sub_sub_command == "run":
         handle_run(proxy, options)
+    elif options.sub_sub_command == "show":
+        handle_show(proxy, options)
     elif options.sub_sub_command == "submit":
         handle_submit(proxy, options)
     else:
