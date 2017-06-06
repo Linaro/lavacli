@@ -19,6 +19,7 @@
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
 import argparse
+import yaml
 
 
 def configure_parser(parser):
@@ -52,12 +53,11 @@ def configure_parser(parser):
     config_set.add_argument("config", type=argparse.FileType('r'),
                             help="Configuration file")
 
-    # "details"
-    workers_details = sub.add_parser("details", help="Details of a worker")
-    workers_details.add_argument("hostname", help="Hostname of the worker")
-
     # "list"
-    sub.add_parser("list", help="List workers")
+    workers_list = sub.add_parser("list", help="List workers")
+    workers_list.add_argument("--yaml", dest="output_format",
+                              action="store_const", const="yaml",
+                              default=None, help="Print as yaml")
 
     # "update"
     update_parser = sub.add_parser("update", help="Update worker properties")
@@ -73,6 +73,13 @@ def configure_parser(parser):
                          default=None, dest="display",
                          help="Enable the worker")
 
+    # "show"
+    workers_show = sub.add_parser("show", help="Details of a worker")
+    workers_show.add_argument("hostname", help="Hostname of the worker")
+    workers_show.add_argument("--yaml", dest="output_format",
+                              action="store_const", const="yaml",
+                              default=None, help="Print as yaml")
+
 
 def help():
     return "Manage workers"
@@ -87,27 +94,36 @@ def handle_add(proxy, options):
 def handle_config(proxy, options):
     if options.sub_sub_sub_command == "get":
         config = proxy.scheduler.workers.get_config(options.hostname)
-        print(config)
+        print(str(config).rstrip("\n"))
     else:
         config = options.config.read()
-        proxy.scheduler.workers.set_config(options.hostname,
-                                           config)
-
-
-def handle_details(proxy, options):
-    worker = proxy.scheduler.workers.details(options.hostname)
-    print("hostname    : %s" % worker["hostname"])
-    print("description : %s" % worker["description"])
-    print("master      : %s" % worker["master"])
-    print("hidden      : %s" % worker["hidden"])
-    print("devices     : %s" % worker["devices"])
+        ret = proxy.scheduler.workers.set_config(options.hostname,
+                                                 config)
+        if not ret:
+            print("Unable to store worker configuration")
+            return 1
 
 
 def handle_list(proxy, options):
     workers = proxy.scheduler.workers.list()
-    for worker in workers:
-        # TODO: improve printing
-        print(worker)
+    if options.output_format == "yaml":
+        print(yaml.dump(workers).rstrip("\n"))
+    else:
+        print("Workers:")
+        for worker in workers:
+            print("* %s" % worker)
+
+
+def handle_show(proxy, options):
+    worker = proxy.scheduler.workers.show(options.hostname)
+    if options.output_format == "yaml":
+        print(yaml.dump(worker).rstrip("\n"))
+    else:
+        print("hostname    : %s" % worker["hostname"])
+        print("description : %s" % worker["description"])
+        print("master      : %s" % worker["master"])
+        print("hidden      : %s" % worker["hidden"])
+        print("devices     : %s" % worker["devices"])
 
 
 def handle_update(proxy, options):
@@ -120,9 +136,9 @@ def handle(proxy, options):
     if options.sub_sub_command == "add":
         handle_add(proxy, options)
     elif options.sub_sub_command == "config":
-        handle_config(proxy, options)
-    elif options.sub_sub_command == "details":
-        handle_details(proxy, options)
+        return handle_config(proxy, options)
+    elif options.sub_sub_command == "show":
+        handle_show(proxy, options)
     elif options.sub_sub_command == "update":
         handle_update(proxy, options)
     else:
