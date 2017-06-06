@@ -19,7 +19,6 @@
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
 import argparse
-import csv
 import sys
 import yaml
 
@@ -78,13 +77,11 @@ def configure_parser(parser):
 
     # "list"
     devices_list = sub.add_parser("list", help="List available devices")
-    devices_list_format = devices_list.add_mutually_exclusive_group()
-    devices_list_format.add_argument("--csv", dest="output_format",
-                                     action="store_const", const="csv",
-                                     help="Print as CSV")
-    devices_list_format.add_argument("--yaml", dest="output_format",
-                                     action="store_const", const="yaml",
-                                     help="Print as yaml")
+    devices_list.add_argument("--all", action="store_true", default=False,
+                              help="List every devices, inluding retired")
+    devices_list.add_argument("--yaml", dest="output_format", default=None,
+                              action="store_const", const="yaml",
+                              help="Print as yaml")
 
     # "tags"
     devices_tags = sub.add_parser("tags", help="Manage tags")
@@ -182,18 +179,14 @@ def handle_show(proxy, options):
 
 
 def handle_list(proxy, options):
-    devices = proxy.scheduler.devices.list()
+    devices = proxy.scheduler.devices.list(options.all)
 
-    if options.output_format == "csv":
-        writer = csv.DictWriter(sys.stdout, ["hostname", "type", "status", "current_job", "pipeline"])
-        writer.writeheader()
-        for device in devices:
-            writer.writerow(device)
-    elif options.output_format == "yaml":
+    if options.output_format == "yaml":
         print(yaml.dump(devices).rstrip("\n"))
     else:
+        print("Devices:")
         for device in devices:
-            print("%s (%s): %s" % (device["hostname"], device["type"], device["status"]))
+            print("* %s (%s): %s" % (device["hostname"], device["type"], device["status"]))
 
 
 def handle_tags(proxy, options):
@@ -206,7 +199,9 @@ def handle_tags(proxy, options):
         if options.output_format == "yaml":
             print(yaml.dump(tags).rstrip("\n"))
         else:
-            print(tags)
+            print("Tags:")
+            for tag in tags:
+                print("* %s" % tag)
 
 
 def handle_update(proxy, options):
