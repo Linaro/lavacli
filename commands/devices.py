@@ -30,6 +30,8 @@ def configure_parser(parser):
     devices_add.add_argument("hostname", help="Hostname of the device")
     devices_add.add_argument("--type", required=True, help="Device-type")
     devices_add.add_argument("--worker", required=True, help="Worker hostname")
+    devices_add.add_argument("--description", default=None,
+                             help="Device description")
 
     owner = devices_add.add_mutually_exclusive_group()
     owner.add_argument("--user", default=None, help="Device owner")
@@ -38,10 +40,10 @@ def configure_parser(parser):
     devices_add.add_argument("--status", default=None,
                              choices=["OFFLINE", "IDLE", "RUNNING",
                                       "OFFLINING", "RETIRED", "RESERVED"],
-                             help="Update the device status")
+                             help="Device status")
     devices_add.add_argument("--health", default=None,
                              choices=["UNKNOWN", "PASS", "FAIL", "LOOPING"],
-                             help="Update the device health status")
+                             help="Device health status")
 
     devices_add.add_argument("--private", action="store_true", default=False,
                              help="Private device, public by default")
@@ -64,12 +66,14 @@ def configure_parser(parser):
     config_set.add_argument("config", type=argparse.FileType('r'),
                             help="Configuration file")
 
-    # "details"
-    devices_details = sub.add_parser("details", help="Details of a device")
-    devices_details.add_argument("hostname", help="Hostname of the device")
+    # "show"
+    devices_show = sub.add_parser("show", help="Show device details")
+    devices_show.add_argument("hostname", help="Device hostname")
+    # TODO: allow to dump as yaml
 
     # "list"
     sub.add_parser("list", help="List available devices")
+    # TODO: allow to dump as yaml, csv
 
     # "tags"
     devices_tags = sub.add_parser("tags", help="Manage tags")
@@ -83,21 +87,23 @@ def configure_parser(parser):
     tags_list = tags_sub.add_parser("list", help="List tags")
     tags_list.add_argument("hostname", help="Hostname of the device")
 
-    tags_rm = tags_sub.add_parser("rm", help="Remove a tag")
-    tags_rm.add_argument("hostname", help="Hostname of the device")
-    tags_rm.add_argument("tag", help="Name of the tag")
+    tags_del = tags_sub.add_parser("delete", help="Remove a tag")
+    tags_del.add_argument("hostname", help="Hostname of the device")
+    tags_del.add_argument("tag", help="Name of the tag")
 
     # "update"
     devices_update = sub.add_parser("update", help="Update device properties")
     devices_update.add_argument("hostname",
                                 help="Hostname of the device")
+    devices_update.add_argument("--worker", default=None,
+                                help="Update the worker")
     devices_update.add_argument("--description", default=None,
                                 help="Update the description")
-    display = devices_update.add_mutually_exclusive_group()
-    display.add_argument("--public", default=None, action="store_true",
-                         help="Make the device public")
-    display.add_argument("--private", dest="public", action="store_false",
-                         help="Make the device private")
+
+    owner = devices_update.add_mutually_exclusive_group()
+    owner.add_argument("--user", default=None, help="Device owner")
+    owner.add_argument("--group", default=None, help="Device owner")
+
     devices_update.add_argument("--status", default=None,
                                 choices=["OFFLINE", "IDLE", "RUNNING",
                                          "OFFLINING", "RETIRED", "RESERVED"],
@@ -105,8 +111,12 @@ def configure_parser(parser):
     devices_update.add_argument("--health", default=None,
                                 choices=["UNKNOWN", "PASS", "FAIL", "LOOPING"],
                                 help="Update the device health status")
-    devices_update.add_argument("--worker", default=None,
-                                help="Update the worker")
+
+    display = devices_update.add_mutually_exclusive_group()
+    display.add_argument("--public", default=None, action="store_true",
+                         help="Make the device public")
+    display.add_argument("--private", dest="public", action="store_false",
+                         help="Make the device private")
 
 
 def help():
@@ -117,7 +127,8 @@ def handle_add(proxy, options):
     proxy.scheduler.devices.add(options.hostname, options.type,
                                 options.worker, options.user,
                                 options.group, not options.private,
-                                options.status, options.health)
+                                options.status, options.health,
+                                options.description)
 
 
 def handle_config(proxy, options):
@@ -127,21 +138,26 @@ def handle_config(proxy, options):
         print(config)
     else:
         config = options.config.read()
-        proxy.scheduler.devices.set_config(options.hostname,
-                                           config)
+        ret = proxy.scheduler.devices.set_config(options.hostname,
+                                                 config)
+        # TODO: return the right value
+        if not ret:
+            print("Unable to set the configuration")
 
 
-def handle_details(proxy, options):
-    device = proxy.scheduler.devices.details(options.hostname)
+def handle_show(proxy, options):
+    device = proxy.scheduler.devices.show(options.hostname)
     print("name        : %s" % device["hostname"])
     print("device-type : %s" % device["device_type"])
     print("status      : %s" % device["status"])
+    print("user        : %s" % device["user"])
+    print("group       : %s" % device["group"])
     print("health      : %s" % device["health"])
     print("health job  : %s" % device["health_job"])
     print("description : %s" % device["description"])
     print("public      : %s" % device["public"])
     print("pipeline    : %s" % device["pipeline"])
-    print("device-dict : %s" % bool(device["device_dict"]))
+    print("device-dict : %s" % device["has_device_dict"])
     print("worker      : %s" % device["worker"])
     print("current job : %s" % device["current_job"])
     print("tags        : %s" % device["tags"])
@@ -157,19 +173,17 @@ def handle_list(proxy, options):
 def handle_tags(proxy, options):
     if options.sub_sub_sub_command == "add":
         proxy.scheduler.devices.tags.add(options.hostname, options.tag)
-    elif options.sub_sub_sub_command == "rm":
-        proxy.scheduler.devices.tags.rm(options.hostname, options.tag)
+    elif options.sub_sub_sub_command == "delete":
+        proxy.scheduler.devices.tags.delete(options.hostname, options.tag)
     else:
         print(proxy.scheduler.devices.tags.list(options.hostname))
 
 
 def handle_update(proxy, options):
-    proxy.scheduler.devices.update(options.hostname,
-                                   options.status,
-                                   options.health,
-                                   options.description,
-                                   options.worker,
-                                   options.public)
+    proxy.scheduler.devices.update(options.hostname, options.worker,
+                                   options.user, options.group,
+                                   options.public, options.status,
+                                   options.health, options.description)
 
 
 def handle(proxy, options):
@@ -177,12 +191,11 @@ def handle(proxy, options):
         handle_add(proxy, options)
     elif options.sub_sub_command == "config":
         handle_config(proxy, options)
-    elif options.sub_sub_command == "details":
-        handle_details(proxy, options)
+    elif options.sub_sub_command == "list":
+        handle_list(proxy, options)
+    elif options.sub_sub_command == "show":
+        handle_show(proxy, options)
     elif options.sub_sub_command == "tags":
         handle_tags(proxy, options)
     elif options.sub_sub_command == "update":
         handle_update(proxy, options)
-    else:
-        # Fallback to "list"
-        handle_list(proxy, options)
