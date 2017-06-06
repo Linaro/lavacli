@@ -33,6 +33,12 @@ def configure_parser(parser):
     sys_help = sys_sub.add_parser("help", help="Method help")
     sys_help.add_argument("method", help="Method name")
 
+    sys_signature = sys_sub.add_parser("signature", help="Method signature")
+    sys_signature.add_argument("method", help="Method name")
+
+    # "version"
+    sub.add_parser("version", help="Return the server version")
+
     # "whoami"
     sub.add_parser("whoami", help="Return the current username")
 
@@ -44,11 +50,17 @@ def help():
 def handle_methods(proxy, options):
     if options.sub_sub_sub_command == "help":
         print(proxy.system.methodHelp(options.method))
+    elif options.sub_sub_sub_command == "signature":
+        print(proxy.system.methodSignature(options.method))
     else:
         # Fallback to "list"
         methods = proxy.system.listMethods()
         for method in methods:
             print(method)
+
+
+def handle_version(proxy, options):
+    print(proxy.system.version())
 
 
 def handle_whoami(proxy, options):
@@ -62,5 +74,7 @@ def handle_whoami(proxy, options):
 def handle(proxy, options):
     if options.sub_sub_command == "methods":
         handle_methods(proxy, options)
+    elif options.sub_sub_command == "version":
+        handle_version(proxy, options)
     elif options.sub_sub_command == "whoami":
         handle_whoami(proxy, options)
