@@ -19,6 +19,9 @@
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
 import argparse
+import csv
+import sys
+import yaml
 
 
 def configure_parser(parser):
@@ -69,11 +72,19 @@ def configure_parser(parser):
     # "show"
     devices_show = sub.add_parser("show", help="Show device details")
     devices_show.add_argument("hostname", help="Device hostname")
-    # TODO: allow to dump as yaml
+    devices_show.add_argument("--yaml", dest="output_format",
+                              action="store_const", const="yaml",
+                              default=None, help="Print as yaml")
 
     # "list"
-    sub.add_parser("list", help="List available devices")
-    # TODO: allow to dump as yaml, csv
+    devices_list = sub.add_parser("list", help="List available devices")
+    devices_list_format = devices_list.add_mutually_exclusive_group()
+    devices_list_format.add_argument("--csv", dest="output_format",
+                                     action="store_const", const="csv",
+                                     help="Print as CSV")
+    devices_list_format.add_argument("--yaml", dest="output_format",
+                                     action="store_const", const="yaml",
+                                     help="Print as yaml")
 
     # "tags"
     devices_tags = sub.add_parser("tags", help="Manage tags")
@@ -86,6 +97,9 @@ def configure_parser(parser):
 
     tags_list = tags_sub.add_parser("list", help="List tags")
     tags_list.add_argument("hostname", help="Hostname of the device")
+    tags_list.add_argument("--yaml", dest="output_format",
+                           action="store_const", const="yaml",
+                           help="Print as yaml")
 
     tags_del = tags_sub.add_parser("delete", help="Remove a tag")
     tags_del.add_argument("hostname", help="Hostname of the device")
@@ -135,7 +149,7 @@ def handle_config(proxy, options):
     if options.sub_sub_sub_command == "get":
         config = proxy.scheduler.devices.get_config(options.hostname,
                                                     options.raw)
-        print(config)
+        print(str(config).rstrip("\n"))
     else:
         config = options.config.read()
         ret = proxy.scheduler.devices.set_config(options.hostname,
@@ -147,27 +161,39 @@ def handle_config(proxy, options):
 
 def handle_show(proxy, options):
     device = proxy.scheduler.devices.show(options.hostname)
-    print("name        : %s" % device["hostname"])
-    print("device-type : %s" % device["device_type"])
-    print("status      : %s" % device["status"])
-    print("user        : %s" % device["user"])
-    print("group       : %s" % device["group"])
-    print("health      : %s" % device["health"])
-    print("health job  : %s" % device["health_job"])
-    print("description : %s" % device["description"])
-    print("public      : %s" % device["public"])
-    print("pipeline    : %s" % device["pipeline"])
-    print("device-dict : %s" % device["has_device_dict"])
-    print("worker      : %s" % device["worker"])
-    print("current job : %s" % device["current_job"])
-    print("tags        : %s" % device["tags"])
+
+    if options.output_format == "yaml":
+        print(yaml.dump(device).rstrip("\n"))
+    else:
+        print("name        : %s" % device["hostname"])
+        print("device-type : %s" % device["device_type"])
+        print("status      : %s" % device["status"])
+        print("user        : %s" % device["user"])
+        print("group       : %s" % device["group"])
+        print("health      : %s" % device["health"])
+        print("health job  : %s" % device["health_job"])
+        print("description : %s" % device["description"])
+        print("public      : %s" % device["public"])
+        print("pipeline    : %s" % device["pipeline"])
+        print("device-dict : %s" % device["has_device_dict"])
+        print("worker      : %s" % device["worker"])
+        print("current job : %s" % device["current_job"])
+        print("tags        : %s" % device["tags"])
 
 
 def handle_list(proxy, options):
     devices = proxy.scheduler.devices.list()
-    for device in devices:
-        # TODO: improve printing
-        print(device)
+
+    if options.output_format == "csv":
+        writer = csv.DictWriter(sys.stdout, ["hostname", "type", "status", "current_job", "pipeline"])
+        writer.writeheader()
+        for device in devices:
+            writer.writerow(device)
+    elif options.output_format == "yaml":
+        print(yaml.dump(devices).rstrip("\n"))
+    else:
+        for device in devices:
+            print("%s (%s): %s" % (device["hostname"], device["type"], device["status"]))
 
 
 def handle_tags(proxy, options):
@@ -176,7 +202,11 @@ def handle_tags(proxy, options):
     elif options.sub_sub_sub_command == "delete":
         proxy.scheduler.devices.tags.delete(options.hostname, options.tag)
     else:
-        print(proxy.scheduler.devices.tags.list(options.hostname))
+        tags = proxy.scheduler.devices.tags.list(options.hostname)
+        if options.output_format == "yaml":
+            print(yaml.dump(tags).rstrip("\n"))
+        else:
+            print(tags)
 
 
 def handle_update(proxy, options):
