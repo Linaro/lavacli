@@ -19,6 +19,7 @@
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
 import argparse
+import yaml
 
 
 def configure_parser(parser):
@@ -41,6 +42,26 @@ def configure_parser(parser):
                            choices=["hours", "jobs"],
                            help="Initiate health checks by hours or by jobs.")
 
+    # "aliases"
+    dt_aliases = sub.add_parser("aliases", help="Manage aliases")
+    aliases_sub = dt_aliases.add_subparsers(dest="sub_sub_sub_command",
+                                            help="Sub commands")
+    aliases_sub.required = True
+
+    aliases_add = aliases_sub.add_parser("add", help="Add aliases")
+    aliases_add.add_argument("name", help="Name of the device-type")
+    aliases_add.add_argument("alias", help="Name of alias")
+
+    aliases_list = aliases_sub.add_parser("list", help="list aliases")
+    aliases_list.add_argument("name", help="Name of the device-type")
+    aliases_list.add_argument("--yaml", dest="output_format",
+                             action="store_const", const="yaml",
+                             default=None, help="Print as yaml")
+
+    aliases_delete = aliases_sub.add_parser("delete", help="Delete aliases")
+    aliases_delete.add_argument("name", help="Name of the device-type")
+    aliases_delete.add_argument("alias", help="Name of alias")
+
     # "config"
     devices_config = sub.add_parser("config", help="Device-type configuration")
     dt_sub = devices_config.add_subparsers(dest="sub_sub_sub_command",
@@ -49,9 +70,6 @@ def configure_parser(parser):
     dt_get = dt_sub.add_parser("get",
                                help="Get the device-type configuration")
     dt_get.add_argument("name", help="Name of the device-type")
-    dt_get.add_argument("--raw", action="store_true", default=False,
-                        help="Return the raw configuration. "
-                             "By default the template is rendered.")
 
     dt_set = dt_sub.add_parser("set",
                                help="Set the device-type configuration")
@@ -59,16 +77,56 @@ def configure_parser(parser):
     dt_set.add_argument("config", type=argparse.FileType('r'),
                         help="Configuration file")
 
-    # "details"
-    dt_details = sub.add_parser("details", help="Show device-type details")
-    dt_details.add_argument("name", help="Name of the device-type")
-
     # "list"
     dt_list = sub.add_parser("list", help="List available device-types")
     dt_list.add_argument("--all", "-a", dest="show_all",
                          default=False, action="store_true",
                          help="Show all device types in the database, "
                               "including non-installed ones")
+    dt_list.add_argument("--yaml", dest="output_format", default=None,
+                         action="store_const", const="yaml",
+                         help="Print as yaml")
+
+    # "show"
+    dt_show = sub.add_parser("show", help="Show device-type details")
+    dt_show.add_argument("name", help="Name of the device-type")
+    dt_show.add_argument("--yaml", dest="output_format",
+                         action="store_const", const="yaml",
+                         default=None, help="Print as yaml")
+
+    # "update"
+    dt_update = sub.add_parser("update", help="Update device-type")
+    dt_update.add_argument("name", help="Name of the device-type")
+    dt_update.add_argument("--description", default=None,
+                           help="Device-type description")
+
+    visibility = dt_update.add_mutually_exclusive_group()
+    visibility.add_argument("--hide", dest="display", action="store_false",
+                            default=None, help="Device-type is hidden in the UI")
+    visibility.add_argument("--show", dest="display", action="store_true",
+                            help="Device-type is visible in the UI")
+
+    owner = dt_update.add_mutually_exclusive_group()
+    owner.add_argument("--owners-only", action="store_true", dest="owners_only",
+                       default=None,
+                       help="Devices are only visible to owners")
+    owner.add_argument("--public", action="store_false", dest="owners_only",
+                       help="Devices are visible to all users")
+
+    dt_health = dt_update.add_argument_group("health check")
+    dt_health.add_argument("--health-frequency", default=None,
+                           help="How often to run health checks.")
+    dt_health.add_argument("--health-denominator", default=None,
+                           choices=["hours", "jobs"],
+                           help="Initiate health checks by hours or by jobs.")
+
+    health = dt_health.add_mutually_exclusive_group()
+    health.add_argument("--health-disabled", default=None,
+                        action="store_true",
+                        help="Disable health checks")
+    health.add_argument("--health-active", dest="health_disabled",
+                        action="store_false",
+                        help="Activate health checks")
 
 
 def help():
@@ -82,35 +140,76 @@ def handle_add(proxy, options):
                                      options.health_denominator)
 
 
+def handle_aliases(proxy, options):
+    if options.sub_sub_sub_command == "add":
+        proxy.scheduler.device_types.aliases.add(options.name, options.alias)
+    elif options.sub_sub_sub_command == "list":
+        aliases = proxy.scheduler.device_types.aliases.list(options.name)
+        if options.output_format == "yaml":
+            print(yaml.dump(aliases).rstrip("\n"))
+        else:
+            print("Aliases:")
+            for alias in aliases:
+                print("* %s" % alias)
+    else:
+        proxy.scheduler.device_types.aliases.delete(options.name,
+                                                    options.alias)
+
+
 def handle_config(proxy, options):
-    pass
+    if options.sub_sub_sub_command == "get":
+        config = proxy.scheduler.device_types.get_config(options.name)
+        print(str(config).rstrip("\n"))
+    else:
+        config = options.config.read()
+        proxy.scheduler.device_types.set_config(options.name, config)
 
 
-def handle_details(proxy, options):
-    dt = proxy.scheduler.device_types.details(options.name)
-    print("name            : %s" % dt["name"])
-    print("description     : %s" % dt["description"])
-    print("display         : %s" % dt["display"])
-    print("owners only     : %s" % dt["owners_only"])
-    print("health disabled : %s" % dt["health_disabled"])
-    print("aliases         : %s" % dt["aliases"])
-    print("devices         : %s" % dt["devices"])
+def handle_show(proxy, options):
+    dt = proxy.scheduler.device_types.show(options.name)
+
+    if options.output_format == "yaml":
+        print(yaml.dump(dt).rstrip("\n"))
+    else:
+        print("name            : %s" % dt["name"])
+        print("description     : %s" % dt["description"])
+        print("display         : %s" % dt["display"])
+        print("owners only     : %s" % dt["owners_only"])
+        print("health disabled : %s" % dt["health_disabled"])
+        print("aliases         : %s" % dt["aliases"])
+        print("devices         : %s" % dt["devices"])
+
+
+def handle_update(proxy, options):
+    proxy.scheduler.device_types.update(options.name, options.description,
+                                        options.display, options.owners_only,
+                                        options.health_frequency,
+                                        options.health_denominator,
+                                        options.health_disabled)
 
 
 def handle_list(proxy, options):
     device_types = proxy.scheduler.device_types.list(options.show_all)
-    for dt in device_types:
-        # TODO: improve printing
-        print(dt)
+
+    if options.output_format == "yaml":
+        print(yaml.dump(device_types).rstrip("\n"))
+    else:
+        print("Device-Types:")
+        for dt in device_types:
+            print("* %s (%s)" % (dt["name"], dt["devices"]))
 
 
 def handle(proxy, options):
     if options.sub_sub_command == "add":
         handle_add(proxy, options)
+    if options.sub_sub_command == "aliases":
+        handle_aliases(proxy, options)
     elif options.sub_sub_command == "config":
         handle_config(proxy, options)
-    elif options.sub_sub_command == "details":
-        handle_details(proxy, options)
+    elif options.sub_sub_command == "show":
+        handle_show(proxy, options)
+    elif options.sub_sub_command == "update":
+        handle_update(proxy, options)
     else:
         # Fallback to "list"
         handle_list(proxy, options)
