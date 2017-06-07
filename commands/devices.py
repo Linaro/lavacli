@@ -50,23 +50,22 @@ def configure_parser(parser):
     devices_add.add_argument("--private", action="store_true", default=False,
                              help="Private device, public by default")
 
-    # "config"
-    devices_config = sub.add_parser("config", help="Device configuration")
-    config_sub = devices_config.add_subparsers(dest="sub_sub_sub_command",
+    # "dict"
+    devices_dict = sub.add_parser("dict", help="Device dictionary")
+    dict_sub = devices_dict.add_subparsers(dest="sub_sub_sub_command",
                                                help="Sub commands")
-    config_sub.required = True
-    config_get = config_sub.add_parser("get",
-                                       help="Get the device configuration")
-    config_get.add_argument("hostname", help="Hostname of the device")
-    config_get.add_argument("--raw", action="store_true", default=False,
-                            help="Return the raw configuration. "
-                                 "By default the template is rendered.")
+    dict_sub.required = True
+    dict_get = dict_sub.add_parser("get",
+                                   help="Get the device dictionary")
+    dict_get.add_argument("hostname", help="Hostname of the device")
+    dict_get.add_argument("--render", action="store_true", default=False,
+                          help="Render the dictionary to the configuration.")
 
-    config_set = config_sub.add_parser("set",
-                                       help="Set the device configuration")
-    config_set.add_argument("hostname", help="Hostname of the device")
-    config_set.add_argument("config", type=argparse.FileType('r'),
-                            help="Configuration file")
+    dict_set = dict_sub.add_parser("set",
+                                   help="Set the device dictionary")
+    dict_set.add_argument("hostname", help="Hostname of the device")
+    dict_set.add_argument("config", type=argparse.FileType('r'),
+                          help="Configuration file")
 
     # "show"
     devices_show = sub.add_parser("show", help="Show device details")
@@ -142,15 +141,15 @@ def handle_add(proxy, options):
                                 options.description)
 
 
-def handle_config(proxy, options):
+def handle_dict(proxy, options):
     if options.sub_sub_sub_command == "get":
-        config = proxy.scheduler.devices.get_config(options.hostname,
-                                                    options.raw)
+        config = proxy.scheduler.devices.get_dictionary(options.hostname,
+                                                        options.render)
         print(str(config).rstrip("\n"))
     else:
         config = options.config.read()
-        ret = proxy.scheduler.devices.set_config(options.hostname,
-                                                 config)
+        ret = proxy.scheduler.devices.set_dictionary(options.hostname,
+                                                     config)
         # TODO: return the right value
         if not ret:
             print("Unable to set the configuration")
@@ -214,8 +213,8 @@ def handle_update(proxy, options):
 def handle(proxy, options):
     if options.sub_sub_command == "add":
         handle_add(proxy, options)
-    elif options.sub_sub_command == "config":
-        handle_config(proxy, options)
+    elif options.sub_sub_command == "dict":
+        handle_dict(proxy, options)
     elif options.sub_sub_command == "list":
         handle_list(proxy, options)
     elif options.sub_sub_command == "show":
