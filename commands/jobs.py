@@ -69,6 +69,10 @@ def configure_parser(parser):
                            action="store_const", const="yaml",
                            default=None, help="Print as yaml")
 
+    # "resubmit"
+    jobs_submit = sub.add_parser("resubmit", help="Resubmit job")
+    jobs_submit.add_argument("job_id", help="Job id")
+
     # "submit"
     jobs_submit = sub.add_parser("submit", help="Submit job")
     jobs_submit.add_argument("definition", type=argparse.FileType('r'),
@@ -156,6 +160,22 @@ def handle_logs(proxy, options):
         time.sleep(options.polling)
 
 
+def handle_resubmit(proxy, options):
+    job_id = proxy.scheduler.jobs.resubmit(options.job_id)
+    print(job_id)
+
+
+def handle_run(proxy, options):
+    job_id = proxy.scheduler.jobs.submit(options.definition.read())
+    print_logs([{"dt": datetime.datetime.utcnow().isoformat(),
+                 "lvl": "debug",
+                 "msg": "Job %s submitted" % job_id}],
+               options.raw)
+    # Add the job_id to options for handle_logs
+    options.job_id = job_id
+    handle_logs(proxy, options)
+
+
 def handle_show(proxy, options):
     job = proxy.scheduler.jobs.show(options.job_id)
 
@@ -185,27 +205,18 @@ def handle_submit(proxy, options):
     print(job_id)
 
 
-def handle_run(proxy, options):
-    job_id = proxy.scheduler.jobs.submit(options.definition.read())
-    print_logs([{"dt": datetime.datetime.utcnow().isoformat(),
-                 "lvl": "debug",
-                 "msg": "Job %s submitted" % job_id}],
-               options.raw)
-    # Add the job_id to options for handle_logs
-    options.job_id = job_id
-    handle_logs(proxy, options)
-
-
 def handle(proxy, options):
     if options.sub_sub_command == "cancel":
         handle_cancel(proxy, options)
+    elif options.sub_sub_command == "list":
+        handle_list(proxy, options)
     elif options.sub_sub_command == "logs":
         handle_logs(proxy, options)
+    elif options.sub_sub_command == "resubmit":
+        handle_resubmit(proxy, options)
     elif options.sub_sub_command == "run":
         handle_run(proxy, options)
     elif options.sub_sub_command == "show":
         handle_show(proxy, options)
     elif options.sub_sub_command == "submit":
         handle_submit(proxy, options)
-    else:
-        handle_list(proxy, options)
