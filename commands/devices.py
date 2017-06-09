@@ -90,7 +90,7 @@ def configure_parser(parser):
     tags_add.add_argument("hostname", help="Hostname of the device")
     tags_add.add_argument("tag", help="Name of the tag")
 
-    tags_list = tags_sub.add_parser("list", help="List tags")
+    tags_list = tags_sub.add_parser("list", help="List tags for the device")
     tags_list.add_argument("hostname", help="Hostname of the device")
     tags_list.add_argument("--yaml", dest="output_format",
                            action="store_const", const="yaml",
