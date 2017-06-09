@@ -52,15 +52,15 @@ def configure_parser(parser):
     aliases_add.add_argument("name", help="Name of the device-type")
     aliases_add.add_argument("alias", help="Name of alias")
 
-    aliases_list = aliases_sub.add_parser("list", help="list aliases")
-    aliases_list.add_argument("name", help="Name of the device-type")
-    aliases_list.add_argument("--yaml", dest="output_format",
-                             action="store_const", const="yaml",
-                             default=None, help="Print as yaml")
-
     aliases_delete = aliases_sub.add_parser("delete", help="Delete aliases")
     aliases_delete.add_argument("name", help="Name of the device-type")
     aliases_delete.add_argument("alias", help="Name of alias")
+
+    aliases_list = aliases_sub.add_parser("list", help="List aliases for the device-type")
+    aliases_list.add_argument("name", help="device-type")
+    aliases_list.add_argument("--yaml", dest="output_format", default=None,
+                              action="store_const", const="yaml",
+                              help="Print as yaml")
 
     # "list"
     dt_list = sub.add_parser("list", help="List available device-types")
@@ -151,7 +151,7 @@ def handle_aliases(proxy, options):
             print("Aliases:")
             for alias in aliases:
                 print("* %s" % alias)
-    else:
+    elif options.sub_sub_sub_command == "delete":
         proxy.scheduler.device_types.aliases.delete(options.name,
                                                     options.alias)
 
