@@ -28,6 +28,7 @@ from urllib.parse import urlparse
 import xmlrpc.client
 
 from commands import (
+    aliases,
     devices,
     device_types,
     jobs,
@@ -121,7 +122,8 @@ def parser(commands):
 
 
 def main():
-    commands = {"devices": devices,
+    commands = {"aliases": aliases,
+                "devices": devices,
                 "device-types": device_types,
                 "jobs": jobs,
                 "tags": tags,
