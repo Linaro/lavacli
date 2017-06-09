@@ -41,6 +41,13 @@ def configure_parser(parser):
                            action="store_const", const="yaml",
                            help="Print as yaml")
 
+    # "show"
+    tags_show = sub.add_parser("show", help="Show tag details")
+    tags_show.add_argument("tag", help="Tag name")
+    tags_show.add_argument("--yaml", dest="output_format",
+                           action="store_const", const="yaml",
+                           help="Print as yaml")
+
 
 def help():
     return "Manage tags"
@@ -48,6 +55,10 @@ def help():
 
 def handle_add(proxy, options):
     proxy.scheduler.tags.add(options.tag, options.description)
+
+
+def handle_delete(proxy, options):
+    proxy.scheduler.tags.delete(options.tag)
 
 
 def handle_list(proxy, options):
@@ -63,8 +74,16 @@ def handle_list(proxy, options):
                 print("* %s" % tag["name"])
 
 
-def handle_delete(proxy, options):
-    proxy.scheduler.tags.delete(options.tag)
+def handle_show(proxy, options):
+    tag = proxy.scheduler.tags.show(options.tag)
+    if options.output_format == "yaml":
+        print(yaml.dump(tag).rstrip("\n"))
+    else:
+        print("name       : %s" % tag["name"])
+        print("description: %s" % tag["description"])
+        print("devices    :")
+        for device in tag["devices"]:
+            print("* %s" % device)
 
 
 def handle(proxy, options):
@@ -72,6 +91,7 @@ def handle(proxy, options):
         handle_add(proxy, options)
     elif options.sub_sub_command == "delete":
         handle_delete(proxy, options)
-    else:
-        # Fallback to "list"
+    elif options.sub_sub_command == "list":
         handle_list(proxy, options)
+    elif options.sub_sub_command == "show":
+        handle_show(proxy, options)
