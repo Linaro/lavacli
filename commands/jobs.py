@@ -107,6 +107,7 @@ if sys.stdout.isatty():
               "debug": "",
               "target": "\033[32m",
               "kbd": "\033[0;35m",
+              "feedback": "\033[0;33m",
               "results": "\033[1;34m",
               "dt": "\033[1;30m",
               "end": "\033[0m"}
@@ -118,6 +119,7 @@ else:
               "debug": "",
               "target": "",
               "kbd": "",
+              "feedback": "",
               "results": "",
               "dt": "",
               "end": ""}
