@@ -74,6 +74,8 @@ def handle_listen(proxy, options, config):
         topic_end = topic.split(".")[-1]
         if topic_end == "device":
             msg = "[%s] <%s> %s" % (data["device"], data["device_type"], data["status"])
+            if "job" in data:
+                msg += " for %s" % data["job"]
         elif topic_end == "testjob":
             msg = "[%s] <%s> %s (%s)" % (data["job"], data.get("device", "??"),
                                          data["status"], data["description"])
