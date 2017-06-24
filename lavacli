@@ -32,7 +32,7 @@ from commands import (
     devices,
     device_types,
     jobs,
-#TODO:    results,
+    results,
     system,
     tags,
     workers
@@ -126,8 +126,9 @@ def main():
                 "devices": devices,
                 "device-types": device_types,
                 "jobs": jobs,
-                "tags": tags,
+                "results": results,
                 "system": system,
+                "tags": tags,
                 "workers": workers}
 
     # Parse the command line
@@ -166,9 +167,13 @@ def main():
         # FIXME: return the right value
         return commands[options.sub_command].handle(proxy, options)
     except xmlrpc.client.Error as exc:
-        print("Unable to call '%s.%s': %s" % (options.sub_command,
-                                              options.sub_sub_command,
-                                              str(exc)))
+        if "sub_sub_command" in options:
+            print("Unable to call '%s.%s': %s" % (options.sub_command,
+                                                  options.sub_sub_command,
+                                                  str(exc)))
+        else:
+            print("Unable to call '%s': %s" % (options.sub_command,
+                                               str(exc)))
     except (ConnectionError, socket.gaierror) as exc:
         print("Unable to connect to '%s': %s" % (options.uri, str(exc)))
 
