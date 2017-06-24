@@ -207,7 +207,7 @@ def handle_submit(proxy, options):
     print(job_id)
 
 
-def handle(proxy, options):
+def handle(proxy, options, config):
     if options.sub_sub_command == "cancel":
         handle_cancel(proxy, options)
     elif options.sub_sub_command == "list":

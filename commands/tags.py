@@ -86,7 +86,7 @@ def handle_show(proxy, options):
             print("* %s" % device)
 
 
-def handle(proxy, options):
+def handle(proxy, options, config):
     if options.sub_sub_command == "add":
         handle_add(proxy, options)
     elif options.sub_sub_command == "delete":

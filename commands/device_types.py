@@ -199,7 +199,7 @@ def handle_update(proxy, options):
                                         options.health_disabled)
 
 
-def handle(proxy, options):
+def handle(proxy, options, config):
     if options.sub_sub_command == "add":
         handle_add(proxy, options)
     elif options.sub_sub_command == "aliases":

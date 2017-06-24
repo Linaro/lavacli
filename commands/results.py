@@ -35,7 +35,7 @@ def help():
     return "Manage results"
 
 
-def handle(proxy, options):
+def handle(proxy, options, config):
     if options.test_case is not None:
         data = proxy.results.get_testcase_results_yaml(options.job_id,
                                                        options.test_suite,

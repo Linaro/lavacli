@@ -71,7 +71,7 @@ def handle_whoami(proxy, options):
         print(username)
 
 
-def handle(proxy, options):
+def handle(proxy, options, config):
     if options.sub_sub_command == "methods":
         handle_methods(proxy, options)
     elif options.sub_sub_command == "version":

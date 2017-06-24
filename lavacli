@@ -141,6 +141,8 @@ def main():
             print("Unknown identity '%s'" % options.identity)
             return 1
         options.uri = config["uri"]
+    else:
+        config = None
 
     # Check that a sub_command was given
     if options.sub_command is None:
@@ -165,7 +167,7 @@ def main():
         proxy = xmlrpc.client.ServerProxy(options.uri, allow_none=True,
                                           transport=transport)
         # FIXME: return the right value
-        return commands[options.sub_command].handle(proxy, options)
+        return commands[options.sub_command].handle(proxy, options, config)
     except xmlrpc.client.Error as exc:
         if "sub_sub_command" in options:
             print("Unable to call '%s.%s': %s" % (options.sub_command,
