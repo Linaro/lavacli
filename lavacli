@@ -19,13 +19,13 @@
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
 import argparse
-import configparser
 import os
 import requests
 import socket
 import sys
 from urllib.parse import urlparse
 import xmlrpc.client
+import yaml
 
 from commands import (
     aliases,
@@ -92,15 +92,13 @@ def load_config(identity):
     # Build the path to the configuration file
     config_dir = os.environ.get("XDG_CONFIG_HOME") or "~/.config"
     config_filename = os.path.expanduser(os.path.join(config_dir,
-                                                      "lavacli.ini"))
+                                                      "lavacli.yaml"))
 
     # load configuration from file
-    config = configparser.ConfigParser()
-    config.read(config_filename)
+    with open(config_filename, "r") as f_conf:
+        config = yaml.load(f_conf.read())
 
-    if identity in config:
-        return config[identity]
-    return None
+    return config.get(identity)
 
 
 def parser(commands):
@@ -155,11 +153,9 @@ def main():
     parsed_uri = urlparse(options.uri)
     if options.identity:
         transport = RequestsTransport(parsed_uri.scheme,
-                                      config.get("proxy", fallback=None),
-                                      config.getfloat("timeout",
-                                                      fallback=15.0),
-                                      config.getboolean("verify_ssl_cert",
-                                                        fallback=True))
+                                      config.get("proxy"),
+                                      config.get("timeout", 15.0),
+                                      config.get("verify_ssl_cert", True))
     else:
         transport = RequestsTransport(parsed_uri.scheme)
 

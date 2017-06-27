@@ -45,8 +45,7 @@ def handle_listen(proxy, options, config):
         print(proxy.scheduler.get_publisher_event_socket())
         return 1
     else:
-        # TODO: find a better name
-        url = config.get("event_uri", fallback=None)
+        url = config.get("events", {}).get("uri")
 
     if url is None:
         print("Unable to find the socket url")
