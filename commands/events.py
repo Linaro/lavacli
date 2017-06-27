@@ -20,7 +20,7 @@
 
 import json
 import zmq
-from zmq.utils.strtypes import u
+from zmq.utils.strtypes import b, u
 
 
 def configure_parser(parser):
@@ -51,11 +51,17 @@ def handle_listen(proxy, options, config):
         print("Unable to find the socket url")
         return 1
 
-    print("Listening to %s" % url)
 
     context = zmq.Context()
     sock = context.socket(zmq.SUB)
     sock.setsockopt(zmq.SUBSCRIBE, b"")
+    # Set the sock proxy (if needed)
+    socks = config["events"].get("socks_proxy")
+    if socks is not None:
+        print("Listening to %s (socks %s)" % (url, socks))
+        sock.setsockopt(zmq.SOCKS_PROXY, b(socks))
+    else:
+        print("Listening to %s" % url)
     sock.connect(url)
 
     while True:
