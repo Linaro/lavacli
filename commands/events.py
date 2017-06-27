@@ -42,8 +42,8 @@ def help():
 def handle_listen(proxy, options, config):
     # Try to find the socket url
     if config is None:
-        print(proxy.scheduler.get_publisher_event_socket())
-        return 1
+        raise NotImplentedError("Getting the event socket from RPC")
+        # TODO: see proxy.scheduler.get_publisher_event_socket())
     else:
         url = config.get("events", {}).get("uri")
 
