@@ -173,9 +173,20 @@ def handle_run(proxy, options):
                  "lvl": "debug",
                  "msg": "Job %s submitted" % job_id}],
                options.raw)
+
     # Add the job_id to options for handle_logs
-    options.job_id = job_id
-    handle_logs(proxy, options)
+    # For multinode, print something and loop on all jobs
+    if isinstance(job_id, list):
+        for job in job_id:
+            print_logs([{"dt": datetime.datetime.utcnow().isoformat(),
+                         "lvl": "debug",
+                         "msg": "Seeing %s logs" % job}],
+                       options.raw)
+            options.job_id = job
+            handle_logs(proxy, options)
+    else:
+        options.job_id = job_id
+        handle_logs(proxy, options)
 
 
 def handle_show(proxy, options):
