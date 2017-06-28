@@ -3,7 +3,7 @@ validation:
   # proxy: https://<username>:<pass>@my.proxy:3128/
   #      : ''  # force a direct connection
   #      By default, lavacli, uses the https_proxy env variable
-  # timeout: 15.0  # connection timeout
+  # timeout: 20.0  # connection timeout
   # verify_ssl_cert: true  # check SSL certificates
   events:
     uri: tcp://validation.linaro.org:5510

@@ -46,7 +46,7 @@ __version__ = "0.1-git"
 
 class RequestsTransport(xmlrpc.client.Transport):
 
-    def __init__(self, scheme, proxy=None, timeout=15.0, verify_ssl_cert=True):
+    def __init__(self, scheme, proxy=None, timeout=20.0, verify_ssl_cert=True):
         super().__init__()
         self.scheme = scheme
         # Set the user agent
@@ -157,7 +157,7 @@ def main():
     if options.identity:
         transport = RequestsTransport(parsed_uri.scheme,
                                       config.get("proxy"),
-                                      config.get("timeout", 15.0),
+                                      config.get("timeout", 20.0),
                                       config.get("verify_ssl_cert", True))
     else:
         transport = RequestsTransport(parsed_uri.scheme)
