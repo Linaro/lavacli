@@ -215,7 +215,11 @@ def handle_show(proxy, options):
 
 def handle_submit(proxy, options):
     job_id = proxy.scheduler.jobs.submit(options.definition.read())
-    print(job_id)
+    if isinstance(job_id, list):
+        for job in job_id:
+            print(job)
+    else:
+        print(job_id)
 
 
 def handle(proxy, options, config):
