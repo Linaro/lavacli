@@ -21,6 +21,8 @@
 import argparse
 import yaml
 
+from . import jobs
+
 
 def configure_parser(parser):
     sub = parser.add_subparsers(dest="sub_sub_command", help="Sub commands")
@@ -66,12 +68,11 @@ def configure_parser(parser):
     dict_set.add_argument("config", type=argparse.FileType('r'),
                           help="Configuration file")
 
-    # "show"
-    devices_show = sub.add_parser("show", help="Show device details")
-    devices_show.add_argument("hostname", help="Device hostname")
-    devices_show.add_argument("--yaml", dest="output_format",
-                              action="store_const", const="yaml",
-                              default=None, help="Print as yaml")
+    # "force-health"
+    devices_fh = sub.add_parser("force-health", help="Force a health check for the device")
+    devices_fh.add_argument("hostname", help="Device hostname")
+    devices_fh.add_argument("--follow", action="store_true", default=False,
+                            help="Wait for the job and print the logs")
 
     # "list"
     devices_list = sub.add_parser("list", help="List available devices")
@@ -80,6 +81,13 @@ def configure_parser(parser):
     devices_list.add_argument("--yaml", dest="output_format", default=None,
                               action="store_const", const="yaml",
                               help="Print as yaml")
+
+    # "show"
+    devices_show = sub.add_parser("show", help="Show device details")
+    devices_show.add_argument("hostname", help="Device hostname")
+    devices_show.add_argument("--yaml", dest="output_format",
+                              action="store_const", const="yaml",
+                              default=None, help="Print as yaml")
 
     # "tags"
     devices_tags = sub.add_parser("tags", help="Manage tags")
@@ -154,6 +162,28 @@ def handle_dict(proxy, options):
             print("Unable to set the configuration")
 
 
+def handle_fh(proxy, options):
+    job_id = proxy.scheduler.devices.force_health_check(options.hostname)
+    if options.follow:
+        # Adapt to "jobs logs" options
+        options.job_id = job_id
+        options.no_follow = False
+        options.polling = 5
+        options.raw = False
+        jobs.handle_logs(proxy, options)
+
+
+def handle_list(proxy, options):
+    devices = proxy.scheduler.devices.list(options.all)
+
+    if options.output_format == "yaml":
+        print(yaml.dump(devices).rstrip("\n"))
+    else:
+        print("Devices:")
+        for device in devices:
+            print("* %s (%s): %s" % (device["hostname"], device["type"], device["status"]))
+
+
 def handle_show(proxy, options):
     device = proxy.scheduler.devices.show(options.hostname)
 
@@ -174,17 +204,6 @@ def handle_show(proxy, options):
         print("worker      : %s" % device["worker"])
         print("current job : %s" % device["current_job"])
         print("tags        : %s" % device["tags"])
-
-
-def handle_list(proxy, options):
-    devices = proxy.scheduler.devices.list(options.all)
-
-    if options.output_format == "yaml":
-        print(yaml.dump(devices).rstrip("\n"))
-    else:
-        print("Devices:")
-        for device in devices:
-            print("* %s (%s): %s" % (device["hostname"], device["type"], device["status"]))
 
 
 def handle_tags(proxy, options):
@@ -214,6 +233,8 @@ def handle(proxy, options, config):
         handle_add(proxy, options)
     elif options.sub_sub_command == "dict":
         handle_dict(proxy, options)
+    elif options.sub_sub_command == "force-health":
+        handle_fh(proxy, options)
     elif options.sub_sub_command == "list":
         handle_list(proxy, options)
     elif options.sub_sub_command == "show":
