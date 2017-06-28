@@ -106,7 +106,7 @@ if sys.stdout.isatty():
               "info": "\033[1;37m",
               "debug": "",
               "target": "\033[32m",
-              "kbd": "\033[0;35m",
+              "input": "\033[0;35m",
               "feedback": "\033[0;33m",
               "results": "\033[1;34m",
               "dt": "\033[1;30m",
@@ -118,7 +118,7 @@ else:
               "info": "",
               "debug": "",
               "target": "",
-              "kbd": "",
+              "input": "",
               "feedback": "",
               "results": "",
               "dt": "",
@@ -135,7 +135,7 @@ def print_logs(logs, raw):
             level = line["lvl"]
             if isinstance(line["msg"], dict) and \
                "sending" in line["msg"].keys():
-                level = "kbd"
+                level = "input"
                 msg = str(line["msg"]["sending"])
             else:
                 msg = str(line["msg"])
