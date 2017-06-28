@@ -57,6 +57,9 @@ class RequestsTransport(xmlrpc.client.Transport):
             self.proxies = {scheme: proxy}
         self.timeout = timeout
         self.verify_ssl_cert = verify_ssl_cert
+        if not verify_ssl_cert:
+            from requests.packages.urllib3.exceptions import InsecureRequestWarning
+            requests.packages.urllib3.disable_warnings(InsecureRequestWarning)
 
     def request(self, host, handler, data, verbose):
         headers = {"User-Agent": self.user_agent,
