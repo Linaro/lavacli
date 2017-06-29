@@ -70,8 +70,15 @@ def configure_parser(parser):
                            default=None, help="Print as yaml")
 
     # "resubmit"
-    jobs_submit = sub.add_parser("resubmit", help="Resubmit job")
-    jobs_submit.add_argument("job_id", help="Job id")
+    jobs_resubmit = sub.add_parser("resubmit", help="Resubmit job")
+    jobs_resubmit.add_argument("job_id", help="Job id")
+    jobs_resubmit.add_argument("--follow", default=True, dest="no_follow",
+                               action="store_false",
+                               help="Resubmit and poll for the logs")
+    jobs_resubmit.add_argument("--polling", default=5, type=int,
+                               help="Polling in seconds, 5s by default")
+    jobs_resubmit.add_argument("--raw", default=False, action="store_true",
+                               help="Print raw logs")
 
     # "submit"
     jobs_submit = sub.add_parser("submit", help="Submit job")
@@ -164,7 +171,33 @@ def handle_logs(proxy, options):
 
 def handle_resubmit(proxy, options):
     job_id = proxy.scheduler.jobs.resubmit(options.job_id)
-    print(job_id)
+
+    if options.no_follow:
+        if isinstance(job_id, list):
+            for job in job_id:
+                print(job)
+        else:
+            print(job_id)
+
+    else:
+        print_logs([{"dt": datetime.datetime.utcnow().isoformat(),
+                     "lvl": "debug",
+                     "msg": "Job %s submitted" % job_id}],
+                   options.raw)
+
+        # Add the job_id to options for handle_logs
+        # For multinode, print something and loop on all jobs
+        if isinstance(job_id, list):
+            for job in job_id:
+                print_logs([{"dt": datetime.datetime.utcnow().isoformat(),
+                             "lvl": "debug",
+                             "msg": "Seeing %s logs" % job}],
+                           options.raw)
+                options.job_id = job
+                handle_logs(proxy, options)
+        else:
+            options.job_id = job_id
+            handle_logs(proxy, options)
 
 
 def handle_run(proxy, options):
