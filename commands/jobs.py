@@ -33,6 +33,9 @@ def configure_parser(parser):
     jobs_cancel = sub.add_parser("cancel", help="Cancel job")
     jobs_cancel.add_argument("job_id", help="Job id")
 
+    jobs_definition = sub.add_parser("definition", help="Job definition")
+    jobs_definition.add_argument("job_id", help="Job id")
+
     # "list"
     jobs_list = sub.add_parser("list", help="List jobs")
     jobs_list.add_argument("--limit", type=int, default=10,
@@ -92,6 +95,10 @@ def help():
 
 def handle_cancel(proxy, options):
     proxy.scheduler.jobs.cancel(options.job_id)
+
+
+def handle_definition(proxy, options):
+    print(proxy.scheduler.jobs.definition(options.job_id))
 
 
 def handle_list(proxy, options):
@@ -258,6 +265,8 @@ def handle_submit(proxy, options):
 def handle(proxy, options, config):
     if options.sub_sub_command == "cancel":
         handle_cancel(proxy, options)
+    elif options.sub_sub_command == "definition":
+        handle_definition(proxy, options)
     elif options.sub_sub_command == "list":
         handle_list(proxy, options)
     elif options.sub_sub_command == "logs":
