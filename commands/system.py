@@ -18,10 +18,18 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
+import os
+import shutil
+import yaml
+
 
 def configure_parser(parser):
     sub = parser.add_subparsers(dest="sub_sub_command", help="Sub commands")
     sub.required = True
+
+    # "export"
+    sys_export = sub.add_parser("export", help="Export server configuration")
+    sys_export.add_argument("name", help="Name of the export")
 
     # "methods"
     sys_methods = sub.add_parser("methods", help="List methods")
@@ -45,6 +53,87 @@ def configure_parser(parser):
 
 def help():
     return "System information"
+
+
+def handle_export(proxy, options):
+    print("Export to %s" % options.name)
+    try:
+        shutil.rmtree(options.name)
+    except FileNotFoundError:
+        pass
+    os.mkdir(options.name)
+    os.chdir(options.name)
+
+    print("Listing aliases")
+    aliases = []
+    for alias in proxy.scheduler.aliases.list():
+        print("* %s" % alias)
+        aliases.append(proxy.scheduler.aliases.show(alias))
+
+    print("Listing tags")
+    tags = []
+    for tag in proxy.scheduler.tags.list():
+        print("* %s" % tag["name"])
+        tags.append(tag)
+
+    print("Listing workers")
+    workers = []
+    for worker in proxy.scheduler.workers.list():
+        print("* %s" % worker)
+        w = proxy.scheduler.workers.show(worker)
+        workers.append({"hostname": w["hostname"],
+                        "description": w["description"],
+                        "master": w["master"],
+                        "hidden": w["hidden"]})
+
+    print("Listing device-types")
+    os.mkdir("device-types")
+    device_types = []
+    for device_type in proxy.scheduler.device_types.list():
+        print("* %s" % device_type["name"])
+        dt = proxy.scheduler.device_types.show(device_type["name"])
+        device_types.append({"name": dt["name"],
+                             "description": dt["description"],
+                             "display": dt["display"],
+                             "health_disabled": dt["health_disabled"],
+                             "owners_only": dt["owners_only"],
+                             "aliases": dt["aliases"]})
+
+        dt_template = proxy.scheduler.device_types.get_template(dt["name"])
+        with open(os.path.join("device-types", dt["name"] + ".jinja2"), "w") as f_out:
+            f_out.write(str(dt_template))
+
+    print("Listing devices")
+    os.mkdir("devices")
+    devices = []
+    for device in proxy.scheduler.devices.list():
+        print("* %s" % device["hostname"])
+        d = proxy.scheduler.devices.show(device["hostname"])
+        devices.append({"hostname": d["hostname"],
+                        "description": d["description"],
+                        "device_type": d["device_type"],
+                        "pipeline": d["pipeline"],
+                        "worker": d["worker"],
+                        "status": d["status"],
+                        "public": d["public"],
+                        "user": d["user"],
+                        "group": d["group"],
+                        "health": d["health"],
+                        "tags": d["tags"]})
+
+        device_dict = proxy.scheduler.devices.get_dictionary(device["hostname"])
+        with open(os.path.join("devices", device["hostname"] + ".jinja2"), "w") as f_out:
+            f_out.write(str(device_dict))
+
+    export = {"aliases": aliases,
+              "devices": devices,
+              "device-types": device_types,
+              "tags": tags,
+              "workers": workers}
+
+    # Dump the configuration
+    with open("instance.yaml", "w") as f_out:
+        f_out.write(yaml.dump(export).rstrip("\n"))
 
 
 def handle_methods(proxy, options):
@@ -72,7 +161,9 @@ def handle_whoami(proxy, options):
 
 
 def handle(proxy, options, config):
-    if options.sub_sub_command == "methods":
+    if options.sub_sub_command == "export":
+        handle_export(proxy, options)
+    elif options.sub_sub_command == "methods":
         handle_methods(proxy, options)
     elif options.sub_sub_command == "version":
         handle_version(proxy, options)
