@@ -18,6 +18,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
+from contextlib import suppress
 import os
 import shutil
 import yaml
@@ -57,10 +58,8 @@ def help():
 
 def handle_export(proxy, options):
     print("Export to %s" % options.name)
-    try:
+    with suppress(FileNotFoundError):
         shutil.rmtree(options.name)
-    except FileNotFoundError:
-        pass
     os.mkdir(options.name)
     os.chdir(options.name)
 
