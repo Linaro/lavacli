@@ -21,6 +21,7 @@
 from contextlib import suppress
 import os
 import shutil
+import xmlrpc.client
 import yaml
 
 
@@ -98,7 +99,13 @@ def handle_export(proxy, options):
                              "owners_only": dt["owners_only"],
                              "aliases": dt["aliases"]})
 
-        dt_template = proxy.scheduler.device_types.get_template(dt["name"])
+        try:
+            dt_template = proxy.scheduler.device_types.get_template(dt["name"])
+        except xmlrpc.client.Fault as exc:
+            if exc.faultCode == 404:
+                print("  => No template found")
+                continue
+            raise
         with open(os.path.join("device-types", dt["name"] + ".jinja2"), "w") as f_out:
             f_out.write(str(dt_template))
 
@@ -120,7 +127,13 @@ def handle_export(proxy, options):
                         "health": d["health"],
                         "tags": d["tags"]})
 
-        device_dict = proxy.scheduler.devices.get_dictionary(device["hostname"])
+        try:
+            device_dict = proxy.scheduler.devices.get_dictionary(device["hostname"])
+        except xmlrpc.client.Fault as exc:
+            if exc.faultCode == 404:
+                print("  => No device dict found")
+                continue
+            raise
         with open(os.path.join("devices", device["hostname"] + ".jinja2"), "w") as f_out:
             f_out.write(str(device_dict))
 
