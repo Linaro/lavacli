@@ -33,6 +33,9 @@ def configure_parser(parser):
     sys_export = sub.add_parser("export", help="Export server configuration")
     sys_export.add_argument("name", help="Name of the export")
 
+    # "import"
+    sub.add_parser("import", help="Import server configuration")
+
     # "methods"
     sys_methods = sub.add_parser("methods", help="List methods")
     sys_sub = sys_methods.add_subparsers(dest="sub_sub_sub_command",

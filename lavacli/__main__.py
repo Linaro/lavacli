@@ -27,7 +27,7 @@ from urllib.parse import urlparse
 import xmlrpc.client
 import yaml
 
-from commands import (
+from lavacli.commands import (
     aliases,
     devices,
     device_types,
