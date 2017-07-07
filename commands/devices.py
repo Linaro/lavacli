@@ -228,18 +228,14 @@ def handle_update(proxy, options):
                                    options.health, options.description)
 
 
-def handle(proxy, options, config):
-    if options.sub_sub_command == "add":
-        handle_add(proxy, options)
-    elif options.sub_sub_command == "dict":
-        handle_dict(proxy, options)
-    elif options.sub_sub_command == "force-health":
-        handle_fh(proxy, options)
-    elif options.sub_sub_command == "list":
-        handle_list(proxy, options)
-    elif options.sub_sub_command == "show":
-        handle_show(proxy, options)
-    elif options.sub_sub_command == "tags":
-        handle_tags(proxy, options)
-    elif options.sub_sub_command == "update":
-        handle_update(proxy, options)
+def handle(proxy, options, _):
+    handlers = {
+        "add": handle_add,
+        "dict": handle_dict,
+        "force-health": handle_fh,
+        "list": handle_list,
+        "show": handle_show,
+        "tags": handle_tags,
+        "update": handle_update
+    }
+    return handlers[options.sub_sub_command](proxy, options)

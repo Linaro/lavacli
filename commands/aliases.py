@@ -18,7 +18,6 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
-import argparse
 import yaml
 
 
@@ -81,12 +80,11 @@ def handle_show(proxy, options):
             print("* %s" % dt)
 
 
-def handle(proxy, options, config):
-    if options.sub_sub_command == "add":
-        handle_add(proxy, options)
-    elif options.sub_sub_command == "delete":
-        handle_delete(proxy, options)
-    elif options.sub_sub_command == "list":
-        handle_list(proxy, options)
-    elif options.sub_sub_command == "show":
-        handle_show(proxy, options)
+def handle(proxy, options, _):
+    handlers = {
+        "add": handle_add,
+        "delete": handle_delete,
+        "list": handle_list,
+        "show": handle_show
+    }
+    return handlers[options.sub_sub_command](proxy, options)

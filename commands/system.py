@@ -172,12 +172,11 @@ def handle_whoami(proxy, options):
         print(username)
 
 
-def handle(proxy, options, config):
-    if options.sub_sub_command == "export":
-        handle_export(proxy, options)
-    elif options.sub_sub_command == "methods":
-        handle_methods(proxy, options)
-    elif options.sub_sub_command == "version":
-        handle_version(proxy, options)
-    elif options.sub_sub_command == "whoami":
-        handle_whoami(proxy, options)
+def handle(proxy, options, _):
+    handlers = {
+        "export": handle_export,
+        "methods": handle_methods,
+        "version": handle_version,
+        "whoami": handle_whoami
+    }
+    return handlers[options.sub_sub_command](proxy, options)

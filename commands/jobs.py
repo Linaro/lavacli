@@ -262,20 +262,15 @@ def handle_submit(proxy, options):
         print(job_id)
 
 
-def handle(proxy, options, config):
-    if options.sub_sub_command == "cancel":
-        handle_cancel(proxy, options)
-    elif options.sub_sub_command == "definition":
-        handle_definition(proxy, options)
-    elif options.sub_sub_command == "list":
-        handle_list(proxy, options)
-    elif options.sub_sub_command == "logs":
-        handle_logs(proxy, options)
-    elif options.sub_sub_command == "resubmit":
-        handle_resubmit(proxy, options)
-    elif options.sub_sub_command == "run":
-        handle_run(proxy, options)
-    elif options.sub_sub_command == "show":
-        handle_show(proxy, options)
-    elif options.sub_sub_command == "submit":
-        handle_submit(proxy, options)
+def handle(proxy, options, _):
+    handlers = {
+        "cancel": handle_cancel,
+        "definition": handle_definition,
+        "list": handle_list,
+        "logs": handle_logs,
+        "resubmit": handle_resubmit,
+        "run": handle_run,
+        "show": handle_show,
+        "submit": handle_submit
+    }
+    return handlers[options.sub_sub_command](proxy, options)

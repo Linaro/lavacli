@@ -132,15 +132,12 @@ def handle_update(proxy, options):
                                    not options.display)
 
 
-def handle(proxy, options, config):
-    if options.sub_sub_command == "add":
-        handle_add(proxy, options)
-    elif options.sub_sub_command == "config":
-        return handle_config(proxy, options)
-    elif options.sub_sub_command == "show":
-        handle_show(proxy, options)
-    elif options.sub_sub_command == "update":
-        handle_update(proxy, options)
-    else:
-        # Fallback to "list"
-        handle_list(proxy, options)
+def handle(proxy, options, _):
+    handlers = {
+        "add": handle_add,
+        "config": handle_config,
+        "list": handle_list,
+        "show": handle_show,
+        "update": handle_update
+    }
+    return handlers[options.sub_sub_command](proxy, options)

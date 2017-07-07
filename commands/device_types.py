@@ -199,16 +199,13 @@ def handle_update(proxy, options):
                                         options.health_disabled)
 
 
-def handle(proxy, options, config):
-    if options.sub_sub_command == "add":
-        handle_add(proxy, options)
-    elif options.sub_sub_command == "aliases":
-        handle_aliases(proxy, options)
-    elif options.sub_sub_command == "list":
-        handle_list(proxy, options)
-    elif options.sub_sub_command == "show":
-        handle_show(proxy, options)
-    elif options.sub_sub_command == "template":
-        handle_template(proxy, options)
-    elif options.sub_sub_command == "update":
-        handle_update(proxy, options)
+def handle(proxy, options, _):
+    handlers = {
+        "add": handle_add,
+        "aliases": handle_aliases,
+        "list": handle_list,
+        "show": handle_show,
+        "template": handle_template,
+        "update": handle_update
+    }
+    return handlers[options.sub_sub_command](proxy, options)

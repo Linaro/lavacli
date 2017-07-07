@@ -92,7 +92,8 @@ def handle_wait(proxy, options, config):
 
 
 def handle(proxy, options, config):
-    if options.sub_sub_command == "listen":
-        handle_listen(proxy, options, config)
-    else:
-        handle_wait(proxy, options, config)
+    handlers = {
+        "listen": handle_listen,
+        "wait": handle_wait
+    }
+    return handlers[options.sub_sub_command](proxy, options, config)
