@@ -19,8 +19,6 @@
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
 import json
-import zmq
-from zmq.utils.strtypes import b, u
 
 
 def configure_parser(parser):
@@ -40,6 +38,8 @@ def help():
 
 
 def handle_listen(proxy, options, config):
+    import zmq
+    from zmq.utils.strtypes import b, u
     # Try to find the socket url
     if config is None or config.get("events", {}).get("uri") is None:
         url = proxy.scheduler.get_publisher_event_socket()
