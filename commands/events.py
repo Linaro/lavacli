@@ -28,10 +28,10 @@ def configure_parser(parser):
     sub.required = True
 
     # "listen"
-    events_listen = sub.add_parser("listen", help="Listen to events")
+    sub.add_parser("listen", help="Listen to events")
 
     # "wait"
-    events_wait = sub.add_parser("wait", help="Wait for a specifi event")
+    sub.add_parser("wait", help="Wait for a specifi event")
     # TODO: add the right arguments
 
 

@@ -160,11 +160,11 @@ def handle_methods(proxy, options):
             print(method)
 
 
-def handle_version(proxy, options):
+def handle_version(proxy, _):
     print(proxy.system.version())
 
 
-def handle_whoami(proxy, options):
+def handle_whoami(proxy, _):
     username = proxy.system.whoami()
     if username is None:
         print("<AnonymousUser>")
