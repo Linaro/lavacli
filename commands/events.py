@@ -41,11 +41,10 @@ def help():
 
 def handle_listen(proxy, options, config):
     # Try to find the socket url
-    if config is None:
-        raise NotImplentedError("Getting the event socket from RPC")
-        # TODO: see proxy.scheduler.get_publisher_event_socket())
+    if config is None or config.get("events", {}).get("uri") is None:
+        url = proxy.scheduler.get_publisher_event_socket()
     else:
-        url = config.get("events", {}).get("uri")
+        url = config["events"]["uri"]
 
     if url is None:
         print("Unable to find the socket url")
@@ -56,13 +55,18 @@ def handle_listen(proxy, options, config):
     sock = context.socket(zmq.SUB)
     sock.setsockopt(zmq.SUBSCRIBE, b"")
     # Set the sock proxy (if needed)
-    socks = config["events"].get("socks_proxy")
+    socks = config.get("events", {}).get("socks_proxy")
     if socks is not None:
         print("Listening to %s (socks %s)" % (url, socks))
         sock.setsockopt(zmq.SOCKS_PROXY, b(socks))
     else:
         print("Listening to %s" % url)
-    sock.connect(url)
+
+    try:
+        sock.connect(url)
+    except zmq.error.ZMQError as exc:
+        print("Unable to connect: %s" % exc)
+        return 1
 
     while True:
         msg = sock.recv_multipart()
