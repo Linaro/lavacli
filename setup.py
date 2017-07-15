@@ -18,12 +18,12 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
-from distutils.core import setup
+from setuptools import setup
 
 from lavacli import __version__
 
 setup(
-    name='Distutils',
+    name='lavacli',
     version=__version__,
     description='LAVA XML-RPC command line interface',
     author='Rémi Duraffort',
@@ -44,7 +44,11 @@ setup(
         "Topic :: System :: Networking",
     ],
     packages=['lavacli', 'lavacli.commands'],
-    scripts=['bin/lavacli'],
+    entry_points={
+        'console_scripts': [
+            'lavacli = lavacli:main'
+        ]
+    },
     install_requires=[
         "PyYAML",
         "pyzmq",
