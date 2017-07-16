@@ -1,5 +1,3 @@
-# TODO: use zmq events!
-#!/usr/bin/python3
 # -*- coding: utf-8 -*-
 # vim: set ts=4
 

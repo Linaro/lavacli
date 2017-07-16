@@ -1,4 +1,3 @@
-#!/usr/bin/python3
 # -*- coding: utf-8 -*-
 # vim: set ts=4
 
@@ -49,7 +48,6 @@ def handle_listen(proxy, options, config):
     if url is None:
         print("Unable to find the socket url")
         return 1
-
 
     context = zmq.Context()
     sock = context.socket(zmq.SUB)

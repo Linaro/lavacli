@@ -1,4 +1,3 @@
-#!/usr/bin/python3
 # -*- coding: utf-8 -*-
 # vim: set ts=4
 
@@ -34,7 +33,6 @@ def configure_parser(parser):
                              help="Worker description")
     workers_add.add_argument("--disabled", action="store_true",
                              default=False, help="Create a disabled worker")
-
 
     # "config"
     workers_config = sub.add_parser("config", help="Worker configuration")

@@ -1,4 +1,3 @@
-#!/usr/bin/python3
 # -*- coding: utf-8 -*-
 # vim: set ts=4
 
@@ -54,7 +53,7 @@ def configure_parser(parser):
     # "dict"
     devices_dict = sub.add_parser("dict", help="Device dictionary")
     dict_sub = devices_dict.add_subparsers(dest="sub_sub_sub_command",
-                                               help="Sub commands")
+                                           help="Sub commands")
     dict_sub.required = True
     dict_get = dict_sub.add_parser("get",
                                    help="Get the device dictionary")
