@@ -41,7 +41,7 @@ from lavacli.commands import (
 
 
 # Version string
-__version__ = "0.1-git"
+__version__ = "0.1"
 
 
 class RequestsTransport(xmlrpc.client.Transport):
