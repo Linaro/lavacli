@@ -24,4 +24,5 @@ from lavacli import main
 
 
 if __name__ == '__main__':
+    sys.argv[0] = "lavacli"
     sys.exit(main())
