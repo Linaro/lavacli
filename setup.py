@@ -20,22 +20,27 @@
 
 from setuptools import setup
 
-from lavacli import __version__
+# grab metadata without importing the module
+metadata = {}
+with open("lavacli/__about__.py") as fp:
+    exec(fp.read(), metadata)
 
+# Setup the package
 setup(
     name='lavacli',
-    version=__version__,
-    description='LAVA XML-RPC command line interface',
-    author='Rémi Duraffort',
+    version=metadata['__version__'],
+    description=metadata['__description__'],
+    author=metadata['__author__'],
     author_email='ivoire@videolan.org',
-    license="AGPLv3+",
-    url='https://framagit.org/ivoire/lavacli',
+    license=metadata['__license__'],
+    url=metadata['__url__'],
     classifiers=[
         "Development Status :: 5 - Production/Stable",
         "Environment :: Console",
         "Intended Audience :: Developers",
         "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
         "Operating System :: POSIX :: Linux",
+        "Programming Language :: Python :: 3.4",
         "Programming Language :: Python :: 3.5",
         "Programming Language :: Python :: 3.6",
         "Programming Language :: Python :: 3 :: Only",
