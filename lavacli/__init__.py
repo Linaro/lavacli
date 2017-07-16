@@ -26,6 +26,8 @@ from urllib.parse import urlparse
 import xmlrpc.client
 import yaml
 
+from .__about__ import *
+
 from lavacli.commands import (
     aliases,
     devices,
@@ -37,10 +39,6 @@ from lavacli.commands import (
     tags,
     workers
 )
-
-
-# Version string
-__version__ = "0.1"
 
 
 class RequestsTransport(xmlrpc.client.Transport):
