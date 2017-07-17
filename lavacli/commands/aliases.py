@@ -46,7 +46,7 @@ def configure_parser(parser):
                               default=None, help="Print as yaml")
 
 
-def help():
+def help_string():
     return "Manage aliases"
 
 

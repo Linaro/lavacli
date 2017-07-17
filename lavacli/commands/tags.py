@@ -48,7 +48,7 @@ def configure_parser(parser):
                            help="Print as yaml")
 
 
-def help():
+def help_string():
     return "Manage tags"
 
 

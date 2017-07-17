@@ -128,7 +128,7 @@ def configure_parser(parser):
                         help="Activate health checks")
 
 
-def help():
+def help_string():
     return "Manage device-types"
 
 

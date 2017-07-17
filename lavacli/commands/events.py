@@ -32,7 +32,7 @@ def configure_parser(parser):
     # TODO: add the right arguments
 
 
-def help():
+def help_string():
     return "Listen to events"
 
 
@@ -69,7 +69,7 @@ def handle_listen(proxy, options, config):
     while True:
         msg = sock.recv_multipart()
         try:
-            (topic, uuid, dt, username, data) = (u(m) for m in msg)
+            (topic, _, dt, username, data) = (u(m) for m in msg)
         except ValueError:
             print("Invalid message: %s" % msg)
             continue

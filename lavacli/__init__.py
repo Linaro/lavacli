@@ -21,7 +21,6 @@ import argparse
 import os
 import requests
 import socket
-import sys
 from urllib.parse import urlparse
 import xmlrpc.client
 import yaml
@@ -115,7 +114,7 @@ def parser(commands):
     keys.sort()
     for name in keys:
         cls = commands[name]
-        cls.configure_parser(root.add_parser(name, help=cls.help()))
+        cls.configure_parser(root.add_parser(name, help=cls.help_string()))
 
     return parser_obj
 

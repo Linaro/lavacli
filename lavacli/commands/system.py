@@ -55,7 +55,7 @@ def configure_parser(parser):
     sub.add_parser("whoami", help="Return the current username")
 
 
-def help():
+def help_string():
     return "System information"
 
 

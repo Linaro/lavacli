@@ -20,7 +20,7 @@
 
 import sys
 
-from lavacli import main
+from . import main
 
 
 if __name__ == '__main__':

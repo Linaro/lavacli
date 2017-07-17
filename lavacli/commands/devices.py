@@ -135,7 +135,7 @@ def configure_parser(parser):
                          help="Make the device private")
 
 
-def help():
+def help_string():
     return "Manage devices"
 
 

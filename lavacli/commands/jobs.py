@@ -88,7 +88,7 @@ def configure_parser(parser):
                              help="Job definition")
 
 
-def help():
+def help_string():
     return "Manage jobs"
 
 
