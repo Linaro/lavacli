@@ -27,7 +27,7 @@ import yaml
 
 from .__about__ import *
 
-from lavacli.commands import (
+from .commands import (
     aliases,
     devices,
     device_types,
@@ -57,7 +57,7 @@ class RequestsTransport(xmlrpc.client.Transport):
             from requests.packages.urllib3.exceptions import InsecureRequestWarning
             requests.packages.urllib3.disable_warnings(InsecureRequestWarning)
 
-    def request(self, host, handler, data, verbose):
+    def request(self, host, handler, data, verbose=False):
         headers = {"User-Agent": self.user_agent,
                    "Content-Type": "text/xml",
                    "Accept-Encoding": "gzip"}
