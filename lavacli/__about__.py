@@ -24,4 +24,4 @@ __author__ = "Rémi Duraffort"
 __description__ = 'LAVA XML-RPC command line interface'
 __license__ = 'AGPLv3+'
 __url__ = 'https://framagit.org/ivoire/lavacli'
-__version__ = "0.2"
+__version__ = "0.3"
