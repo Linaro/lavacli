@@ -163,7 +163,6 @@ def main():
         # allow_none is True because the server does support it
         proxy = xmlrpc.client.ServerProxy(options.uri, allow_none=True,
                                           transport=transport)
-        # FIXME: return the right value
         return commands[options.sub_command].handle(proxy, options, config)
     except xmlrpc.client.Error as exc:
         if "sub_sub_command" in options:

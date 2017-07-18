@@ -156,9 +156,9 @@ def handle_dict(proxy, options):
         config = options.config.read()
         ret = proxy.scheduler.devices.set_dictionary(options.hostname,
                                                      config)
-        # TODO: return the right value
         if not ret:
             print("Unable to set the configuration")
+        return 0 if ret else 1
 
 
 def handle_fh(proxy, options):
