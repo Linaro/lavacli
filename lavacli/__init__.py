@@ -94,7 +94,7 @@ def load_config(identity):
                                                       "lavacli.yaml"))
 
     # load configuration from file
-    with open(config_filename, "r") as f_conf:
+    with open(config_filename, "r", encoding="utf-8") as f_conf:
         config = yaml.load(f_conf.read())
 
     return config.get(identity)
