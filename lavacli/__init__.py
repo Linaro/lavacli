@@ -175,4 +175,7 @@ def main():
     except (ConnectionError, socket.gaierror) as exc:
         print("Unable to connect to '%s': %s" % (options.uri, str(exc)))
 
+    except KeyboardInterrupt:
+        pass
+
     return 1
