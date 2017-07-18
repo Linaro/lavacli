@@ -22,7 +22,7 @@ from setuptools import setup
 
 # grab metadata without importing the module
 metadata = {}
-with open("lavacli/__about__.py") as fp:
+with open("lavacli/__about__.py", encoding="utf-8") as fp:
     exec(fp.read(), metadata)
 
 # Setup the package
