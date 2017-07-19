@@ -31,6 +31,8 @@ def configure_parser(parser):
     # "export"
     sys_export = sub.add_parser("export", help="Export server configuration")
     sys_export.add_argument("name", help="Name of the export")
+    sys_export.add_argument("--full", default=False, action="store_true",
+                            help="Do a full export, including retired devices")
 
     # "import"
     sub.add_parser("import", help="Import server configuration")
@@ -115,7 +117,7 @@ def handle_export(proxy, options):
     print("Listing devices")
     os.mkdir("devices")
     devices = []
-    for device in proxy.scheduler.devices.list():
+    for device in proxy.scheduler.devices.list(options.full):
         print("* %s" % device["hostname"])
         d = proxy.scheduler.devices.show(device["hostname"])
         devices.append({"hostname": d["hostname"],
