@@ -75,7 +75,8 @@ def configure_parser(parser):
 
     # "list"
     devices_list = sub.add_parser("list", help="List available devices")
-    devices_list.add_argument("--all", action="store_true", default=False,
+    devices_list.add_argument("--all", "-a", action="store_true",
+                              default=False,
                               help="List every devices, inluding retired")
     devices_list.add_argument("--yaml", dest="output_format", default=None,
                               action="store_const", const="yaml",
