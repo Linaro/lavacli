@@ -102,12 +102,19 @@ def load_config(identity):
 
 def parser(commands):
     parser_obj = argparse.ArgumentParser()
-    url = parser_obj.add_mutually_exclusive_group(required=True)
+
+    # "--version"
+    parser_obj.add_argument("--version", action="store_true", default=False,
+                            help="print the version number and exit")
+
+    # identity or url
+    url = parser_obj.add_mutually_exclusive_group()
     url.add_argument("--uri", type=str, default=None,
                      help="URI of the lava-server RPC endpoint")
-    url.add_argument("--identity", "-i", type=str, default=None,
-                     help="Server identity")
+    url.add_argument("--identity", "-i", metavar="ID", type=str, default="default",
+                     help="identity stored in the configuration")
 
+    # The sub commands
     root = parser_obj.add_subparsers(dest="sub_command", help="Sub commands")
 
     keys = list(commands.keys())
@@ -133,6 +140,11 @@ def main():
     # Parse the command line
     parser_obj = parser(commands)
     options = parser_obj.parse_args()
+
+    # Do we have to print the version numer?
+    if options.version:
+        print("lavacli %s" % __version__)
+        return
 
     if options.uri is None:
         config = load_config(options.identity)
