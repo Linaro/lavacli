@@ -22,16 +22,16 @@ import yaml
 
 
 def configure_parser(parser):
-    parser.add_argument("job_id", help="Job id")
-    parser.add_argument("test_suite", nargs="?", default=None, help="Test suite")
-    parser.add_argument("test_case", nargs="?", default=None, help="Test case")
+    parser.add_argument("job_id", help="job id")
+    parser.add_argument("test_suite", nargs="?", default=None, help="test suite")
+    parser.add_argument("test_case", nargs="?", default=None, help="test case")
     parser.add_argument("--yaml", dest="output_format", default=None,
                         action="store_const", const="yaml",
-                        help="Print as yaml")
+                        help="print as yaml")
 
 
 def help_string():
-    return "Manage results"
+    return "manage results"
 
 
 def handle(proxy, options, _):

@@ -25,29 +25,29 @@ def configure_parser(parser):
     sub.required = True
 
     # "add"
-    aliases_add = sub.add_parser("add", help="Add an alias")
-    aliases_add.add_argument("alias", help="Alias name")
+    aliases_add = sub.add_parser("add", help="add an alias")
+    aliases_add.add_argument("alias", help="alias name")
 
     # "delete"
-    aliases_del = sub.add_parser("delete", help="Delete an alias")
-    aliases_del.add_argument("alias", help="Alias name")
+    aliases_del = sub.add_parser("delete", help="delete an alias")
+    aliases_del.add_argument("alias", help="alias name")
 
     # "list"
-    aliases_list = sub.add_parser("list", help="List available aliases")
+    aliases_list = sub.add_parser("list", help="list available aliases")
     aliases_list.add_argument("--yaml", dest="output_format", default=None,
                               action="store_const", const="yaml",
-                              help="Print as yaml")
+                              help="print as yaml")
 
     # "show"
-    aliases_show = sub.add_parser("show", help="Show alias details")
-    aliases_show.add_argument("alias", help="Alias")
+    aliases_show = sub.add_parser("show", help="show alias details")
+    aliases_show.add_argument("alias", help="alias")
     aliases_show.add_argument("--yaml", dest="output_format",
                               action="store_const", const="yaml",
-                              default=None, help="Print as yaml")
+                              default=None, help="print as yaml")
 
 
 def help_string():
-    return "Manage aliases"
+    return "manage device-type aliases"
 
 
 def handle_add(proxy, options):

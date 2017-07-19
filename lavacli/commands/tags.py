@@ -25,31 +25,31 @@ def configure_parser(parser):
     sub.required = True
 
     # "add"
-    tags_add = sub.add_parser("add", help="Add a tag")
-    tags_add.add_argument("tag", help="Tag name")
+    tags_add = sub.add_parser("add", help="add a tag")
+    tags_add.add_argument("tag", help="tag name")
     tags_add.add_argument("--description", default=None,
-                          help="Tag description")
+                          help="tag description")
 
     # "delete"
-    tags_delete = sub.add_parser("delete", help="Delete a tag")
-    tags_delete.add_argument("tag", help="Tag name")
+    tags_delete = sub.add_parser("delete", help="delete a tag")
+    tags_delete.add_argument("tag", help="tag name")
 
     # "list"
-    tags_list = sub.add_parser("list", help="List tags")
+    tags_list = sub.add_parser("list", help="list tags")
     tags_list.add_argument("--yaml", dest="output_format",
                            action="store_const", const="yaml",
-                           help="Print as yaml")
+                           help="print as yaml")
 
     # "show"
-    tags_show = sub.add_parser("show", help="Show tag details")
-    tags_show.add_argument("tag", help="Tag name")
+    tags_show = sub.add_parser("show", help="show tag details")
+    tags_show.add_argument("tag", help="tag name")
     tags_show.add_argument("--yaml", dest="output_format",
                            action="store_const", const="yaml",
-                           help="Print as yaml")
+                           help="print as yaml")
 
 
 def help_string():
-    return "Manage tags"
+    return "manage device tags"
 
 
 def handle_add(proxy, options):

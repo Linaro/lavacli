@@ -29,36 +29,36 @@ def configure_parser(parser):
     sub.required = True
 
     # "export"
-    sys_export = sub.add_parser("export", help="Export server configuration")
-    sys_export.add_argument("name", help="Name of the export")
+    sys_export = sub.add_parser("export", help="export server configuration")
+    sys_export.add_argument("name", help="name of the export")
     sys_export.add_argument("--full", default=False, action="store_true",
-                            help="Do a full export, including retired devices")
+                            help="do a full export, including retired devices")
 
     # "import"
-    sub.add_parser("import", help="Import server configuration")
+    sub.add_parser("import", help="import server configuration")
 
     # "methods"
-    sys_methods = sub.add_parser("methods", help="List methods")
+    sys_methods = sub.add_parser("methods", help="list methods")
     sys_sub = sys_methods.add_subparsers(dest="sub_sub_sub_command",
                                          help="Sub commands")
     sys_sub.required = True
-    sys_sub.add_parser("list", help="List available methods")
+    sys_sub.add_parser("list", help="list available methods")
 
-    sys_help = sys_sub.add_parser("help", help="Method help")
-    sys_help.add_argument("method", help="Method name")
+    sys_help = sys_sub.add_parser("help", help="method help")
+    sys_help.add_argument("method", help="method name")
 
-    sys_signature = sys_sub.add_parser("signature", help="Method signature")
-    sys_signature.add_argument("method", help="Method name")
+    sys_signature = sys_sub.add_parser("signature", help="method signature")
+    sys_signature.add_argument("method", help="method name")
 
     # "version"
-    sub.add_parser("version", help="Return the server version")
+    sub.add_parser("version", help="print the server version")
 
     # "whoami"
-    sub.add_parser("whoami", help="Return the current username")
+    sub.add_parser("whoami", help="print the current username")
 
 
 def help_string():
-    return "System information"
+    return "system information"
 
 
 def handle_export(proxy, options):

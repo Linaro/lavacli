@@ -26,61 +26,61 @@ def configure_parser(parser):
     sub.required = True
 
     # "add"
-    workers_add = sub.add_parser("add", help="Add a worker")
+    workers_add = sub.add_parser("add", help="add a worker")
     workers_add.add_argument("hostname", type=str,
-                             help="Hostname of the worker")
+                             help="worker hostname")
     workers_add.add_argument("--description", type=str, default=None,
-                             help="Worker description")
+                             help="worker description")
     workers_add.add_argument("--disabled", action="store_true",
-                             default=False, help="Create a disabled worker")
+                             default=False, help="create a disabled worker")
 
     # "config"
-    workers_config = sub.add_parser("config", help="Worker configuration")
+    workers_config = sub.add_parser("config", help="worker configuration")
     config_sub = workers_config.add_subparsers(dest="sub_sub_sub_command",
                                                help="Sub commands")
     config_sub.required = True
     config_get = config_sub.add_parser("get",
-                                       help="Get the worker configuration")
+                                       help="get the worker configuration")
     config_get.add_argument("hostname", type=str,
-                            help="Hostname of the worker")
+                            help="worker hostname")
 
     config_set = config_sub.add_parser("set",
-                                       help="Set the worker configuration")
+                                       help="set the worker configuration")
     config_set.add_argument("hostname", type=str,
-                            help="Hostname of the worker")
+                            help="worker hostname")
     config_set.add_argument("config", type=argparse.FileType('r'),
-                            help="Configuration file")
+                            help="configuration file")
 
     # "list"
-    workers_list = sub.add_parser("list", help="List workers")
+    workers_list = sub.add_parser("list", help="list workers")
     workers_list.add_argument("--yaml", dest="output_format",
                               action="store_const", const="yaml",
-                              default=None, help="Print as yaml")
+                              default=None, help="print as yaml")
 
     # "update"
-    update_parser = sub.add_parser("update", help="Update worker properties")
+    update_parser = sub.add_parser("update", help="update worker properties")
     update_parser.add_argument("hostname", type=str,
-                               help="Hostname of the worker")
+                               help="worker hostname")
     update_parser.add_argument("--description", type=str, default=None,
-                               help="Worker description")
+                               help="worker description")
     display = update_parser.add_mutually_exclusive_group()
     display.add_argument("--disable", action="store_false",
                          default=None, dest="display",
-                         help="Disable the worker")
+                         help="disable the worker")
     display.add_argument("--enable", action="store_true",
                          default=None, dest="display",
-                         help="Enable the worker")
+                         help="enable the worker")
 
     # "show"
-    workers_show = sub.add_parser("show", help="Details of a worker")
-    workers_show.add_argument("hostname", help="Hostname of the worker")
+    workers_show = sub.add_parser("show", help="show worker details")
+    workers_show.add_argument("hostname", help="worker hostname")
     workers_show.add_argument("--yaml", dest="output_format",
                               action="store_const", const="yaml",
-                              default=None, help="Print as yaml")
+                              default=None, help="print as yaml")
 
 
 def help_string():
-    return "Manage workers"
+    return "manage workers"
 
 
 def handle_add(proxy, options):

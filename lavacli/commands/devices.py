@@ -28,116 +28,116 @@ def configure_parser(parser):
     sub.required = True
 
     # "add"
-    devices_add = sub.add_parser("add", help="Add a device")
-    devices_add.add_argument("hostname", help="Hostname of the device")
-    devices_add.add_argument("--type", required=True, help="Device-type")
-    devices_add.add_argument("--worker", required=True, help="Worker hostname")
+    devices_add = sub.add_parser("add", help="add a device")
+    devices_add.add_argument("hostname", help="hostname of the device")
+    devices_add.add_argument("--type", required=True, help="device-type")
+    devices_add.add_argument("--worker", required=True, help="worker hostname")
     devices_add.add_argument("--description", default=None,
-                             help="Device description")
+                             help="device description")
 
     owner = devices_add.add_mutually_exclusive_group()
-    owner.add_argument("--user", default=None, help="Device owner")
-    owner.add_argument("--group", default=None, help="Device owner")
+    owner.add_argument("--user", default=None, help="device owner")
+    owner.add_argument("--group", default=None, help="device group owner")
 
     devices_add.add_argument("--status", default=None,
                              choices=["OFFLINE", "IDLE", "RUNNING",
                                       "OFFLINING", "RETIRED", "RESERVED"],
-                             help="Device status")
+                             help="device status")
     devices_add.add_argument("--health", default=None,
                              choices=["UNKNOWN", "PASS", "FAIL", "LOOPING"],
-                             help="Device health status")
+                             help="device health status")
 
     devices_add.add_argument("--private", action="store_true", default=False,
-                             help="Private device, public by default")
+                             help="private device, public by default")
 
     # "dict"
-    devices_dict = sub.add_parser("dict", help="Device dictionary")
+    devices_dict = sub.add_parser("dict", help="device dictionary")
     dict_sub = devices_dict.add_subparsers(dest="sub_sub_sub_command",
                                            help="Sub commands")
     dict_sub.required = True
     dict_get = dict_sub.add_parser("get",
-                                   help="Get the device dictionary")
-    dict_get.add_argument("hostname", help="Hostname of the device")
+                                   help="get the device dictionary")
+    dict_get.add_argument("hostname", help="hostname of the device")
     dict_get.add_argument("--render", action="store_true", default=False,
-                          help="Render the dictionary to the configuration.")
+                          help="render the dictionary into a configuration")
 
     dict_set = dict_sub.add_parser("set",
-                                   help="Set the device dictionary")
-    dict_set.add_argument("hostname", help="Hostname of the device")
+                                   help="set the device dictionary")
+    dict_set.add_argument("hostname", help="hostname of the device")
     dict_set.add_argument("config", type=argparse.FileType('r'),
-                          help="Configuration file")
+                          help="device dictionary file")
 
     # "force-health"
-    devices_fh = sub.add_parser("force-health", help="Force a health check for the device")
-    devices_fh.add_argument("hostname", help="Device hostname")
+    devices_fh = sub.add_parser("force-health", help="force a health check for the device")
+    devices_fh.add_argument("hostname", help="device hostname")
     devices_fh.add_argument("--follow", action="store_true", default=False,
-                            help="Wait for the job and print the logs")
+                            help="wait for the job and print the logs")
 
     # "list"
-    devices_list = sub.add_parser("list", help="List available devices")
+    devices_list = sub.add_parser("list", help="list available devices")
     devices_list.add_argument("--all", "-a", action="store_true",
                               default=False,
-                              help="List every devices, inluding retired")
+                              help="list every devices, inluding retired")
     devices_list.add_argument("--yaml", dest="output_format", default=None,
                               action="store_const", const="yaml",
-                              help="Print as yaml")
+                              help="print as yaml")
 
     # "show"
-    devices_show = sub.add_parser("show", help="Show device details")
-    devices_show.add_argument("hostname", help="Device hostname")
+    devices_show = sub.add_parser("show", help="show device details")
+    devices_show.add_argument("hostname", help="device hostname")
     devices_show.add_argument("--yaml", dest="output_format",
                               action="store_const", const="yaml",
-                              default=None, help="Print as yaml")
+                              default=None, help="print as yaml")
 
     # "tags"
-    devices_tags = sub.add_parser("tags", help="Manage tags")
+    devices_tags = sub.add_parser("tags", help="manage tags for the given device")
     tags_sub = devices_tags.add_subparsers(dest="sub_sub_sub_command",
                                            help="Sub commands")
     tags_sub.required = True
-    tags_add = tags_sub.add_parser("add", help="Add a tag")
-    tags_add.add_argument("hostname", help="Hostname of the device")
-    tags_add.add_argument("tag", help="Name of the tag")
+    tags_add = tags_sub.add_parser("add", help="add a tag")
+    tags_add.add_argument("hostname", help="hostname of the device")
+    tags_add.add_argument("tag", help="name of the tag")
 
-    tags_list = tags_sub.add_parser("list", help="List tags for the device")
-    tags_list.add_argument("hostname", help="Hostname of the device")
+    tags_list = tags_sub.add_parser("list", help="list tags for the device")
+    tags_list.add_argument("hostname", help="hostname of the device")
     tags_list.add_argument("--yaml", dest="output_format",
                            action="store_const", const="yaml",
-                           help="Print as yaml")
+                           help="print as yaml")
 
-    tags_del = tags_sub.add_parser("delete", help="Remove a tag")
-    tags_del.add_argument("hostname", help="Hostname of the device")
-    tags_del.add_argument("tag", help="Name of the tag")
+    tags_del = tags_sub.add_parser("delete", help="remove a tag")
+    tags_del.add_argument("hostname", help="hostname of the device")
+    tags_del.add_argument("tag", help="name of the tag")
 
     # "update"
-    devices_update = sub.add_parser("update", help="Update device properties")
+    devices_update = sub.add_parser("update", help="update device properties")
     devices_update.add_argument("hostname",
-                                help="Hostname of the device")
+                                help="hostname of the device")
     devices_update.add_argument("--worker", default=None,
-                                help="Update the worker")
+                                help="worker hostname")
     devices_update.add_argument("--description", default=None,
-                                help="Update the description")
+                                help="device description")
 
     owner = devices_update.add_mutually_exclusive_group()
-    owner.add_argument("--user", default=None, help="Device owner")
-    owner.add_argument("--group", default=None, help="Device owner")
+    owner.add_argument("--user", default=None, help="device owner")
+    owner.add_argument("--group", default=None, help="device group owner")
 
     devices_update.add_argument("--status", default=None,
                                 choices=["OFFLINE", "IDLE", "RUNNING",
                                          "OFFLINING", "RETIRED", "RESERVED"],
-                                help="Update the device status")
+                                help="device status")
     devices_update.add_argument("--health", default=None,
                                 choices=["UNKNOWN", "PASS", "FAIL", "LOOPING"],
-                                help="Update the device health status")
+                                help="device health status")
 
     display = devices_update.add_mutually_exclusive_group()
     display.add_argument("--public", default=None, action="store_true",
-                         help="Make the device public")
+                         help="make the device public")
     display.add_argument("--private", dest="public", action="store_false",
-                         help="Make the device private")
+                         help="make the device private")
 
 
 def help_string():
-    return "Manage devices"
+    return "manage devices"
 
 
 def handle_add(proxy, options):

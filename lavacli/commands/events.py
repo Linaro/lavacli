@@ -25,15 +25,15 @@ def configure_parser(parser):
     sub.required = True
 
     # "listen"
-    sub.add_parser("listen", help="Listen to events")
+    sub.add_parser("listen", help="listen to events")
 
     # "wait"
-    sub.add_parser("wait", help="Wait for a specifi event")
+    sub.add_parser("wait", help="wait for a specific event")
     # TODO: add the right arguments
 
 
 def help_string():
-    return "Listen to events"
+    return "listen to events"
 
 
 def handle_listen(proxy, options, config):
@@ -90,7 +90,7 @@ def handle_listen(proxy, options, config):
 
 
 def handle_wait(proxy, options, config):
-    pass
+    return 1
 
 
 def handle(proxy, options, config):

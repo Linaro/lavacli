@@ -26,110 +26,110 @@ def configure_parser(parser):
     sub.required = True
 
     # "add"
-    dt_add = sub.add_parser("add", help="Add a device type")
-    dt_add.add_argument("name", help="Name of the device-type")
+    dt_add = sub.add_parser("add", help="add a device type")
+    dt_add.add_argument("name", help="name of the device-type")
     dt_add.add_argument("--description", default=None,
-                        help="Device-type description")
+                        help="device-type description")
     dt_add.add_argument("--hide", dest="display", action="store_false",
-                        default=True, help="Device is hidden in the UI")
+                        default=True, help="device is hidden in the UI")
     dt_add.add_argument("--owners-only", action="store_true", default=False,
-                        help="Devices are only visible to owners")
+                        help="devices are only visible to owners")
     dt_health = dt_add.add_argument_group("health check")
     dt_health.add_argument("--health-frequency", default=24,
-                           help="How often to run health checks.")
+                           help="how often to run health checks.")
     dt_health.add_argument("--health-denominator", default="hours",
                            choices=["hours", "jobs"],
-                           help="Initiate health checks by hours or by jobs.")
+                           help="initiate health checks by hours or by jobs.")
 
     # "aliases"
-    dt_aliases = sub.add_parser("aliases", help="Manage aliases")
+    dt_aliases = sub.add_parser("aliases", help="manage aliases for the given device-type")
     aliases_sub = dt_aliases.add_subparsers(dest="sub_sub_sub_command",
                                             help="Sub commands")
     aliases_sub.required = True
 
-    aliases_add = aliases_sub.add_parser("add", help="Add aliases")
-    aliases_add.add_argument("name", help="Name of the device-type")
-    aliases_add.add_argument("alias", help="Name of alias")
+    aliases_add = aliases_sub.add_parser("add", help="add aliases")
+    aliases_add.add_argument("name", help="name of the device-type")
+    aliases_add.add_argument("alias", help="name of alias")
 
-    aliases_delete = aliases_sub.add_parser("delete", help="Delete aliases")
-    aliases_delete.add_argument("name", help="Name of the device-type")
-    aliases_delete.add_argument("alias", help="Name of alias")
+    aliases_delete = aliases_sub.add_parser("delete", help="delete aliases")
+    aliases_delete.add_argument("name", help="name of the device-type")
+    aliases_delete.add_argument("alias", help="name of alias")
 
-    aliases_list = aliases_sub.add_parser("list", help="List aliases for the device-type")
+    aliases_list = aliases_sub.add_parser("list", help="list aliases for the device-type")
     aliases_list.add_argument("name", help="device-type")
     aliases_list.add_argument("--yaml", dest="output_format", default=None,
                               action="store_const", const="yaml",
-                              help="Print as yaml")
+                              help="print as yaml")
 
     # "list"
-    dt_list = sub.add_parser("list", help="List available device-types")
+    dt_list = sub.add_parser("list", help="list available device-types")
     dt_list.add_argument("--all", "-a", dest="show_all",
                          default=False, action="store_true",
-                         help="Show all device types in the database, "
+                         help="show all device types in the database, "
                               "including non-installed ones")
     dt_list.add_argument("--yaml", dest="output_format", default=None,
                          action="store_const", const="yaml",
-                         help="Print as yaml")
+                         help="print as yaml")
 
     # "show"
-    dt_show = sub.add_parser("show", help="Show device-type details")
-    dt_show.add_argument("name", help="Name of the device-type")
+    dt_show = sub.add_parser("show", help="show device-type details")
+    dt_show.add_argument("name", help="name of the device-type")
     dt_show.add_argument("--yaml", dest="output_format",
                          action="store_const", const="yaml",
-                         default=None, help="Print as yaml")
+                         default=None, help="print as yaml")
 
     # "template"
-    devices_template = sub.add_parser("template", help="Device-type template")
+    devices_template = sub.add_parser("template", help="device-type template")
     dt_sub = devices_template.add_subparsers(dest="sub_sub_sub_command",
                                              help="Sub commands")
     dt_sub.required = True
     dt_get = dt_sub.add_parser("get",
-                               help="Get the device-type template")
-    dt_get.add_argument("name", help="Name of the device-type")
+                               help="get the device-type template")
+    dt_get.add_argument("name", help="name of the device-type")
 
     dt_set = dt_sub.add_parser("set",
-                               help="Set the device-type template")
-    dt_set.add_argument("name", help="Name of the device-type")
+                               help="set the device-type template")
+    dt_set.add_argument("name", help="name of the device-type")
     dt_set.add_argument("template", type=argparse.FileType('r'),
-                        help="Device-type template")
+                        help="template file")
 
     # "update"
-    dt_update = sub.add_parser("update", help="Update device-type")
-    dt_update.add_argument("name", help="Name of the device-type")
+    dt_update = sub.add_parser("update", help="update device-type")
+    dt_update.add_argument("name", help="name of the device-type")
     dt_update.add_argument("--description", default=None,
-                           help="Device-type description")
+                           help="device-type description")
 
     visibility = dt_update.add_mutually_exclusive_group()
     visibility.add_argument("--hide", dest="display", action="store_false",
-                            default=None, help="Device-type is hidden in the UI")
+                            default=None, help="device-type is hidden in the UI")
     visibility.add_argument("--show", dest="display", action="store_true",
-                            help="Device-type is visible in the UI")
+                            help="device-type is visible in the UI")
 
     owner = dt_update.add_mutually_exclusive_group()
     owner.add_argument("--owners-only", action="store_true", dest="owners_only",
                        default=None,
-                       help="Devices are only visible to owners")
+                       help="devices are only visible to owners")
     owner.add_argument("--public", action="store_false", dest="owners_only",
-                       help="Devices are visible to all users")
+                       help="devices are visible to all users")
 
     dt_health = dt_update.add_argument_group("health check")
     dt_health.add_argument("--health-frequency", default=None,
-                           help="How often to run health checks.")
+                           help="how often to run health checks.")
     dt_health.add_argument("--health-denominator", default=None,
                            choices=["hours", "jobs"],
-                           help="Initiate health checks by hours or by jobs.")
+                           help="initiate health checks by hours or by jobs.")
 
     health = dt_health.add_mutually_exclusive_group()
     health.add_argument("--health-disabled", default=None,
                         action="store_true",
-                        help="Disable health checks")
+                        help="disable health checks")
     health.add_argument("--health-active", dest="health_disabled",
                         action="store_false",
-                        help="Activate health checks")
+                        help="activate health checks")
 
 
 def help_string():
-    return "Manage device-types"
+    return "manage device-types"
 
 
 def handle_add(proxy, options):

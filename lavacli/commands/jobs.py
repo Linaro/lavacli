@@ -29,67 +29,67 @@ def configure_parser(parser):
     sub.required = True
 
     # "cancel"
-    jobs_cancel = sub.add_parser("cancel", help="Cancel job")
-    jobs_cancel.add_argument("job_id", help="Job id")
+    jobs_cancel = sub.add_parser("cancel", help="cancel a job")
+    jobs_cancel.add_argument("job_id", help="job id")
 
-    jobs_definition = sub.add_parser("definition", help="Job definition")
-    jobs_definition.add_argument("job_id", help="Job id")
+    jobs_definition = sub.add_parser("definition", help="job definition")
+    jobs_definition.add_argument("job_id", help="job id")
 
     # "list"
-    jobs_list = sub.add_parser("list", help="List jobs")
+    jobs_list = sub.add_parser("list", help="list jobs")
     jobs_list.add_argument("--limit", type=int, default=10,
-                           help="Limit to N jobs")
+                           help="limit to N jobs")
     jobs_list.add_argument("--yaml", dest="output_format", default=None,
                            action="store_const", const="yaml",
-                           help="Print as yaml")
+                           help="print as yaml")
 
     # "logs"
-    jobs_logs = sub.add_parser("logs", help="Get logs")
-    jobs_logs.add_argument("job_id", help="Job id")
+    jobs_logs = sub.add_parser("logs", help="get logs")
+    jobs_logs.add_argument("job_id", help="job id")
     jobs_logs.add_argument("--no-follow", default=False, action="store_true",
-                           help="Do not keep polling until the end of the job")
+                           help="do not keep polling until the end of the job")
     jobs_logs.add_argument("--polling", default=5, type=int,
-                           help="Polling in seconds, 5s by default")
+                           help="polling interval in seconds, 5s by default")
     jobs_logs.add_argument("--raw", default=False, action="store_true",
-                           help="Print raw logs")
+                           help="print raw logs")
 
     # "run"
-    jobs_run = sub.add_parser("run", help="Run the job")
+    jobs_run = sub.add_parser("run", help="run the job")
     jobs_run.add_argument("definition", type=argparse.FileType('r'),
-                          help="Job definition")
+                          help="job definition")
     jobs_run.add_argument("--no-follow", default=False, action="store_true",
-                          help="Do not keep polling until the end of the job")
+                          help="do not keep polling until the end of the job")
     jobs_run.add_argument("--polling", default=5, type=int,
-                          help="Polling in seconds, 5s by default")
+                          help="polling interval in seconds, 5s by default")
     jobs_run.add_argument("--raw", default=False, action="store_true",
-                          help="Print raw logs")
+                          help="print raw logs")
 
     # "show"
-    jobs_show = sub.add_parser("show", help="Job details")
-    jobs_show.add_argument("job_id", help="Job id")
+    jobs_show = sub.add_parser("show", help="job details")
+    jobs_show.add_argument("job_id", help="job id")
     jobs_show.add_argument("--yaml", dest="output_format",
                            action="store_const", const="yaml",
-                           default=None, help="Print as yaml")
+                           default=None, help="print as yaml")
 
     # "resubmit"
-    jobs_resubmit = sub.add_parser("resubmit", help="Resubmit job")
-    jobs_resubmit.add_argument("job_id", help="Job id")
+    jobs_resubmit = sub.add_parser("resubmit", help="resubmit a job")
+    jobs_resubmit.add_argument("job_id", help="job id")
     jobs_resubmit.add_argument("--follow", default=True, dest="no_follow",
                                action="store_false",
-                               help="Resubmit and poll for the logs")
+                               help="resubmit and poll for the logs")
     jobs_resubmit.add_argument("--polling", default=5, type=int,
-                               help="Polling in seconds, 5s by default")
+                               help="polling interval in seconds, 5s by default")
     jobs_resubmit.add_argument("--raw", default=False, action="store_true",
-                               help="Print raw logs")
+                               help="print raw logs")
 
     # "submit"
-    jobs_submit = sub.add_parser("submit", help="Submit job")
+    jobs_submit = sub.add_parser("submit", help="submit a new job")
     jobs_submit.add_argument("definition", type=argparse.FileType('r'),
-                             help="Job definition")
+                             help="job definition")
 
 
 def help_string():
-    return "Manage jobs"
+    return "manage jobs"
 
 
 def handle_cancel(proxy, options):
