@@ -21,6 +21,7 @@ import argparse
 import os
 import requests
 import socket
+import sys
 from urllib.parse import urlparse
 import xmlrpc.client
 import yaml
@@ -181,6 +182,11 @@ def main():
     if options.version:
         print("lavacli %s" % __version__)
         return
+
+    # Print help if lavacli is called without any arguments
+    if len(sys.argv) == 1:
+        parser_obj.print_help()
+        return 1
 
     if options.uri is None:
         config = load_config(options.identity)
