@@ -218,6 +218,13 @@ def main():
         proxy = xmlrpc.client.ServerProxy(options.uri, allow_none=True,
                                           transport=transport)
         return commands[options.sub_command].handle(proxy, options, config)
+
+    except (ConnectionError, socket.gaierror) as exc:
+        print("Unable to connect to '%s': %s" % (options.uri, str(exc)))
+
+    except KeyboardInterrupt:
+        pass
+
     except xmlrpc.client.Error as exc:
         if "sub_sub_command" in options:
             print("Unable to call '%s.%s': %s" % (options.sub_command,
@@ -226,10 +233,7 @@ def main():
         else:
             print("Unable to call '%s': %s" % (options.sub_command,
                                                str(exc)))
-    except (ConnectionError, socket.gaierror) as exc:
-        print("Unable to connect to '%s': %s" % (options.uri, str(exc)))
-
-    except KeyboardInterrupt:
-        pass
+    except BaseException as exc:
+        print("Unknown error when connecting to '%s': %s" % (options.uri, str(exc)))
 
     return 1
