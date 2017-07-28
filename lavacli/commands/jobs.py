@@ -23,6 +23,8 @@ import sys
 import time
 import yaml
 
+from lavacli.utils import print_u
+
 
 def configure_parser(parser):
     sub = parser.add_subparsers(dest="sub_sub_command", help="Sub commands")
@@ -141,7 +143,7 @@ else:
 def print_logs(logs, raw):
     if raw:
         for line in logs:
-            print(line)
+            print_u(str(line))
     else:
         for line in logs:
             timestamp = line["dt"].split(".")[0]
@@ -154,8 +156,8 @@ def print_logs(logs, raw):
                 msg = str(line["msg"])
             msg = msg.rstrip("\n")
 
-            print(COLORS["dt"] + timestamp + COLORS["end"] + " " +
-                  COLORS[level] + msg + COLORS["end"])
+            print_u(COLORS["dt"] + timestamp + COLORS["end"] + " " +
+                    COLORS[level] + msg + COLORS["end"])
 
 
 def handle_logs(proxy, options):
