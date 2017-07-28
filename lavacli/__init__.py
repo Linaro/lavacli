@@ -195,7 +195,7 @@ def main():
             return 1
         options.uri = config["uri"]
     else:
-        config = None
+        config = {}
 
     # Check that a sub_command was given
     if options.sub_command is None:
