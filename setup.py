@@ -58,5 +58,6 @@ setup(
         "PyYAML",
         "pyzmq",
         "requests",
-  ]
+  ],
+  zip_safe=True
 )
