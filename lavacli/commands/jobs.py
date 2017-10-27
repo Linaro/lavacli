@@ -171,10 +171,18 @@ def handle_logs(proxy, options):
             lines += len(logs)
         # Loop only if the job is not finished
         if finished or options.no_follow:
-            return
+            break
 
         # Wait some time
         time.sleep(options.polling)
+
+    if finished:
+        details = proxy.scheduler.jobs.show(options.job_id)
+        if details.get("failure_comment"):
+            print_logs([{"dt": datetime.datetime.utcnow().isoformat(),
+                         "lvl": "debug",
+                         "msg": "[lavacli] Failure comment: %s" % details["failure_comment"]}],
+                       options.raw)
 
 
 def handle_resubmit(proxy, options):
@@ -246,6 +254,8 @@ def handle_show(proxy, options):
         print("device      : %s" % job["device"])
         print("health-check: %s" % job["health_check"])
         print("status      : %s" % job["status"])
+        if job.get("failure_comment"):
+            print("failure     : %s" % job["failure_comment"])
         print("pipeline    : %s" % job["pipeline"])
         print("tags        : %s" % str(job["tags"]))
         print("visibility  : %s" % job["visibility"])
