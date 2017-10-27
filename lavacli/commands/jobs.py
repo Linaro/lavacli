@@ -190,7 +190,7 @@ def handle_resubmit(proxy, options):
     else:
         print_logs([{"dt": datetime.datetime.utcnow().isoformat(),
                      "lvl": "debug",
-                     "msg": "Job %s submitted" % job_id}],
+                     "msg": "[lavacli] Job %s submitted" % job_id}],
                    options.raw)
 
         # Add the job_id to options for handle_logs
@@ -199,7 +199,7 @@ def handle_resubmit(proxy, options):
             for job in job_id:
                 print_logs([{"dt": datetime.datetime.utcnow().isoformat(),
                              "lvl": "debug",
-                             "msg": "Seeing %s logs" % job}],
+                             "msg": "[lavacli] Seeing %s logs" % job}],
                            options.raw)
                 options.job_id = job
                 handle_logs(proxy, options)
@@ -212,7 +212,7 @@ def handle_run(proxy, options):
     job_id = proxy.scheduler.jobs.submit(options.definition.read())
     print_logs([{"dt": datetime.datetime.utcnow().isoformat(),
                  "lvl": "debug",
-                 "msg": "Job %s submitted" % job_id}],
+                 "msg": "[lavacli] Job %s submitted" % job_id}],
                options.raw)
 
     # Add the job_id to options for handle_logs
@@ -221,7 +221,7 @@ def handle_run(proxy, options):
         for job in job_id:
             print_logs([{"dt": datetime.datetime.utcnow().isoformat(),
                          "lvl": "debug",
-                         "msg": "Seeing %s logs" % job}],
+                         "msg": "[lavacli] Seeing %s logs" % job}],
                        options.raw)
             options.job_id = job
             handle_logs(proxy, options)
