@@ -50,6 +50,8 @@ def configure_parser(parser):
     jobs_logs.add_argument("job_id", help="job id")
     jobs_logs.add_argument("--no-follow", default=False, action="store_true",
                            help="do not keep polling until the end of the job")
+    jobs_logs.add_argument("--filters", default=None, type=str,
+                           help="Comma seperated list of levels to show")
     jobs_logs.add_argument("--polling", default=5, type=int,
                            help="polling interval in seconds, 5s by default")
     jobs_logs.add_argument("--raw", default=False, action="store_true",
@@ -59,6 +61,8 @@ def configure_parser(parser):
     jobs_run = sub.add_parser("run", help="run the job")
     jobs_run.add_argument("definition", type=argparse.FileType('r'),
                           help="job definition")
+    jobs_run.add_argument("--filters", default=None, type=str,
+                          help="Comma seperated list of levels to show")
     jobs_run.add_argument("--no-follow", default=False, action="store_true",
                           help="do not keep polling until the end of the job")
     jobs_run.add_argument("--polling", default=5, type=int,
@@ -76,6 +80,8 @@ def configure_parser(parser):
     # "resubmit"
     jobs_resubmit = sub.add_parser("resubmit", help="resubmit a job")
     jobs_resubmit.add_argument("job_id", help="job id")
+    jobs_resubmit.add_argument("--filters", default=None, type=str,
+                               help="Comma seperated list of levels to show")
     jobs_resubmit.add_argument("--follow", default=True, dest="no_follow",
                                action="store_false",
                                help="resubmit and poll for the logs")
@@ -140,14 +146,19 @@ else:
               "end": ""}
 
 
-def print_logs(logs, raw):
+def print_logs(logs, raw, filters):
+    filters = [] if filters is None else filters.split(',')
     if raw:
         for line in logs:
+            if filters and not line["lvl"] in filters:
+                continue
             print_u(str(line))
     else:
         for line in logs:
             timestamp = line["dt"].split(".")[0]
             level = line["lvl"]
+            if filters and level not in filters:
+                continue
             if isinstance(line["msg"], dict) and \
                "sending" in line["msg"].keys():
                 level = "input"
@@ -167,7 +178,7 @@ def handle_logs(proxy, options):
         (finished, data) = proxy.scheduler.jobs.logs(options.job_id, lines)
         logs = yaml.load(str(data), Loader=yaml.CLoader)
         if logs:
-            print_logs(logs, options.raw)
+            print_logs(logs, options.raw, options.filters)
             lines += len(logs)
         # Loop only if the job is not finished
         if finished or options.no_follow:
@@ -182,7 +193,7 @@ def handle_logs(proxy, options):
             print_logs([{"dt": datetime.datetime.utcnow().isoformat(),
                          "lvl": "debug",
                          "msg": "[lavacli] Failure comment: %s" % details["failure_comment"]}],
-                       options.raw)
+                       options.raw, options.filters)
 
 
 def handle_resubmit(proxy, options):
@@ -199,7 +210,7 @@ def handle_resubmit(proxy, options):
         print_logs([{"dt": datetime.datetime.utcnow().isoformat(),
                      "lvl": "debug",
                      "msg": "[lavacli] Job %s submitted" % job_id}],
-                   options.raw)
+                   options.raw, options.filters)
 
         # Add the job_id to options for handle_logs
         # For multinode, print something and loop on all jobs
@@ -208,7 +219,7 @@ def handle_resubmit(proxy, options):
                 print_logs([{"dt": datetime.datetime.utcnow().isoformat(),
                              "lvl": "debug",
                              "msg": "[lavacli] Seeing %s logs" % job}],
-                           options.raw)
+                           options.raw, options.filters)
                 options.job_id = job
                 handle_logs(proxy, options)
         else:
@@ -221,7 +232,7 @@ def handle_run(proxy, options):
     print_logs([{"dt": datetime.datetime.utcnow().isoformat(),
                  "lvl": "debug",
                  "msg": "[lavacli] Job %s submitted" % job_id}],
-               options.raw)
+               options.raw, options.filters)
 
     # Add the job_id to options for handle_logs
     # For multinode, print something and loop on all jobs
@@ -230,7 +241,7 @@ def handle_run(proxy, options):
             print_logs([{"dt": datetime.datetime.utcnow().isoformat(),
                          "lvl": "debug",
                          "msg": "[lavacli] Seeing %s logs" % job}],
-                       options.raw)
+                       options.raw, options.filters)
             options.job_id = job
             handle_logs(proxy, options)
     else:
