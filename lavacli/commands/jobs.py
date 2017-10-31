@@ -39,6 +39,8 @@ def configure_parser(parser):
 
     # "list"
     jobs_list = sub.add_parser("list", help="list jobs")
+    jobs_list.add_argument("--start", type=int, default=0,
+                           help="Skip the N first jobs")
     jobs_list.add_argument("--limit", type=int, default=10,
                            help="limit to N jobs")
     jobs_list.add_argument("--yaml", dest="output_format", default=None,
@@ -109,7 +111,7 @@ def handle_definition(proxy, options):
 
 
 def handle_list(proxy, options):
-    jobs = proxy.scheduler.jobs.list(options.limit)
+    jobs = proxy.scheduler.jobs.list(options.start, options.limit)
     if options.output_format == "yaml":
         print(yaml.dump(jobs).rstrip("\n"))
     else:
