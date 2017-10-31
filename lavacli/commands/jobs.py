@@ -191,7 +191,7 @@ def handle_logs(proxy, options):
         details = proxy.scheduler.jobs.show(options.job_id)
         if details.get("failure_comment"):
             print_logs([{"dt": datetime.datetime.utcnow().isoformat(),
-                         "lvl": "debug",
+                         "lvl": "info",
                          "msg": "[lavacli] Failure comment: %s" % details["failure_comment"]}],
                        options.raw, options.filters)
 
@@ -208,7 +208,7 @@ def handle_resubmit(proxy, options):
 
     else:
         print_logs([{"dt": datetime.datetime.utcnow().isoformat(),
-                     "lvl": "debug",
+                     "lvl": "info",
                      "msg": "[lavacli] Job %s submitted" % job_id}],
                    options.raw, options.filters)
 
@@ -217,7 +217,7 @@ def handle_resubmit(proxy, options):
         if isinstance(job_id, list):
             for job in job_id:
                 print_logs([{"dt": datetime.datetime.utcnow().isoformat(),
-                             "lvl": "debug",
+                             "lvl": "info",
                              "msg": "[lavacli] Seeing %s logs" % job}],
                            options.raw, options.filters)
                 options.job_id = job
@@ -230,7 +230,7 @@ def handle_resubmit(proxy, options):
 def handle_run(proxy, options):
     job_id = proxy.scheduler.jobs.submit(options.definition.read())
     print_logs([{"dt": datetime.datetime.utcnow().isoformat(),
-                 "lvl": "debug",
+                 "lvl": "info",
                  "msg": "[lavacli] Job %s submitted" % job_id}],
                options.raw, options.filters)
 
@@ -239,7 +239,7 @@ def handle_run(proxy, options):
     if isinstance(job_id, list):
         for job in job_id:
             print_logs([{"dt": datetime.datetime.utcnow().isoformat(),
-                         "lvl": "debug",
+                         "lvl": "info",
                          "msg": "[lavacli] Seeing %s logs" % job}],
                        options.raw, options.filters)
             options.job_id = job
