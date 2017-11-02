@@ -58,6 +58,8 @@ def configure_parser(parser):
     dict_get = dict_sub.add_parser("get",
                                    help="get the device dictionary")
     dict_get.add_argument("hostname", help="hostname of the device")
+    dict_get.add_argument("--context", default=None,
+                          help="job context for template rendering")
     dict_get.add_argument("--render", action="store_true", default=False,
                           help="render the dictionary into a configuration")
 
@@ -151,7 +153,8 @@ def handle_add(proxy, options):
 def handle_dict(proxy, options):
     if options.sub_sub_sub_command == "get":
         config = proxy.scheduler.devices.get_dictionary(options.hostname,
-                                                        options.render)
+                                                        options.render,
+                                                        options.context)
         print(str(config).rstrip("\n"))
     else:
         config = options.config.read()
