@@ -28,6 +28,9 @@ def configure_parser(parser):
     sub = parser.add_subparsers(dest="sub_sub_command", help="Sub commands")
     sub.required = True
 
+    #  "api"
+    sub.add_parser("api", help="print server API version")
+
     # "export"
     sys_export = sub.add_parser("export", help="export server configuration")
     sys_export.add_argument("name", help="name of the export")
@@ -59,6 +62,10 @@ def configure_parser(parser):
 
 def help_string():
     return "system information"
+
+
+def handle_api(proxy, options):
+    print(proxy.system.api_version())
 
 
 def handle_export(proxy, options):
@@ -180,6 +187,7 @@ def handle_whoami(proxy, _):
 
 def handle(proxy, options, _):
     handlers = {
+        "api": handle_api,
         "export": handle_export,
         "methods": handle_methods,
         "version": handle_version,
