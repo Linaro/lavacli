@@ -18,6 +18,7 @@
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
 import json
+from urllib.parse import urlparse
 
 
 def configure_parser(parser):
@@ -42,6 +43,12 @@ def handle_listen(proxy, options, config):
     # Try to find the socket url
     if config is None or config.get("events", {}).get("uri") is None:
         url = proxy.scheduler.get_publisher_event_socket()
+        if '*' in url:
+            domain = urlparse(options.uri).netloc
+            if '@' in domain:
+                domain = domain.split('@')[1]
+            domain = domain.split(':')[0]
+            url = url.replace('*', domain)
     else:
         url = config["events"]["uri"]
 
