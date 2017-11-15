@@ -37,6 +37,7 @@ from .commands import (
     results,
     system,
     tags,
+    utils,
     workers
 )
 
@@ -172,6 +173,7 @@ def main():
                 "results": results,
                 "system": system,
                 "tags": tags,
+                "utils": utils,
                 "workers": workers}
 
     # Parse the command line
