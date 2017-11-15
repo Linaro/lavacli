@@ -41,6 +41,8 @@ def configure_parser(parser):
                             help="log file")
     logs_print.add_argument("--filters", default=None, type=str,
                             help="Comma seperated list of levels to show")
+    logs_print.add_argument("--raw", default=False, action="store_true",
+                            help="print raw logs")
 
 def help_string():
     return "utility functions"
@@ -52,7 +54,7 @@ def handle_logs(proxy, options):
     except yaml.YAMLError:
         print("Invalid yaml file")
     else:
-        jobs.print_logs(logs, False, options.filters)
+        jobs.print_logs(logs, options.raw, options.filters)
 
 
 def handle(proxy, options, _):
