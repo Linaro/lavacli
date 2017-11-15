@@ -154,7 +154,10 @@ def print_logs(logs, raw, filters):
         for line in logs:
             if filters and not line["lvl"] in filters:
                 continue
-            print_u(str(line))
+            print_u("- " + yaml.dump(line, default_flow_style=True,
+                                     default_style='"',
+                                     width=10 ** 6,
+                                     Dumper=yaml.CDumper)[:-1])
     else:
         for line in logs:
             timestamp = line["dt"].split(".")[0]
