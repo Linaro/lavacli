@@ -168,6 +168,8 @@ def print_logs(logs, raw, filters):
                "sending" in line["msg"].keys():
                 level = "input"
                 msg = str(line["msg"]["sending"])
+            elif isinstance(line["msg"], bytes):
+                msg = line["msg"].decode("utf-8", errors="replace")
             else:
                 msg = str(line["msg"])
             msg = msg.rstrip("\n")

@@ -22,4 +22,4 @@ def print_u(string):
     try:
         print(string)
     except UnicodeEncodeError:
-        print(string.encode("ascii", "ignore").decode("ascii"))
+        print(string.encode("ascii", errors="replace").decode("ascii"))
