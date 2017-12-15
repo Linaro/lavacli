@@ -63,13 +63,9 @@ def configure_parser(parser):
                                help="worker hostname")
     update_parser.add_argument("--description", type=str, default=None,
                                help="worker description")
-    display = update_parser.add_mutually_exclusive_group()
-    display.add_argument("--disable", action="store_false",
-                         default=None, dest="display",
-                         help="disable the worker")
-    display.add_argument("--enable", action="store_true",
-                         default=None, dest="display",
-                         help="enable the worker")
+    update_parser.add_argument("--health", type=str, default=None,
+                               choices=["ACTIVE", "MAINTENANCE", "RETIRED"],
+                               help="worker health")
 
     # "show"
     workers_show = sub.add_parser("show", help="show worker details")
@@ -119,15 +115,15 @@ def handle_show(proxy, options):
     else:
         print("hostname    : %s" % worker["hostname"])
         print("description : %s" % worker["description"])
-        print("master      : %s" % worker["master"])
-        print("hidden      : %s" % worker["hidden"])
-        print("devices     : %s" % worker["devices"])
+        print("state       : %s" % worker["state"])
+        print("health      : %s" % worker["health"])
+        print("devices     : %s" % ", ".join(worker["devices"]))
 
 
 def handle_update(proxy, options):
     proxy.scheduler.workers.update(options.hostname,
                                    options.description,
-                                   not options.display)
+                                   options.health)
 
 
 def handle(proxy, options, _):

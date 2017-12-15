@@ -94,8 +94,8 @@ def handle_export(proxy, options):
         w = proxy.scheduler.workers.show(worker)
         workers.append({"hostname": w["hostname"],
                         "description": w["description"],
-                        "master": w["master"],
-                        "hidden": w["hidden"]})
+                        "state": w["state"],
+                        "health": w["health"]})
 
     print("Listing device-types")
     os.mkdir("device-types")
@@ -132,7 +132,8 @@ def handle_export(proxy, options):
                         "device_type": d["device_type"],
                         "pipeline": d["pipeline"],
                         "worker": d["worker"],
-                        "status": d["status"],
+                        "state": d["state"],
+                        "health": d["health"],
                         "public": d["public"],
                         "user": d["user"],
                         "group": d["group"],
