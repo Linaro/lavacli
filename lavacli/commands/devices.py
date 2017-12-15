@@ -39,13 +39,9 @@ def configure_parser(parser):
     owner.add_argument("--user", default=None, help="device owner")
     owner.add_argument("--group", default=None, help="device group owner")
 
-    devices_add.add_argument("--status", default=None,
-                             choices=["OFFLINE", "IDLE", "RUNNING",
-                                      "OFFLINING", "RETIRED", "RESERVED"],
-                             help="device status")
     devices_add.add_argument("--health", default=None,
-                             choices=["UNKNOWN", "PASS", "FAIL", "LOOPING"],
-                             help="device health status")
+                             choices=["GOOD", "UNKNOWN", "LOOPING", "BAD", "MAINTENANCE", "RETIRED"],
+                             help="device health")
 
     devices_add.add_argument("--private", action="store_true", default=False,
                              help="private device, public by default")
@@ -123,13 +119,9 @@ def configure_parser(parser):
     owner.add_argument("--user", default=None, help="device owner")
     owner.add_argument("--group", default=None, help="device group owner")
 
-    devices_update.add_argument("--status", default=None,
-                                choices=["OFFLINE", "IDLE", "RUNNING",
-                                         "OFFLINING", "RETIRED", "RESERVED"],
-                                help="device status")
     devices_update.add_argument("--health", default=None,
-                                choices=["UNKNOWN", "PASS", "FAIL", "LOOPING"],
-                                help="device health status")
+                                choices=["GOOD", "UNKNOWN", "LOOPING", "BAD", "MAINTENANCE", "RETIRED"],
+                                help="device health")
 
     display = devices_update.add_mutually_exclusive_group()
     display.add_argument("--public", default=None, action="store_true",
@@ -146,8 +138,7 @@ def handle_add(proxy, options):
     proxy.scheduler.devices.add(options.hostname, options.type,
                                 options.worker, options.user,
                                 options.group, not options.private,
-                                options.status, options.health,
-                                options.description)
+                                options.health, options.description)
 
 
 def handle_dict(proxy, options):
@@ -184,7 +175,7 @@ def handle_list(proxy, options):
     else:
         print("Devices:")
         for device in devices:
-            print("* %s (%s): %s" % (device["hostname"], device["type"], device["status"]))
+            print("* %s (%s): %s,%s" % (device["hostname"], device["type"], device["state"], device["health"]))
 
 
 def handle_show(proxy, options):
@@ -195,7 +186,8 @@ def handle_show(proxy, options):
     else:
         print("name        : %s" % device["hostname"])
         print("device-type : %s" % device["device_type"])
-        print("status      : %s" % device["status"])
+        print("state       : %s" % device["state"])
+        print("health      : %s" % device["health"])
         print("user        : %s" % device["user"])
         print("group       : %s" % device["group"])
         print("health      : %s" % device["health"])
@@ -227,8 +219,8 @@ def handle_tags(proxy, options):
 def handle_update(proxy, options):
     proxy.scheduler.devices.update(options.hostname, options.worker,
                                    options.user, options.group,
-                                   options.public, options.status,
-                                   options.health, options.description)
+                                   options.public, options.health,
+                                   options.description)
 
 
 def handle(proxy, options, _):
