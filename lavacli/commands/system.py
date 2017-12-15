@@ -20,6 +20,7 @@
 from contextlib import suppress
 import os
 import shutil
+import time
 import xmlrpc.client
 import yaml
 
@@ -38,7 +39,14 @@ def configure_parser(parser):
                             help="do a full export, including retired devices")
 
     # "import"
-    sub.add_parser("import", help="import server configuration")
+    # sub.add_parser("import", help="import server configuration")
+
+    # "maintenance"
+    sys_maintenance = sub.add_parser("maintenance", help="maintenance the system")
+    sys_maintenance.add_argument("--force", default=False, action="store_true",
+                                 help="force maintenance by canceling jobs")
+    sys_maintenance.add_argument("--exclude", default=None,
+                                 help="comma seperated list of workers to keep untouched")
 
     # "methods"
     sys_methods = sub.add_parser("methods", help="list methods")
@@ -162,6 +170,42 @@ def handle_export(proxy, options):
         f_out.write(yaml.dump(export).rstrip("\n"))
 
 
+def handle_maintenance(proxy, options):
+    print("Maintenance workers:")
+    workers = proxy.scheduler.workers.list()
+    excluded_workers = []
+    if options.exclude:
+        excluded_workers = options.exclude.split(',')
+    for worker in workers:
+        if worker in excluded_workers:
+            print("* %s [SKIP]" % worker)
+            continue
+        print("* %s" % worker)
+        proxy.scheduler.workers.update(worker, None, "MAINTENANCE")
+
+    excluded_devices = []
+    if excluded_workers:
+        for worker in excluded_workers:
+            excluded_devices.extend(proxy.scheduler.workers.show(worker)["devices"])
+
+    print("Wait for devices:")
+    devices = proxy.scheduler.devices.list()
+    for device in devices:
+        if device["hostname"] in excluded_devices:
+            continue
+        print("* %s" % device["hostname"])
+        current_job = device["current_job"]
+        if current_job is not None:
+            print("--> waiting for job %s" % current_job)
+            # if --force is passed, cancel the job
+            if options.force:
+                print("---> canceling")
+                proxy.scheduler.jobs.cancel(current_job)
+            while proxy.scheduler.jobs.show(current_job)["state"] != "Finished":
+                print("---> waiting")
+                time.sleep(5)
+
+
 def handle_methods(proxy, options):
     if options.sub_sub_sub_command == "help":
         print(proxy.system.methodHelp(options.method))
@@ -190,6 +234,7 @@ def handle(proxy, options, _):
     handlers = {
         "api": handle_api,
         "export": handle_export,
+        "maintenance": handle_maintenance,
         "methods": handle_methods,
         "version": handle_version,
         "whoami": handle_whoami
