@@ -117,9 +117,9 @@ def handle_list(proxy, options):
     else:
         print("Jobs:")
         for job in jobs:
-            print("* %s: %s [%s] (%s)" % (job["id"], job["status"],
-                                          job["submitter"],
-                                          job["description"]))
+            print("* %s: %s,%s [%s] (%s)" % (job["id"], job["state"],
+                                             job["health"], job["submitter"],
+                                             job["description"]))
 
 
 if sys.stdout.isatty():
@@ -271,7 +271,8 @@ def handle_show(proxy, options):
         print("device-type : %s" % job["device_type"])
         print("device      : %s" % job["device"])
         print("health-check: %s" % job["health_check"])
-        print("status      : %s" % job["status"])
+        print("state       : %s" % job["state"])
+        print("Health      : %s" % job["health"])
         if job.get("failure_comment"):
             print("failure     : %s" % job["failure_comment"])
         print("pipeline    : %s" % job["pipeline"])
