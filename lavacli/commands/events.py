@@ -87,12 +87,15 @@ def handle_listen(proxy, options, config):
         # Print according to the topic
         topic_end = topic.split(".")[-1]
         if topic_end == "device":
-            msg = "[%s] <%s> %s" % (data["device"], data["device_type"], data["status"])
+            msg = "[%s] <%s> state=%s health=%s" % (data["device"], data["device_type"], data["state"], data["health"])
             if "job" in data:
                 msg += " for %s" % data["job"]
         elif topic_end == "testjob":
-            msg = "[%s] <%s> %s (%s)" % (data["job"], data.get("device", "??"),
-                                         data["status"], data["description"])
+            msg = "[%s] <%s> state=%s health=%s (%s)" % (data["job"], data.get("device", "??"),
+                                                         data["state"], data["health"],
+                                                         data["description"])
+        elif topic_end == "worker":
+            msg = "[%s] state=%s health=%s" % (data["hostname"], data["state"], data["health"])
         print("\033[1;30m%s\033[0m \033[1;37m%s\033[0m \033[32m%s\033[0m - %s" % (dt, topic, username, msg))
 
 
