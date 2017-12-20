@@ -65,12 +65,6 @@ def configure_parser(parser):
     dict_set.add_argument("config", type=argparse.FileType('r'),
                           help="device dictionary file")
 
-    # "force-health"
-    devices_fh = sub.add_parser("force-health", help="force a health check for the device")
-    devices_fh.add_argument("hostname", help="device hostname")
-    devices_fh.add_argument("--follow", action="store_true", default=False,
-                            help="wait for the job and print the logs")
-
     # "list"
     devices_list = sub.add_parser("list", help="list available devices")
     devices_list.add_argument("--all", "-a", action="store_true",
@@ -156,17 +150,6 @@ def handle_dict(proxy, options):
         return 0 if ret else 1
 
 
-def handle_fh(proxy, options):
-    job_id = proxy.scheduler.devices.force_health_check(options.hostname)
-    if options.follow:
-        # Adapt to "jobs logs" options
-        options.job_id = job_id
-        options.no_follow = False
-        options.polling = 5
-        options.raw = False
-        jobs.handle_logs(proxy, options)
-
-
 def handle_list(proxy, options):
     devices = proxy.scheduler.devices.list(options.all)
 
@@ -227,7 +210,6 @@ def handle(proxy, options, _):
     handlers = {
         "add": handle_add,
         "dict": handle_dict,
-        "force-health": handle_fh,
         "list": handle_list,
         "show": handle_show,
         "tags": handle_tags,
