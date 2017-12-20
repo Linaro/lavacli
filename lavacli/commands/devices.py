@@ -18,6 +18,7 @@
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
 import argparse
+import time
 import yaml
 
 from . import jobs
@@ -73,6 +74,14 @@ def configure_parser(parser):
     devices_list.add_argument("--yaml", dest="output_format", default=None,
                               action="store_const", const="yaml",
                               help="print as yaml")
+
+    # "maintenance"
+    device_maintenance = sub.add_parser("maintenance",
+                                        help="maintenance the device")
+    device_maintenance.add_argument("hostname", help="device hostname")
+    device_maintenance.add_argument("--force", default=False,
+                                    action="store_true",
+                                    help="Force device maintenance by canceling running job")
 
     # "show"
     devices_show = sub.add_parser("show", help="show device details")
@@ -161,6 +170,22 @@ def handle_list(proxy, options):
             print("* %s (%s): %s,%s" % (device["hostname"], device["type"], device["state"], device["health"]))
 
 
+def handle_maintenance(proxy, options):
+    proxy.scheduler.devices.update(options.hostname, None, None, None, None,
+                                   "MAINTENANCE", None)
+    device = proxy.scheduler.devices.show(options.hostname)
+    current_job = device["current_job"]
+    if current_job is not None:
+        print("-> waiting for job %s" % current_job)
+        # if --force is passed, cancel the job
+        if options.force:
+            print("--> canceling")
+            proxy.scheduler.jobs.cancel(current_job)
+        while proxy.scheduler.jobs.show(current_job)["state"] != "Finished":
+            print("--> waiting")
+            time.sleep(5)
+
+
 def handle_show(proxy, options):
     device = proxy.scheduler.devices.show(options.hostname)
 
@@ -211,6 +236,7 @@ def handle(proxy, options, _):
         "add": handle_add,
         "dict": handle_dict,
         "list": handle_list,
+        "maintenance": handle_maintenance,
         "show": handle_show,
         "tags": handle_tags,
         "update": handle_update
