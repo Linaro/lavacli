@@ -19,6 +19,8 @@
 
 import json
 from urllib.parse import urlparse
+import zmq
+from zmq.utils.strtypes import b, u
 
 
 def configure_parser(parser):
@@ -29,18 +31,48 @@ def configure_parser(parser):
     sub.add_parser("listen", help="listen to events")
 
     # "wait"
-    sub.add_parser("wait", help="wait for a specific event")
-    # TODO: add the right arguments
+    wait_parser = sub.add_parser("wait", help="wait for a specific event")
+    obj_parser = wait_parser.add_subparsers(dest="object", help="object to wait")
+    obj_parser.required = True
+
+    # "wait device"
+    device_parser = obj_parser.add_parser("device")
+    device_parser.add_argument("hostname", type=str,
+                               help="hostname of the device")
+    device_parser.add_argument("--state", default=None,
+                               choices=["IDLE", "RESERVED", "RUNNING"],
+                               help="device health")
+    device_parser.add_argument("--health", default=None,
+                               choices=["GOOD", "UNKNOWN", "LOOPING", "BAD", "MAINTENANCE", "RETIRED"],
+                               help="device health")
+
+    # "wait job"
+    testjob_parser = obj_parser.add_parser("job")
+    testjob_parser.add_argument("job_id", help="job id")
+    testjob_parser.add_argument("--state", default=None,
+                                choices=["SUBMITTED", "SCHEDULING", "SCHEDULED", "RUNNING", "CANCELING", "FINISHED"],
+                                help="job state")
+    testjob_parser.add_argument("--health", default=None,
+                                choices=["UNKNOWN", "COMPLETE", "INCOMPLETE", "CANCELED"],
+                                help="job health")
+
+    # "wait worker"
+    worker_parser = obj_parser.add_parser("worker")
+    worker_parser.add_argument("hostname", type=str,
+                               help="worker hostname")
+    worker_parser.add_argument("--state", default=None,
+                               choices=["ONLINE", "OFFLINE"],
+                               help="worker state")
+    worker_parser.add_argument("--health", default=None,
+                               choices=["ACTIVE", "MAINTENANCE", "RETIRED"],
+                               help="worker health")
 
 
 def help_string():
     return "listen to events"
 
 
-def handle_listen(proxy, options, config):
-    import zmq
-    from zmq.utils.strtypes import b, u
-    # Try to find the socket url
+def _get_zmq_url(proxy, options, config):
     if config is None or config.get("events", {}).get("uri") is None:
         url = proxy.scheduler.get_publisher_event_socket()
         if '*' in url:
@@ -52,6 +84,12 @@ def handle_listen(proxy, options, config):
     else:
         url = config["events"]["uri"]
 
+    return url
+
+
+def handle_listen(proxy, options, config):
+    # Try to find the socket url
+    url = _get_zmq_url(proxy, options, config)
     if url is None:
         print("Unable to find the socket url")
         return 1
@@ -99,8 +137,73 @@ def handle_listen(proxy, options, config):
         print("\033[1;30m%s\033[0m \033[1;37m%s\033[0m \033[32m%s\033[0m - %s" % (dt, topic, username, msg))
 
 
+
 def handle_wait(proxy, options, config):
-    return 1
+    # Try to find the socket url
+    url = _get_zmq_url(proxy, options, config)
+    if url is None:
+        print("Unable to find the socket url")
+        return 1
+
+    context = zmq.Context()
+    sock = context.socket(zmq.SUB)
+    # Filter by topic (if needed)
+    sock.setsockopt(zmq.SUBSCRIBE, b(config.get("events", {}).get("topic", "")))
+
+    # Set the sock proxy (if needed)
+    socks = config.get("events", {}).get("socks_proxy")
+    if socks is not None:
+        print("Listening to %s (socks %s)" % (url, socks))
+        sock.setsockopt(zmq.SOCKS_PROXY, b(socks))
+    else:
+        print("Listening to %s" % url)
+
+    try:
+        sock.connect(url)
+    except zmq.error.ZMQError as exc:
+        print("Unable to connect: %s" % exc)
+        return 1
+
+    # "job" is called "testjob" in the events
+    object_topic = options.object
+    if object_topic == "job":
+        object_topic = "testjob"
+
+    # Wait for events
+    while True:
+        msg = sock.recv_multipart()
+        try:
+            (topic, _, dt, username, data) = (u(m) for m in msg)
+        except ValueError:
+            print("Invalid message: %s" % msg)
+            continue
+        data = json.loads(data)
+
+        # Filter by object
+        obj = topic.split(".")[-1]
+        if obj != object_topic:
+            continue
+
+        if object_topic == "device":
+            if data.get("device") != options.hostname:
+                continue
+        elif object_topic == "testjob":
+            if data.get("job") != options.job_id:
+                continue
+        else:
+            if data.get("hostname") != options.hostname:
+                continue
+
+        # Filter by state
+        if options.state is not None:
+            if data.get("state") != options.state.capitalize():
+                continue
+        # Filter by health
+        if options.health is not None:
+            if data.get("health") != options.health.capitalize():
+                continue
+
+        return 0
 
 
 def handle(proxy, options, config):
