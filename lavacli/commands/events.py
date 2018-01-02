@@ -41,7 +41,7 @@ def configure_parser(parser):
                                help="hostname of the device")
     device_parser.add_argument("--state", default=None,
                                choices=["IDLE", "RESERVED", "RUNNING"],
-                               help="device health")
+                               help="device state")
     device_parser.add_argument("--health", default=None,
                                choices=["GOOD", "UNKNOWN", "LOOPING", "BAD", "MAINTENANCE", "RETIRED"],
                                help="device health")

@@ -40,7 +40,7 @@ def configure_parser(parser):
     # "list"
     jobs_list = sub.add_parser("list", help="list jobs")
     jobs_list.add_argument("--start", type=int, default=0,
-                           help="Skip the N first jobs")
+                           help="skip the N first jobs")
     jobs_list.add_argument("--limit", type=int, default=10,
                            help="limit to N jobs")
     jobs_list.add_argument("--yaml", dest="output_format", default=None,
@@ -53,7 +53,7 @@ def configure_parser(parser):
     jobs_logs.add_argument("--no-follow", default=False, action="store_true",
                            help="do not keep polling until the end of the job")
     jobs_logs.add_argument("--filters", default=None, type=str,
-                           help="Comma seperated list of levels to show")
+                           help="comma seperated list of levels to show")
     jobs_logs.add_argument("--polling", default=5, type=int,
                            help="polling interval in seconds, 5s by default")
     jobs_logs.add_argument("--raw", default=False, action="store_true",
@@ -64,7 +64,7 @@ def configure_parser(parser):
     jobs_run.add_argument("definition", type=argparse.FileType('r'),
                           help="job definition")
     jobs_run.add_argument("--filters", default=None, type=str,
-                          help="Comma seperated list of levels to show")
+                          help="comma seperated list of levels to show")
     jobs_run.add_argument("--no-follow", default=False, action="store_true",
                           help="do not keep polling until the end of the job")
     jobs_run.add_argument("--polling", default=5, type=int,
@@ -83,7 +83,7 @@ def configure_parser(parser):
     jobs_resubmit = sub.add_parser("resubmit", help="resubmit a job")
     jobs_resubmit.add_argument("job_id", help="job id")
     jobs_resubmit.add_argument("--filters", default=None, type=str,
-                               help="Comma seperated list of levels to show")
+                               help="comma seperated list of levels to show")
     jobs_resubmit.add_argument("--follow", default=True, dest="no_follow",
                                action="store_false",
                                help="resubmit and poll for the logs")

@@ -81,7 +81,7 @@ def configure_parser(parser):
     device_maintenance.add_argument("hostname", help="device hostname")
     device_maintenance.add_argument("--force", default=False,
                                     action="store_true",
-                                    help="Force device maintenance by canceling running job")
+                                    help="force device maintenance by canceling running job")
 
     # "show"
     devices_show = sub.add_parser("show", help="show device details")

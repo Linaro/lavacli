@@ -40,7 +40,7 @@ def configure_parser(parser):
                             type=argparse.FileType('r'),
                             help="log file")
     logs_print.add_argument("--filters", default=None, type=str,
-                            help="Comma seperated list of levels to show")
+                            help="comma seperated list of levels to show")
     logs_print.add_argument("--raw", default=False, action="store_true",
                             help="print raw logs")
 
