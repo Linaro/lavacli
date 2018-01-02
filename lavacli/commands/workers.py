@@ -118,6 +118,7 @@ def handle_show(proxy, options):
         print("state       : %s" % worker["state"])
         print("health      : %s" % worker["health"])
         print("devices     : %s" % ", ".join(worker["devices"]))
+        print("last ping   : %s" % worker["last_ping"])
 
 
 def handle_update(proxy, options):
