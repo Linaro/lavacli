@@ -18,6 +18,7 @@
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
 import argparse
+import time
 import yaml
 
 
@@ -56,6 +57,18 @@ def configure_parser(parser):
     workers_list.add_argument("--yaml", dest="output_format",
                               action="store_const", const="yaml",
                               default=None, help="print as yaml")
+
+    # "maintenance"
+    workers_maintenance = sub.add_parser("maintenance",
+                                         help="maintenance the worker")
+    workers_maintenance.add_argument("hostname", type=str,
+                                     help="worker hostname")
+    workers_maintenance.add_argument("--force", default=False,
+                                     action="store_true",
+                                     help="force worker maintenance by canceling running jobs")
+    workers_maintenance.add_argument("--no-wait", dest="wait",
+                                     default=True, action="store_false",
+                                     help="do not wait for the devices to be idle")
 
     # "update"
     update_parser = sub.add_parser("update", help="update worker properties")
@@ -108,6 +121,26 @@ def handle_list(proxy, options):
             print("* %s" % worker)
 
 
+def handle_maintenance(proxy, options):
+    proxy.scheduler.workers.update(options.hostname, None, "MAINTENANCE")
+
+    if options.force or options.wait:
+        worker_devices = proxy.scheduler.workers.show(options.hostname)["devices"]
+        for device in proxy.scheduler.devices.list():
+            if device["hostname"] not in worker_devices:
+                continue
+            current_job = device["current_job"]
+            if current_job is not None:
+                print("-> waiting for job %s" % current_job)
+                # if --force is passed, cancel the job
+                if options.force:
+                    print("--> canceling")
+                    proxy.scheduler.jobs.cancel(current_job)
+                while options.wait and proxy.scheduler.jobs.show(current_job)["state"] != "Finished":
+                    print("--> waiting")
+                    time.sleep(5)
+
+
 def handle_show(proxy, options):
     worker = proxy.scheduler.workers.show(options.hostname)
     if options.output_format == "yaml":
@@ -132,6 +165,7 @@ def handle(proxy, options, _):
         "add": handle_add,
         "config": handle_config,
         "list": handle_list,
+        "maintenance": handle_maintenance,
         "show": handle_show,
         "update": handle_update
     }
