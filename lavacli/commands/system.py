@@ -145,7 +145,6 @@ def handle_export(proxy, options):
                         "public": d["public"],
                         "user": d["user"],
                         "group": d["group"],
-                        "health": d["health"],
                         "tags": d["tags"]})
 
         try:

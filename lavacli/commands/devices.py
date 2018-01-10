@@ -21,8 +21,6 @@ import argparse
 import time
 import yaml
 
-from . import jobs
-
 
 def configure_parser(parser):
     sub = parser.add_subparsers(dest="sub_sub_command", help="Sub commands")
