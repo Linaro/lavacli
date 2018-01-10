@@ -76,12 +76,15 @@ def configure_parser(parser):
                               help="print as yaml")
 
     # "maintenance"
-    device_maintenance = sub.add_parser("maintenance",
-                                        help="maintenance the device")
-    device_maintenance.add_argument("hostname", help="device hostname")
-    device_maintenance.add_argument("--force", default=False,
-                                    action="store_true",
-                                    help="force device maintenance by canceling running job")
+    devices_maintenance = sub.add_parser("maintenance",
+                                         help="maintenance the device")
+    devices_maintenance.add_argument("hostname", help="device hostname")
+    devices_maintenance.add_argument("--force", default=False,
+                                     action="store_true",
+                                     help="force device maintenance by canceling running job")
+    devices_maintenance.add_argument("--no-wait", dest="wait",
+                                     default=True, action="store_false",
+                                     help="do not wait for the device to be idle")
 
     # "show"
     devices_show = sub.add_parser("show", help="show device details")
@@ -181,7 +184,7 @@ def handle_maintenance(proxy, options):
         if options.force:
             print("--> canceling")
             proxy.scheduler.jobs.cancel(current_job)
-        while proxy.scheduler.jobs.show(current_job)["state"] != "Finished":
+        while options.wait and proxy.scheduler.jobs.show(current_job)["state"] != "Finished":
             print("--> waiting")
             time.sleep(5)
 
