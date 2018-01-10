@@ -50,7 +50,7 @@ def help_string():
 
 def handle_logs(proxy, options):
     try:
-        logs = yaml.load(str(options.filename.read()), Loader=yaml.CLoader)
+        logs = yaml.load(options.filename.read(), Loader=yaml.CLoader)
     except yaml.YAMLError:
         print("Invalid yaml file")
     else:
