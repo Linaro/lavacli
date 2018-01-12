@@ -1,2 +1,14 @@
-__pycache__
+.virtualenv
+bin
+dist
+versiontools-*.egg
+build
+.idea
+*.pyc
+*~
 *.swp
+tmp*/
+_build/
+.eggs
+*.e4p
+.eric6project/
