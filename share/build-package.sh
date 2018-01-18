@@ -7,7 +7,7 @@ mkdir build
 cd build
 
 echo "Clone sources"
-git clone git@framagit.org:ivoire/lavacli.git lavacli-src
+git clone https://git.linaro.org/lava/lavacli.git lavacli-src
 cd lavacli-src
 rm -rf .git gitignore
 

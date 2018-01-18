@@ -23,5 +23,5 @@ __all__ = ["__author__", "__description__", "__license__", "__url__",
 __author__ = "Rémi Duraffort"
 __description__ = 'LAVA XML-RPC command line interface'
 __license__ = 'AGPLv3+'
-__url__ = 'https://framagit.org/ivoire/lavacli'
+__url__ = 'https://git.linaro.org/lava/lavacli.git'
 __version__ = "0.7"
