@@ -127,14 +127,12 @@ def load_config(identity):
     config_filename = os.path.expanduser(os.path.join(config_dir,
                                                       "lavacli.yaml"))
 
-    # load configuration from file
+    # Load from lavacli configuration and fallback to lava-tool keyring
     try:
         with open(config_filename, "r", encoding="utf-8") as f_conf:
             config = yaml.load(f_conf.read())
-        # Load from lavacli configuration and fallback to lava-tool keyring
-        return config.get(identity, load_lava_tool_config(identity))
-    except FileNotFoundError:
-        # Fallback to lava-tool
+        return config[identity]
+    except (FileNotFoundError, KeyError, TypeError):
         return load_lava_tool_config(identity)
 
 
