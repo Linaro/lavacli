@@ -61,6 +61,21 @@ def configure_parser(parser):
                               action="store_const", const="yaml",
                               help="print as yaml")
 
+    # "heath-check"
+    dt_hc = sub.add_parser("health-check", help="device-type health-check")
+    dt_sub = dt_hc.add_subparsers(dest="sub_sub_sub_command",
+                                  help="Sub commands")
+    dt_sub.required = True
+    dt_get = dt_sub.add_parser("get",
+                               help="get the device-type health-check")
+    dt_get.add_argument("name", help="name of the device-type")
+
+    dt_set = dt_sub.add_parser("set",
+                               help="set the device-type health-check")
+    dt_set.add_argument("name", help="name of the device-type")
+    dt_set.add_argument("template", type=argparse.FileType('r'),
+                        help="health-check definition")
+
     # "list"
     dt_list = sub.add_parser("list", help="list available device-types")
     dt_list.add_argument("--all", "-a", dest="show_all",
@@ -79,9 +94,9 @@ def configure_parser(parser):
                          default=None, help="print as yaml")
 
     # "template"
-    devices_template = sub.add_parser("template", help="device-type template")
-    dt_sub = devices_template.add_subparsers(dest="sub_sub_sub_command",
-                                             help="Sub commands")
+    dt_template = sub.add_parser("template", help="device-type template")
+    dt_sub = dt_template.add_subparsers(dest="sub_sub_sub_command",
+                                        help="Sub commands")
     dt_sub.required = True
     dt_get = dt_sub.add_parser("get",
                                help="get the device-type template")
@@ -154,6 +169,14 @@ def handle_aliases(proxy, options):
         proxy.scheduler.device_types.aliases.delete(options.name,
                                                     options.alias)
 
+def handle_hc(proxy, options):
+    if options.sub_sub_sub_command == "get":
+        template = proxy.scheduler.device_types.get_health_check(options.name)
+        print(str(template).rstrip("\n"))
+    else:
+        hc = options.template.read()
+        proxy.scheduler.device_types.set_health_check(options.name, hc)
+
 
 def handle_list(proxy, options):
     device_types = proxy.scheduler.device_types.list(options.show_all)
@@ -202,6 +225,7 @@ def handle(proxy, options, _):
     handlers = {
         "add": handle_add,
         "aliases": handle_aliases,
+        "health-check": handle_hc,
         "list": handle_list,
         "show": handle_show,
         "template": handle_template,
