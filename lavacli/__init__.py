@@ -90,51 +90,18 @@ class RequestsTransport(xmlrpc.client.Transport):
         return u.close()
 
 
-def load_lava_tool_config(identity):
-    config_dir = os.environ.get("XDG_DATA_HOME", "~/.local/share")
-    config_filename = os.path.expanduser(os.path.join(config_dir,
-                                                      "lava-tool/keyring.cfg"))
-
-    import configparser
-    parser = configparser.ConfigParser()
-    parser.read(config_filename)
-
-    # Parse the configuration
-    config = {}
-    for section in parser.sections():
-        shortcut = token = username = None
-        for key in parser[section]:
-            if key.startswith("short-") or key == "default-user":
-                continue
-            elif key == "endpoint-shortcut":
-                shortcut = parser[section]["endpoint-shortcut"]
-            else:
-                username = key
-                token = parser[section][key]
-
-        if username is None or shortcut is None:
-            break
-
-        # Build the uri
-        url = urlparse(str(section))
-        config[shortcut] = {"uri": "%s://%s:%s@%s%s" % (url.scheme, username, token, url.netloc, url.path)}
-
-    return config.get(identity)
-
-
 def load_config(identity):
     # Build the path to the configuration file
     config_dir = os.environ.get("XDG_CONFIG_HOME", "~/.config")
     config_filename = os.path.expanduser(os.path.join(config_dir,
                                                       "lavacli.yaml"))
 
-    # Load from lavacli configuration and fallback to lava-tool keyring
     try:
         with open(config_filename, "r", encoding="utf-8") as f_conf:
             config = yaml.load(f_conf.read())
         return config[identity]
     except (FileNotFoundError, KeyError, TypeError):
-        return load_lava_tool_config(identity)
+        return None
 
 
 def parser(commands):
