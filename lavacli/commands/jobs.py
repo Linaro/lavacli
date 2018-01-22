@@ -39,6 +39,12 @@ def configure_parser(parser):
 
     # "list"
     jobs_list = sub.add_parser("list", help="list jobs")
+    jobs_list.add_argument("--state", type=str, default=None,
+                           choices=["SUBMITTED", "SCHEDULING", "SCHEDULED", "RUNNING", "CANCELING", "FINISHED"],
+                           help="filter jobs by state")
+    jobs_list.add_argument("--health", type=str, default=None,
+                           choices=["UNKNOWN", "COMPLETE", "INCOMPLETE", "CANCELED"],
+                           help="filter jobs by health")
     jobs_list.add_argument("--start", type=int, default=0,
                            help="skip the N first jobs")
     jobs_list.add_argument("--limit", type=int, default=10,
@@ -117,7 +123,8 @@ def handle_definition(proxy, options):
 
 
 def handle_list(proxy, options):
-    jobs = proxy.scheduler.jobs.list(options.start, options.limit)
+    jobs = proxy.scheduler.jobs.list(options.state, options.health,
+                                     options.start, options.limit)
     if options.output_format == "yaml":
         print(yaml.dump(jobs).rstrip("\n"))
     else:
