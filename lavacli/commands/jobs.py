@@ -97,6 +97,12 @@ def configure_parser(parser):
     jobs_submit.add_argument("definition", type=argparse.FileType('r'),
                              help="job definition")
 
+    # "wait"
+    jobs_wait = sub.add_parser("wait", help="wait for the job to finish")
+    jobs_wait.add_argument("job_id", help="job id")
+    jobs_wait.add_argument("--polling", default=5, type=int,
+                           help="polling interval in seconds, 5s by default")
+
 
 def help_string():
     return "manage jobs"
@@ -292,6 +298,22 @@ def handle_submit(proxy, options):
         print(job_id)
 
 
+def handle_wait(proxy, options):
+    job = proxy.scheduler.jobs.show(options.job_id)
+    old_state = ""
+    while job["state"] != "Finished":
+        if old_state != job["state"]:
+            if old_state:
+                sys.stdout.write("\n")
+            sys.stdout.write(job["state"])
+        else:
+            sys.stdout.write(".")
+        sys.stdout.flush()
+        old_state = job["state"]
+        time.sleep(options.polling)
+        job = proxy.scheduler.jobs.show(options.job_id)
+
+
 def handle(proxy, options, _):
     handlers = {
         "cancel": handle_cancel,
@@ -301,6 +323,7 @@ def handle(proxy, options, _):
         "resubmit": handle_resubmit,
         "run": handle_run,
         "show": handle_show,
-        "submit": handle_submit
+        "submit": handle_submit,
+        "wait": handle_wait,
     }
     return handlers[options.sub_sub_command](proxy, options)
