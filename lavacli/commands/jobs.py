@@ -123,7 +123,7 @@ def handle_list(proxy, options):
 
 
 if sys.stdout.isatty():
-    COLORS = {"exception": "\033[1;31m]",
+    COLORS = {"exception": "\033[1;31m",
               "error": "\033[1;31m",
               "warning": "\033[1;33m",
               "info": "\033[1;37m",
