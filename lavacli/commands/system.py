@@ -29,6 +29,9 @@ def configure_parser(parser):
     sub = parser.add_subparsers(dest="sub_sub_command", help="Sub commands")
     sub.required = True
 
+    # "active"
+    sub.add_parser("active", help="activate the system")
+
     #  "api"
     sub.add_parser("api", help="print server API version")
 
@@ -70,6 +73,14 @@ def configure_parser(parser):
 
 def help_string():
     return "system information"
+
+
+def handle_active(proxy, options):
+    print("Activate workers:")
+    workers = proxy.scheduler.workers.list()
+    for worker in workers:
+        print("* %s" % worker)
+        proxy.scheduler.workers.update(worker, None, "ACTIVE")
 
 
 def handle_api(proxy, options):
@@ -231,6 +242,7 @@ def handle_whoami(proxy, _):
 
 def handle(proxy, options, _):
     handlers = {
+        "active": handle_active,
         "api": handle_api,
         "export": handle_export,
         "maintenance": handle_maintenance,
