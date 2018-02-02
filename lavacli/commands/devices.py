@@ -53,6 +53,8 @@ def configure_parser(parser):
     dict_get = dict_sub.add_parser("get",
                                    help="get the device dictionary")
     dict_get.add_argument("hostname", help="hostname of the device")
+    dict_get.add_argument("field", nargs="?", default=None,
+                          help="only show the given sub-fields")
     dict_get.add_argument("--context", default=None,
                           help="job context for template rendering")
     dict_get.add_argument("--render", action="store_true", default=False,
@@ -145,12 +147,54 @@ def handle_add(proxy, options):
                                 options.health, options.description)
 
 
+def _lookups(value, fields):
+    try:
+        for key in fields:
+            if isinstance(value, list):
+                value = value[int(key)]
+            else:
+                value = value[key]
+    except IndexError:
+        print("list index out of range (%d vs %d)" % (int(key), len(value)))
+        return 1
+    except KeyError as exc:
+        print("Unknow key '%s' for '%s'" % (key, value))
+        return 1
+    print(value)
+    return 0
+
+
 def handle_dict(proxy, options):
     if options.sub_sub_sub_command == "get":
         config = proxy.scheduler.devices.get_dictionary(options.hostname,
                                                         options.render,
                                                         options.context)
-        print(str(config).rstrip("\n"))
+        if not options.field:
+            print(str(config).rstrip("\n"))
+            return 0
+
+        if options.render:
+            value = yaml.load(str(config))
+            return _lookups(value, options.field.split("."))
+        else:
+            # Extract some variables
+            import jinja2
+            env = jinja2.Environment()
+            ast = env.parse(config)
+            field_name = options.field.split(".")[0]
+
+            # Loop on all assignments
+            for assign in ast.find_all(jinja2.nodes.Assign):
+                if assign.target.name == field_name:
+                    value = assign.node.as_const()
+                    if options.field == field_name:
+                        print(value)
+                        return 0
+                    else:
+                        return _lookups(value, options.field.split(".")[1:])
+            print("Unknow field '%s'" % field_name)
+            return 1
+
     else:
         config = options.config.read()
         ret = proxy.scheduler.devices.set_dictionary(options.hostname,
