@@ -2,6 +2,7 @@
 bin
 dist
 versiontools-*.egg
+*.egg-info
 build
 .idea
 *.pyc
