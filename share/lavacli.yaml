@@ -1,5 +1,5 @@
 validation:
-  uri: https://valiation.linaro.org/RPC2
+  uri: https://validation.linaro.org/RPC2
   # proxy: https://<username>:<pass>@my.proxy:3128/
   #      : ''  # force a direct connection
   #      By default, lavacli, uses the https_proxy env variable
