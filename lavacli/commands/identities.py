@@ -72,8 +72,9 @@ def _save_configuration(config):
 
 def handle_add(proxy, options):
     config = _load_configuration()
-    config[options.id] = {"uri": options.uri,
-                          "proxy": options.proxy}
+    config[options.id] = {"uri": options.uri}
+    if options.proxy:
+        config[options.id]["proxy"] = options.proxy
 
     _save_configuration(config)
 
