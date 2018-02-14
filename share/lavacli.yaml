@@ -9,6 +9,13 @@ validation:
     uri: tcp://validation.linaro.org:5510
     # socks_proxy: localhost:8081
 
+user@validation:
+  uri: https://validation.linaro.org/RPC2
+  username: <username>
+  token: <token>
+  # It's also possible to include the username and the token in the uri directly.
+  # uri: https://<username>:<token>@validation.linaro.org/RPC2
+
 staging:
   uri: https://staging.valiation.linaro.org/RPC2
   events:

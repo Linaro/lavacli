@@ -162,7 +162,13 @@ def main():
         if config is None:
             print("Unknown identity '%s'" % options.identity)
             return 1
-        options.uri = config["uri"]
+        username = config.get("username")
+        token = config.get("token")
+        if username is not None and token is not None:
+            p = urlparse(config["uri"])
+            options.uri = "%s://%s:%s@%s%s" % (p.scheme, username, token, p.netloc, p.path)
+        else:
+            options.uri = config["uri"]
     else:
         config = {}
 
