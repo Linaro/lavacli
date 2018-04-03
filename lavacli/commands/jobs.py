@@ -18,7 +18,9 @@
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
 import argparse
+import contextlib
 import datetime
+import pathlib
 import sys
 import time
 import yaml
@@ -34,6 +36,13 @@ def configure_parser(parser):
     jobs_cancel = sub.add_parser("cancel", help="cancel a job")
     jobs_cancel.add_argument("job_id", help="job id")
 
+    # "config"
+    jobs_config = sub.add_parser("config", help="job configuration")
+    jobs_config.add_argument("job_id", help="job id")
+    jobs_config.add_argument("--dest", default=".",
+                             help="save files into this directory")
+
+    # "definition"
     jobs_definition = sub.add_parser("definition", help="job definition")
     jobs_definition.add_argument("job_id", help="job id")
 
@@ -116,6 +125,31 @@ def help_string():
 
 def handle_cancel(proxy, options):
     proxy.scheduler.jobs.cancel(options.job_id)
+
+
+def handle_config(proxy, options):
+    config = proxy.scheduler.jobs.configuration(options.job_id)
+    definition, device, dispatcher, env, env_dut = config
+
+    # Create the directory if needed
+    dest = pathlib.Path(options.dest)
+    dest.mkdir(mode=0o755, exist_ok=True)
+
+    # Save the files
+    with open(dest / "definition.yaml", "w") as f_out:
+        f_out.write(definition)
+    if device is not None:
+        with open(dest / "device.yaml", "w") as f_out:
+            f_out.write(device)
+    if dispatcher is not None:
+        with open(dest / "dispatcher.yaml", "w") as f_out:
+            f_out.write(dispatcher)
+    if env is not None:
+        with open(dest / "env.yaml", "w") as f_out:
+            f_out.write(env)
+    if env_dut is not None:
+        with open(dest / "env.dut.yaml", "w") as f_out:
+            f_out.write(env_dut)
 
 
 def handle_definition(proxy, options):
@@ -324,6 +358,7 @@ def handle_wait(proxy, options):
 def handle(proxy, options, _):
     handlers = {
         "cancel": handle_cancel,
+        "config": handle_config,
         "definition": handle_definition,
         "list": handle_list,
         "logs": handle_logs,
