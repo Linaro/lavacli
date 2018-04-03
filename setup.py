@@ -55,6 +55,7 @@ setup(
         ]
     },
     install_requires=[
+        "jinja2",
         "PyYAML",
         "pyzmq",
         "requests",
