@@ -25,7 +25,10 @@ import sys
 import time
 import yaml
 
-from lavacli.utils import print_u
+from lavacli.utils import (
+    print_u,
+    VERSION_2018_2,
+    VERSION_LATEST)
 
 
 def configure_parser(parser, version):
@@ -36,11 +39,12 @@ def configure_parser(parser, version):
     jobs_cancel = sub.add_parser("cancel", help="cancel a job")
     jobs_cancel.add_argument("job_id", help="job id")
 
-    # "config"
-    jobs_config = sub.add_parser("config", help="job configuration")
-    jobs_config.add_argument("job_id", help="job id")
-    jobs_config.add_argument("--dest", default=".",
-                             help="save files into this directory")
+    if version >= VERSION_LATEST:
+        # "config"
+        jobs_config = sub.add_parser("config", help="job configuration")
+        jobs_config.add_argument("job_id", help="job id")
+        jobs_config.add_argument("--dest", default=".",
+                                 help="save files into this directory")
 
     # "definition"
     jobs_definition = sub.add_parser("definition", help="job definition")
@@ -48,12 +52,13 @@ def configure_parser(parser, version):
 
     # "list"
     jobs_list = sub.add_parser("list", help="list jobs")
-    jobs_list.add_argument("--state", type=str, default=None,
-                           choices=["SUBMITTED", "SCHEDULING", "SCHEDULED", "RUNNING", "CANCELING", "FINISHED"],
-                           help="filter jobs by state")
-    jobs_list.add_argument("--health", type=str, default=None,
-                           choices=["UNKNOWN", "COMPLETE", "INCOMPLETE", "CANCELED"],
-                           help="filter jobs by health")
+    if version >= VERSION_LATEST:
+        jobs_list.add_argument("--state", type=str, default=None,
+                               choices=["SUBMITTED", "SCHEDULING", "SCHEDULED", "RUNNING", "CANCELING", "FINISHED"],
+                               help="filter jobs by state")
+        jobs_list.add_argument("--health", type=str, default=None,
+                               choices=["UNKNOWN", "COMPLETE", "INCOMPLETE", "CANCELED"],
+                               help="filter jobs by health")
     jobs_list.add_argument("--start", type=int, default=0,
                            help="skip the N first jobs")
     jobs_list.add_argument("--limit", type=int, default=10,
@@ -123,11 +128,11 @@ def help_string():
     return "manage jobs"
 
 
-def handle_cancel(proxy, options):
+def handle_cancel(proxy, options, _):
     proxy.scheduler.jobs.cancel(options.job_id)
 
 
-def handle_config(proxy, options):
+def handle_config(proxy, options, _):
     config = proxy.scheduler.jobs.configuration(options.job_id)
     definition, device, dispatcher, env, env_dut = config
 
@@ -152,13 +157,16 @@ def handle_config(proxy, options):
             f_out.write(env_dut)
 
 
-def handle_definition(proxy, options):
+def handle_definition(proxy, options, _):
     print(proxy.scheduler.jobs.definition(options.job_id))
 
 
-def handle_list(proxy, options):
-    jobs = proxy.scheduler.jobs.list(options.state, options.health,
-                                     options.start, options.limit)
+def handle_list(proxy, options, config):
+    if config["version"] <= VERSION_2018_2:
+        jobs = proxy.scheduler.jobs.list(options.start, options.limit)
+    else:
+        jobs = proxy.scheduler.jobs.list(options.state, options.health,
+                                         options.start, options.limit)
     if options.output_format == "yaml":
         print(yaml.dump(jobs).rstrip("\n"))
     else:
@@ -225,7 +233,7 @@ def print_logs(logs, raw, filters):
                     COLORS[level] + msg + COLORS["end"])
 
 
-def handle_logs(proxy, options):
+def handle_logs(proxy, options, _):
     # Loop
     lines = 0
     while True:
@@ -250,7 +258,7 @@ def handle_logs(proxy, options):
                        options.raw, options.filters)
 
 
-def handle_resubmit(proxy, options):
+def handle_resubmit(proxy, options, _):
     job_id = proxy.scheduler.jobs.resubmit(options.job_id)
 
     if options.no_follow:
@@ -281,7 +289,7 @@ def handle_resubmit(proxy, options):
             handle_logs(proxy, options)
 
 
-def handle_run(proxy, options):
+def handle_run(proxy, options, _):
     job_id = proxy.scheduler.jobs.submit(options.definition.read())
     print_logs([{"dt": datetime.datetime.utcnow().isoformat(),
                  "lvl": "info",
@@ -303,7 +311,7 @@ def handle_run(proxy, options):
         handle_logs(proxy, options)
 
 
-def handle_show(proxy, options):
+def handle_show(proxy, options, _):
     job = proxy.scheduler.jobs.show(options.job_id)
 
     if options.output_format == "yaml":
@@ -330,7 +338,7 @@ def handle_show(proxy, options):
         print("end time    : %s" % job["end_time"])
 
 
-def handle_submit(proxy, options):
+def handle_submit(proxy, options, _):
     job_id = proxy.scheduler.jobs.submit(options.definition.read())
     if isinstance(job_id, list):
         for job in job_id:
@@ -339,7 +347,7 @@ def handle_submit(proxy, options):
         print(job_id)
 
 
-def handle_wait(proxy, options):
+def handle_wait(proxy, options, _):
     job = proxy.scheduler.jobs.show(options.job_id)
     old_state = ""
     while job["state"] != "Finished":
@@ -355,7 +363,7 @@ def handle_wait(proxy, options):
         job = proxy.scheduler.jobs.show(options.job_id)
 
 
-def handle(proxy, options, _):
+def handle(proxy, options, config):
     handlers = {
         "cancel": handle_cancel,
         "config": handle_config,
@@ -368,4 +376,4 @@ def handle(proxy, options, _):
         "submit": handle_submit,
         "wait": handle_wait,
     }
-    return handlers[options.sub_sub_command](proxy, options)
+    return handlers[options.sub_sub_command](proxy, options, config)

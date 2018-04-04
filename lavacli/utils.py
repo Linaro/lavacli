@@ -17,9 +17,30 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
+import re
+
 
 def print_u(string):
     try:
         print(string)
     except UnicodeEncodeError:
         print(string.encode("ascii", errors="replace").decode("ascii"))
+
+
+(VERSION_2018_1,
+ VERSION_2018_2,
+ VERSION_LATEST) = range(3)
+
+VERSIONS = {
+    "2018.1": VERSION_2018_1,
+    "2018.2": VERSION_2018_2
+}
+
+def parse_version(version):
+    pattern = re.compile(r"(?P<version>20\d{2}\.\d{1,2})")
+    if not isinstance(version, str):
+        version = str(version)
+    m = pattern.match(version)
+    if m is None:
+        return None
+    return VERSIONS.get(m.groupdict()["version"], VERSION_LATEST)

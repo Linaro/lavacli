@@ -19,7 +19,6 @@
 
 import argparse
 import os
-import re
 import requests
 import socket
 import sys
@@ -28,6 +27,7 @@ import xmlrpc.client
 import yaml
 
 from .__about__ import *
+from .utils import parse_version, VERSION_LATEST
 
 from .commands import (
     aliases,
@@ -105,17 +105,6 @@ def load_config(identity):
         return None
 
 
-def parse_version(version):
-    pattern = re.compile(r"(?P<major>20\d{2})\.(?P<minor>\d{1,2})")
-    if not isinstance(version, str):
-        version = str(version)
-    m = pattern.match(version)
-    if m is None:
-        return None
-    mdict = m.groupdict()
-    return "%s.%02d" % (mdict["major"], int(mdict["minor"]))
-
-
 def common_parser():
     parser_obj = argparse.ArgumentParser(add_help=False)
 
@@ -177,7 +166,7 @@ def main():
 
     # Print help if lavacli is called without any arguments
     if not remaining:
-        parser_obj = parser(parser_obj, commands, "latest")
+        parser_obj = parser(parser_obj, commands, VERSION_LATEST)
         parser_obj.print_help()
         return 0 if options.help else 1
 
@@ -206,7 +195,7 @@ def main():
             print("Unknown version '%s'" % version)
             return 1
     else:
-        version = "latest"
+        version = VERSION_LATEST
     config["version"] = version
 
     # Parse the command line

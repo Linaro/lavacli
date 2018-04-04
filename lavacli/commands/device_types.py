@@ -20,6 +20,8 @@
 import argparse
 import yaml
 
+from lavacli.utils import VERSION_LATEST
+
 
 def configure_parser(parser, version):
     sub = parser.add_subparsers(dest="sub_sub_command", help="Sub commands")
@@ -61,20 +63,21 @@ def configure_parser(parser, version):
                               action="store_const", const="yaml",
                               help="print as yaml")
 
-    # "heath-check"
-    dt_hc = sub.add_parser("health-check", help="device-type health-check")
-    dt_sub = dt_hc.add_subparsers(dest="sub_sub_sub_command",
-                                  help="Sub commands")
-    dt_sub.required = True
-    dt_get = dt_sub.add_parser("get",
-                               help="get the device-type health-check")
-    dt_get.add_argument("name", help="name of the device-type")
+    if version >= VERSION_LATEST:
+        # "heath-check"
+        dt_hc = sub.add_parser("health-check", help="device-type health-check")
+        dt_sub = dt_hc.add_subparsers(dest="sub_sub_sub_command",
+                                      help="Sub commands")
+        dt_sub.required = True
+        dt_get = dt_sub.add_parser("get",
+                                   help="get the device-type health-check")
+        dt_get.add_argument("name", help="name of the device-type")
 
-    dt_set = dt_sub.add_parser("set",
-                               help="set the device-type health-check")
-    dt_set.add_argument("name", help="name of the device-type")
-    dt_set.add_argument("template", type=argparse.FileType('r'),
-                        help="health-check definition")
+        dt_set = dt_sub.add_parser("set",
+                                   help="set the device-type health-check")
+        dt_set.add_argument("name", help="name of the device-type")
+        dt_set.add_argument("template", type=argparse.FileType('r'),
+                            help="health-check definition")
 
     # "list"
     dt_list = sub.add_parser("list", help="list available device-types")
