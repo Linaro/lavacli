@@ -27,11 +27,15 @@ def print_u(string):
         print(string.encode("ascii", errors="replace").decode("ascii"))
 
 
-(VERSION_2018_1,
+(VERSION_2017_11,
+ VERSION_2017_12,
+ VERSION_2018_1,
  VERSION_2018_2,
- VERSION_LATEST) = range(3)
+ VERSION_LATEST) = range(5)
 
 VERSIONS = {
+    "2017.11": VERSION_2017_11,
+    "2017.12": VERSION_2017_12,
     "2018.1": VERSION_2018_1,
     "2018.2": VERSION_2018_2
 }

@@ -21,6 +21,8 @@ import argparse
 import time
 import yaml
 
+from lavacli.utils import VERSION_2017_12, VERSION_2018_1
+
 
 def configure_parser(parser, version):
     sub = parser.add_subparsers(dest="sub_sub_command", help="Sub commands")
@@ -76,9 +78,18 @@ def configure_parser(parser, version):
                                help="worker hostname")
     update_parser.add_argument("--description", type=str, default=None,
                                help="worker description")
-    update_parser.add_argument("--health", type=str, default=None,
-                               choices=["ACTIVE", "MAINTENANCE", "RETIRED"],
-                               help="worker health")
+    if version >= VERSION_2017_12:
+        update_parser.add_argument("--health", type=str, default=None,
+                                   choices=["ACTIVE", "MAINTENANCE", "RETIRED"],
+                                   help="worker health")
+    else:
+        display = update_parser.add_mutually_exclusive_group()
+        display.add_argument("--disable", action="store_false",
+                             default=None, dest="display",
+                             help="disable the worker")
+        display.add_argument("--enable", action="store_true",
+                             default=None, dest="display",
+                             help="enable the worker")
 
     # "show"
     workers_show = sub.add_parser("show", help="show worker details")
@@ -92,13 +103,13 @@ def help_string():
     return "manage workers"
 
 
-def handle_add(proxy, options):
+def handle_add(proxy, options, _):
     proxy.scheduler.workers.add(options.hostname,
                                 options.description,
                                 options.disabled)
 
 
-def handle_config(proxy, options):
+def handle_config(proxy, options, _):
     if options.sub_sub_sub_command == "get":
         config = proxy.scheduler.workers.get_config(options.hostname)
         print(str(config).rstrip("\n"))
@@ -111,7 +122,7 @@ def handle_config(proxy, options):
             return 1
 
 
-def handle_list(proxy, options):
+def handle_list(proxy, options, _):
     workers = proxy.scheduler.workers.list()
     if options.output_format == "yaml":
         print(yaml.dump(workers).rstrip("\n"))
@@ -121,7 +132,7 @@ def handle_list(proxy, options):
             print("* %s" % worker)
 
 
-def handle_maintenance(proxy, options):
+def handle_maintenance(proxy, options, _):
     proxy.scheduler.workers.update(options.hostname, None, "MAINTENANCE")
 
     if options.force or options.wait:
@@ -141,26 +152,40 @@ def handle_maintenance(proxy, options):
                     time.sleep(5)
 
 
-def handle_show(proxy, options):
+def handle_show(proxy, options, config):
     worker = proxy.scheduler.workers.show(options.hostname)
     if options.output_format == "yaml":
         print(yaml.dump(worker).rstrip("\n"))
     else:
         print("hostname    : %s" % worker["hostname"])
         print("description : %s" % worker["description"])
-        print("state       : %s" % worker["state"])
-        print("health      : %s" % worker["health"])
-        print("devices     : %s" % ", ".join(worker["devices"]))
-        print("last ping   : %s" % worker["last_ping"])
+
+        if config["version"] >= VERSION_2017_12:
+            print("state       : %s" % worker["state"])
+            print("health      : %s" % worker["health"])
+        else:
+            print("master      : %s" % worker["master"])
+            print("hidden      : %s" % worker["hidden"])
+
+        if config["version"] >= VERSION_2018_1:
+            print("devices     : %s" % ", ".join(worker["devices"]))
+            print("last ping   : %s" % worker["last_ping"])
+        else:
+            print("devices     : %d" % worker["devices"])
 
 
-def handle_update(proxy, options):
-    proxy.scheduler.workers.update(options.hostname,
-                                   options.description,
-                                   options.health)
+def handle_update(proxy, options, config):
+    if config["version"] >= VERSION_2017_12:
+        proxy.scheduler.workers.update(options.hostname,
+                                       options.description,
+                                       options.health)
+    else:
+        proxy.scheduler.workers.update(options.hostname,
+                                       options.description,
+                                       not options.display)
 
 
-def handle(proxy, options, _):
+def handle(proxy, options, config):
     handlers = {
         "add": handle_add,
         "config": handle_config,
@@ -169,4 +194,4 @@ def handle(proxy, options, _):
         "show": handle_show,
         "update": handle_update
     }
-    return handlers[options.sub_sub_command](proxy, options)
+    return handlers[options.sub_sub_command](proxy, options, config)

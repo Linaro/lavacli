@@ -24,13 +24,16 @@ import time
 import xmlrpc.client
 import yaml
 
+from lavacli.utils import VERSION_2017_12
+
 
 def configure_parser(parser, version):
     sub = parser.add_subparsers(dest="sub_sub_command", help="Sub commands")
     sub.required = True
 
     # "active"
-    sub.add_parser("active", help="activate the system")
+    if version >= VERSION_2017_12:
+        sub.add_parser("active", help="activate the system")
 
     #  "api"
     sub.add_parser("api", help="print server API version")
@@ -45,11 +48,12 @@ def configure_parser(parser, version):
     # sub.add_parser("import", help="import server configuration")
 
     # "maintenance"
-    sys_maintenance = sub.add_parser("maintenance", help="maintenance the system")
-    sys_maintenance.add_argument("--force", default=False, action="store_true",
-                                 help="force maintenance by canceling jobs")
-    sys_maintenance.add_argument("--exclude", default=None,
-                                 help="comma seperated list of workers to keep untouched")
+    if version >= VERSION_2017_12:
+        sys_maintenance = sub.add_parser("maintenance", help="maintenance the system")
+        sys_maintenance.add_argument("--force", default=False, action="store_true",
+                                     help="force maintenance by canceling jobs")
+        sys_maintenance.add_argument("--exclude", default=None,
+                                     help="comma seperated list of workers to keep untouched")
 
     # "methods"
     sys_methods = sub.add_parser("methods", help="list methods")
@@ -75,7 +79,7 @@ def help_string():
     return "system information"
 
 
-def handle_active(proxy, options):
+def handle_active(proxy, options, _):
     print("Activate workers:")
     workers = proxy.scheduler.workers.list()
     for worker in workers:
@@ -83,11 +87,11 @@ def handle_active(proxy, options):
         proxy.scheduler.workers.update(worker, None, "ACTIVE")
 
 
-def handle_api(proxy, options):
+def handle_api(proxy, options, _):
     print(proxy.system.api_version())
 
 
-def handle_export(proxy, options):
+def handle_export(proxy, options, config):
     print("Export to %s" % options.name)
     with suppress(FileNotFoundError):
         shutil.rmtree(options.name)
@@ -111,10 +115,16 @@ def handle_export(proxy, options):
     for worker in proxy.scheduler.workers.list():
         print("* %s" % worker)
         w = proxy.scheduler.workers.show(worker)
-        workers.append({"hostname": w["hostname"],
-                        "description": w["description"],
-                        "state": w["state"],
-                        "health": w["health"]})
+        if config["version"] >= VERSION_2017_12:
+            workers.append({"hostname": w["hostname"],
+                            "description": w["description"],
+                            "state": w["state"],
+                            "health": w["health"]})
+        else:
+            workers.append({"hostname": w["hostname"],
+                            "description": w["description"],
+                            "master": w["master"],
+                            "hidden": w["hidden"]})
 
     print("Listing device-types")
     os.mkdir("device-types")
@@ -180,7 +190,7 @@ def handle_export(proxy, options):
         f_out.write(yaml.dump(export).rstrip("\n"))
 
 
-def handle_maintenance(proxy, options):
+def handle_maintenance(proxy, options, _):
     print("Maintenance workers:")
     workers = proxy.scheduler.workers.list()
     excluded_workers = []
@@ -216,7 +226,7 @@ def handle_maintenance(proxy, options):
                 time.sleep(5)
 
 
-def handle_methods(proxy, options):
+def handle_methods(proxy, options, _):
     if options.sub_sub_sub_command == "help":
         print(proxy.system.methodHelp(options.method))
     elif options.sub_sub_sub_command == "signature":
@@ -228,11 +238,11 @@ def handle_methods(proxy, options):
             print(method)
 
 
-def handle_version(proxy, _):
+def handle_version(proxy, _, __):
     print(proxy.system.version())
 
 
-def handle_whoami(proxy, _):
+def handle_whoami(proxy, _, __):
     username = proxy.system.whoami()
     if username is None:
         print("<AnonymousUser>")
@@ -240,7 +250,7 @@ def handle_whoami(proxy, _):
         print(username)
 
 
-def handle(proxy, options, _):
+def handle(proxy, options, config):
     handlers = {
         "active": handle_active,
         "api": handle_api,
@@ -250,4 +260,4 @@ def handle(proxy, options, _):
         "version": handle_version,
         "whoami": handle_whoami
     }
-    return handlers[options.sub_sub_command](proxy, options)
+    return handlers[options.sub_sub_command](proxy, options, config)
