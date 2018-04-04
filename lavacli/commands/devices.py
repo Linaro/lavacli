@@ -185,7 +185,7 @@ def _lookups(value, fields):
     except IndexError:
         print("list index out of range (%d vs %d)" % (int(key), len(value)))
         return 1
-    except KeyError as exc:
+    except KeyError:
         print("Unknow key '%s' for '%s'" % (key, value))
         return 1
     print(value)

@@ -20,7 +20,7 @@
 import yaml
 
 
-def configure_parser(parser, version):
+def configure_parser(parser, _):
     sub = parser.add_subparsers(dest="sub_sub_command", help="Sub commands")
     sub.required = True
 

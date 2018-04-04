@@ -79,7 +79,7 @@ def help_string():
     return "system information"
 
 
-def handle_active(proxy, options, _):
+def handle_active(proxy, _, __):
     print("Activate workers:")
     workers = proxy.scheduler.workers.list()
     for worker in workers:
@@ -87,7 +87,7 @@ def handle_active(proxy, options, _):
         proxy.scheduler.workers.update(worker, None, "ACTIVE")
 
 
-def handle_api(proxy, options, _):
+def handle_api(proxy, _, __):
     print(proxy.system.api_version())
 
 

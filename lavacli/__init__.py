@@ -21,12 +21,11 @@ import argparse
 import os
 import requests
 import socket
-import sys
 from urllib.parse import urlparse
 import xmlrpc.client
 import yaml
 
-from .__about__ import *
+from .__about__ import __version__
 from .utils import parse_version, VERSION_LATEST
 
 from .commands import (
@@ -61,14 +60,14 @@ class RequestsTransport(xmlrpc.client.Transport):
             from requests.packages.urllib3.exceptions import InsecureRequestWarning
             requests.packages.urllib3.disable_warnings(InsecureRequestWarning)
 
-    def request(self, host, handler, data, verbose=False):
+    def request(self, host, handler, request_body, verbose=False):
         headers = {"User-Agent": self.user_agent,
                    "Content-Type": "text/xml",
                    "Accept-Encoding": "gzip"}
         url = "%s://%s%s" % (self.scheme, host, handler)
         try:
             response = None
-            response = requests.post(url, data=data, headers=headers,
+            response = requests.post(url, data=request_body, headers=headers,
                                      timeout=self.timeout,
                                      verify=self.verify_ssl_cert,
                                      proxies=self.proxies)
@@ -81,12 +80,12 @@ class RequestsTransport(xmlrpc.client.Transport):
                 raise xmlrpc.client.ProtocolError(url, response.status_code,
                                                   str(e), response.headers)
 
-    def parse_response(self, resp):
+    def parse_response(self, response):
         """
         Parse the xmlrpc response.
         """
         p, u = self.getparser()
-        p.feed(resp.text)
+        p.feed(response.text)
         p.close()
         return u.close()
 
@@ -162,7 +161,7 @@ def main():
     # Do we have to print the version numer?
     if options.version:
         print("lavacli %s" % __version__)
-        return
+        return 0
 
     # Print help if lavacli is called without any arguments
     if not remaining:

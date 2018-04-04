@@ -183,7 +183,7 @@ def handle_wait(proxy, options, config):
     while True:
         msg = sock.recv_multipart()
         try:
-            (topic, _, dt, username, data) = (u(m) for m in msg)
+            (topic, _uuid, _dt, _username, data) = (u(m) for m in msg)
         except ValueError:
             print("Invalid message: %s" % msg)
             continue
