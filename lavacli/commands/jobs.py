@@ -27,7 +27,7 @@ import yaml
 
 from lavacli.utils import (
     print_u,
-    VERSION_2018_2,
+    VERSION_2018_1,
     VERSION_LATEST)
 
 
@@ -117,11 +117,12 @@ def configure_parser(parser, version):
     jobs_submit.add_argument("definition", type=argparse.FileType('r'),
                              help="job definition")
 
-    # "wait"
-    jobs_wait = sub.add_parser("wait", help="wait for the job to finish")
-    jobs_wait.add_argument("job_id", help="job id")
-    jobs_wait.add_argument("--polling", default=5, type=int,
-                           help="polling interval in seconds, 5s by default")
+    if version >= VERSION_2018_1:
+        # "wait"
+        jobs_wait = sub.add_parser("wait", help="wait for the job to finish")
+        jobs_wait.add_argument("job_id", help="job id")
+        jobs_wait.add_argument("--polling", default=5, type=int,
+                               help="polling interval in seconds, 5s by default")
 
 
 def help_string():
@@ -162,19 +163,24 @@ def handle_definition(proxy, options, _):
 
 
 def handle_list(proxy, options, config):
-    if config["version"] <= VERSION_2018_2:
-        jobs = proxy.scheduler.jobs.list(options.start, options.limit)
-    else:
+    if config["version"] >= VERSION_LATEST:
         jobs = proxy.scheduler.jobs.list(options.state, options.health,
                                          options.start, options.limit)
+    else:
+        jobs = proxy.scheduler.jobs.list(options.start, options.limit)
     if options.output_format == "yaml":
         print(yaml.dump(jobs).rstrip("\n"))
     else:
         print("Jobs:")
         for job in jobs:
-            print("* %s: %s,%s [%s] (%s)" % (job["id"], job["state"],
-                                             job["health"], job["submitter"],
-                                             job["description"]))
+            if config["version"] >= VERSION_2018_1:
+                print("* %s: %s,%s [%s] (%s)" % (job["id"], job["state"],
+                                                 job["health"], job["submitter"],
+                                                 job["description"]))
+            else:
+                print("* %s: %s [%s] (%s)" % (job["id"], job["status"],
+                                                 job["submitter"],
+                                                 job["description"]))
 
 
 if sys.stdout.isatty():
@@ -311,7 +317,7 @@ def handle_run(proxy, options, _):
         handle_logs(proxy, options)
 
 
-def handle_show(proxy, options, _):
+def handle_show(proxy, options, config):
     job = proxy.scheduler.jobs.show(options.job_id)
 
     if options.output_format == "yaml":
@@ -326,8 +332,11 @@ def handle_show(proxy, options, _):
         print("device-type : %s" % job["device_type"])
         print("device      : %s" % job["device"])
         print("health-check: %s" % job["health_check"])
-        print("state       : %s" % job["state"])
-        print("Health      : %s" % job["health"])
+        if config["version"] >= VERSION_2018_1:
+            print("state       : %s" % job["state"])
+            print("Health      : %s" % job["health"])
+        else:
+            print("status      : %s" % job["status"])
         if job.get("failure_comment"):
             print("failure     : %s" % job["failure_comment"])
         print("pipeline    : %s" % job["pipeline"])
