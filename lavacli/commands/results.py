@@ -21,7 +21,7 @@ import sys
 import yaml
 
 
-def configure_parser(parser):
+def configure_parser(parser, version):
     parser.add_argument("job_id", help="job id")
     parser.add_argument("test_suite", nargs="?", default=None, help="test suite")
     parser.add_argument("test_case", nargs="?", default=None, help="test case")

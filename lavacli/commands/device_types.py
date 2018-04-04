@@ -21,7 +21,7 @@ import argparse
 import yaml
 
 
-def configure_parser(parser):
+def configure_parser(parser, version):
     sub = parser.add_subparsers(dest="sub_sub_command", help="Sub commands")
     sub.required = True
 

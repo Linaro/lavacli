@@ -19,6 +19,7 @@
 
 import argparse
 import os
+import re
 import requests
 import socket
 import sys
@@ -104,20 +105,39 @@ def load_config(identity):
         return None
 
 
-def parser(commands):
-    parser_obj = argparse.ArgumentParser()
+def parse_version(version):
+    pattern = re.compile(r"(?P<major>20\d{2})\.(?P<minor>\d{1,2})")
+    if not isinstance(version, str):
+        version = str(version)
+    m = pattern.match(version)
+    if m is None:
+        return None
+    mdict = m.groupdict()
+    return "%s.%02d" % (mdict["major"], int(mdict["minor"]))
 
-    # "--version"
-    parser_obj.add_argument("--version", action="store_true", default=False,
-                            help="print the version number and exit")
+
+def common_parser():
+    parser_obj = argparse.ArgumentParser(add_help=False)
+
+    # --help and --version
+    misc = parser_obj.add_argument_group("lavacli")
+
+    misc.add_argument("--help", "-h", action="store_true", default=False,
+                      help="show this help message and exit")
+    misc.add_argument("--version", action="store_true", default=False,
+                      help="print the version number and exit")
 
     # identity or url
-    url = parser_obj.add_mutually_exclusive_group()
+    url = parser_obj.add_argument_group("identity").add_mutually_exclusive_group()
     url.add_argument("--uri", type=str, default=None,
                      help="URI of the lava-server RPC endpoint")
     url.add_argument("--identity", "-i", metavar="ID", type=str, default="default",
                      help="identity stored in the configuration")
 
+    return parser_obj
+
+
+def parser(parser_obj, commands, version):
     # The sub commands
     root = parser_obj.add_subparsers(dest="sub_command", help="Sub commands")
 
@@ -125,12 +145,13 @@ def parser(commands):
     keys.sort()
     for name in keys:
         cls = commands[name]
-        cls.configure_parser(root.add_parser(name, help=cls.help_string()))
+        cls.configure_parser(root.add_parser(name, help=cls.help_string()), version)
 
     return parser_obj
 
 
 def main():
+    # List of known commands
     commands = {"aliases": aliases,
                 "devices": devices,
                 "device-types": device_types,
@@ -143,9 +164,11 @@ def main():
                 "utils": utils,
                 "workers": workers}
 
-    # Parse the command line
-    parser_obj = parser(commands)
-    options = parser_obj.parse_args()
+    # Parsing is made of two phases as arguments depends on the API version of
+    # the remote server.
+    # 1/ Parse the common arguments
+    parser_obj = common_parser()
+    (options, remaining) = parser_obj.parse_known_args()
 
     # Do we have to print the version numer?
     if options.version:
@@ -153,11 +176,14 @@ def main():
         return
 
     # Print help if lavacli is called without any arguments
-    if len(sys.argv) == 1:
+    if not remaining:
+        parser_obj = parser(parser_obj, commands, "latest")
         parser_obj.print_help()
-        return 1
+        return 0 if options.help else 1
 
-    if options.uri is None:
+    # Check the server version
+    uri = options.uri
+    if uri is None:
         config = load_config(options.identity)
         if config is None:
             print("Unknown identity '%s'" % options.identity)
@@ -166,11 +192,27 @@ def main():
         token = config.get("token")
         if username is not None and token is not None:
             p = urlparse(config["uri"])
-            options.uri = "%s://%s:%s@%s%s" % (p.scheme, username, token, p.netloc, p.path)
+            uri = "%s://%s:%s@%s%s" % (p.scheme, username, token, p.netloc, p.path)
         else:
-            options.uri = config["uri"]
+            uri = config["uri"]
     else:
         config = {}
+
+    # Parse version
+    version = config.get("version")
+    if version is not None:
+        version = parse_version(version)
+        if version is None:
+            print("Unknown version '%s'" % version)
+            return 1
+    else:
+        version = "latest"
+    config["version"] = version
+
+    # Parse the command line
+    parser_obj = parser(parser_obj, commands, version)
+    options = parser_obj.parse_args()
+    options.uri = uri
 
     # Check that a sub_command was given
     if options.sub_command is None:
