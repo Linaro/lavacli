@@ -18,7 +18,6 @@
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
 import argparse
-import contextlib
 import datetime
 import pathlib
 import sys
@@ -264,7 +263,7 @@ def handle_logs(proxy, options, _):
                        options.raw, options.filters)
 
 
-def handle_resubmit(proxy, options, _):
+def handle_resubmit(proxy, options, config):
     job_id = proxy.scheduler.jobs.resubmit(options.job_id)
 
     if options.no_follow:
@@ -289,13 +288,13 @@ def handle_resubmit(proxy, options, _):
                              "msg": "[lavacli] Seeing %s logs" % job}],
                            options.raw, options.filters)
                 options.job_id = job
-                handle_logs(proxy, options)
+                handle_logs(proxy, options, config)
         else:
             options.job_id = job_id
-            handle_logs(proxy, options)
+            handle_logs(proxy, options, config)
 
 
-def handle_run(proxy, options, _):
+def handle_run(proxy, options, config):
     job_id = proxy.scheduler.jobs.submit(options.definition.read())
     print_logs([{"dt": datetime.datetime.utcnow().isoformat(),
                  "lvl": "info",
@@ -311,10 +310,10 @@ def handle_run(proxy, options, _):
                          "msg": "[lavacli] Seeing %s logs" % job}],
                        options.raw, options.filters)
             options.job_id = job
-            handle_logs(proxy, options)
+            handle_logs(proxy, options, config)
     else:
         options.job_id = job_id
-        handle_logs(proxy, options)
+        handle_logs(proxy, options, config)
 
 
 def handle_show(proxy, options, config):
