@@ -44,6 +44,19 @@ def configure_parser(parser, version):
     config_show = sub.add_parser("show", help="show identity details")
     config_show.add_argument("id", type=str, help="identity")
 
+    # "version"
+    config_version = sub.add_parser("version", help="expected version")
+    vers_sub = config_version.add_subparsers(dest="sub_sub_sub_command",
+                                             help="Sub commands")
+    vers_sub.required = True
+    vers_check = vers_sub.add_parser("check",
+                                     help="check version")
+    vers_check.add_argument("id", type=str, help="identity")
+
+    vers_upgrade = vers_sub.add_parser("upgrade",
+                                       help="upgrade to server version")
+    vers_upgrade.add_argument("id", type=str, help="identity")
+
 
 def help_string():
     return "manage lavacli configuration"
@@ -102,11 +115,36 @@ def handle_show(proxy, options):
         return 1
 
 
+def handle_version(proxy, options):
+    if options.sub_sub_sub_command == "check":
+        config = _load_configuration()
+        if config.get(options.id) is None:
+            print("Unknown identity '%s'" % options.id)
+            return 1
+        if config[options.id].get("version") is None:
+            print("'version' is not defined for '%s'" % options.id)
+            return 1
+
+        version = proxy.system.version()
+        if config[options.id]["version"] != version:
+            print("server is using another version: '%s'" % version)
+    else:
+        config = _load_configuration()
+        if config.get(options.id) is None:
+            print("Unknown identity '%s'" % options.id)
+            return 1
+        version = proxy.system.version()
+        config[options.id]["version"] = version
+        print("server version: '%s'" % version)
+        _save_configuration(config)
+
+
 def handle(proxy, options, _):
     handlers = {
         "add": handle_add,
         "delete": handle_delete,
         "list": handle_list,
-        "show": handle_show
+        "show": handle_show,
+        "version": handle_version
     }
     return handlers[options.sub_sub_command](proxy, options)
