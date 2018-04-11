@@ -50,17 +50,17 @@ def handle(proxy, options, _):
     if options.output_format == "yaml":
         print(yaml.dump(results).rstrip("\n"))
     else:
-        # Only one to print
+        # Only print the result
         if options.test_case is not None:
-            res = results[0]
-            if not sys.stdout.isatty():
-                print("%s" % res["result"])
-            elif res["result"] == "pass":
-                print("\033[1;32mpass\033[0m")
-            elif res["result"] == "fail":
-                print("\033[1;31mfail\033[0m")
-            else:
-                print("%s" % res["result"])
+            for res in results:
+                if not sys.stdout.isatty():
+                    print("%s" % res["result"])
+                elif res["result"] == "pass":
+                    print("\033[1;32mpass\033[0m")
+                elif res["result"] == "fail":
+                    print("\033[1;31mfail\033[0m")
+                else:
+                    print("%s" % res["result"])
         # A list to print
         else:
             print("Results:")
