@@ -121,13 +121,13 @@ def handle_version(proxy, options):
         if config.get(options.id) is None:
             print("Unknown identity '%s'" % options.id)
             return 1
-        if config[options.id].get("version") is None:
-            print("'version' is not defined for '%s'" % options.id)
-            return 1
 
-        version = proxy.system.version()
-        if config[options.id]["version"] != version:
-            print("server is using another version: '%s'" % version)
+        config_version = config[options.id].get("version")
+        server_version = proxy.system.version()
+
+        print("config: %s" % config_version)
+        print("server: %s" % server_version)
+        return config_version != server_version
     else:
         config = _load_configuration()
         if config.get(options.id) is None:
@@ -135,7 +135,7 @@ def handle_version(proxy, options):
             return 1
         version = proxy.system.version()
         config[options.id]["version"] = version
-        print("server version: '%s'" % version)
+        print("server: %s" % version)
         _save_configuration(config)
 
 
