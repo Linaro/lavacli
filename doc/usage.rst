@@ -80,6 +80,23 @@ lavacli identities can be managed by:
     lavacli identities version check <id>
     lavacli identities version upgrade <id>
 
+In order to provide the right command line, lavacli need to know the version of the
+LAVA instance that you want to access.
+If the information is not provided in the configuration file (see
+:ref:`configuration`), lavacli will assume that this LAVA instance is using the
+lastest available version.
+
+To automatically set the version use:
+
+.. code-block:: shell
+
+    lavacli identities version upgrade <id>
+
+This will query the server and write the version into the configuration.
+
+Then when using lavacli for this identity, the command line will only show
+options that are available for this instance.
+
 Jobs
 ====
 
@@ -126,6 +143,23 @@ LAVA instance can be managed by:
     lavacli system version
     lavacli system whoami
 
+In order to put a full instance into maintenance, an admin could call **system
+maintenance**. This function will:
+
+* set all workers health to *MAINTENANCE*
+* wait for all jobs to finish
+
+If the instance should be put into into maintenance immediately, addind **--force** will:
+
+* set all workers health to *MAINTENANCE*
+* cancel all running jobs
+* wait for all jobs to finish
+
+It also possible to exclude some workers with **--exclude**.
+
+When the maintenance is finished, calling **system active** will move every
+worker into *MAINTENANCE* to *ACTIVE*.
+
 Tags
 ====
 
@@ -146,6 +180,21 @@ Some utilities are available with:
 .. code-block:: shell
 
     lavacli utils logs print <output.yaml>
+
+Printing logs
+*************
+
+When working with raw logs, lavacli might help by coloring the logs by levels.
+
+It's also possible to filter the logs by level. To only print the serial output
+and the commands sent by LAVA to the board, use:
+
+.. code-block:: shell
+
+    lavacli utils logs print --filter target,input
+
+Available log levels are: exception, error, warning, info, debug, target,
+input, feedback, results.
 
 Workers
 =======
