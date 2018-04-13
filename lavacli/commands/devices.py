@@ -114,15 +114,15 @@ def configure_parser(parser, version):
     tags_add.add_argument("hostname", help="hostname of the device")
     tags_add.add_argument("tag", help="name of the tag")
 
+    tags_del = tags_sub.add_parser("delete", help="remove a tag")
+    tags_del.add_argument("hostname", help="hostname of the device")
+    tags_del.add_argument("tag", help="name of the tag")
+
     tags_list = tags_sub.add_parser("list", help="list tags for the device")
     tags_list.add_argument("hostname", help="hostname of the device")
     tags_list.add_argument("--yaml", dest="output_format",
                            action="store_const", const="yaml",
                            help="print as yaml")
-
-    tags_del = tags_sub.add_parser("delete", help="remove a tag")
-    tags_del.add_argument("hostname", help="hostname of the device")
-    tags_del.add_argument("tag", help="name of the tag")
 
     # "update"
     devices_update = sub.add_parser("update", help="update device properties")

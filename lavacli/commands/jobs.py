@@ -78,6 +78,19 @@ def configure_parser(parser, version):
     jobs_logs.add_argument("--raw", default=False, action="store_true",
                            help="print raw logs")
 
+    # "resubmit"
+    jobs_resubmit = sub.add_parser("resubmit", help="resubmit a job")
+    jobs_resubmit.add_argument("job_id", help="job id")
+    jobs_resubmit.add_argument("--filters", default=None, type=str,
+                               help="comma seperated list of levels to show")
+    jobs_resubmit.add_argument("--follow", default=True, dest="no_follow",
+                               action="store_false",
+                               help="resubmit and poll for the logs")
+    jobs_resubmit.add_argument("--polling", default=5, type=int,
+                               help="polling interval in seconds, 5s by default")
+    jobs_resubmit.add_argument("--raw", default=False, action="store_true",
+                               help="print raw logs")
+
     # "run"
     jobs_run = sub.add_parser("run", help="run the job")
     jobs_run.add_argument("definition", type=argparse.FileType('r'),
@@ -97,19 +110,6 @@ def configure_parser(parser, version):
     jobs_show.add_argument("--yaml", dest="output_format",
                            action="store_const", const="yaml",
                            default=None, help="print as yaml")
-
-    # "resubmit"
-    jobs_resubmit = sub.add_parser("resubmit", help="resubmit a job")
-    jobs_resubmit.add_argument("job_id", help="job id")
-    jobs_resubmit.add_argument("--filters", default=None, type=str,
-                               help="comma seperated list of levels to show")
-    jobs_resubmit.add_argument("--follow", default=True, dest="no_follow",
-                               action="store_false",
-                               help="resubmit and poll for the logs")
-    jobs_resubmit.add_argument("--polling", default=5, type=int,
-                               help="polling interval in seconds, 5s by default")
-    jobs_resubmit.add_argument("--raw", default=False, action="store_true",
-                               help="print raw logs")
 
     # "submit"
     jobs_submit = sub.add_parser("submit", help="submit a new job")
