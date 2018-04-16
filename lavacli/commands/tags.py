@@ -17,6 +17,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
+import json
 import yaml
 
 
@@ -36,16 +37,24 @@ def configure_parser(parser, _):
 
     # "list"
     tags_list = sub.add_parser("list", help="list tags")
-    tags_list.add_argument("--yaml", dest="output_format",
-                           action="store_const", const="yaml",
-                           help="print as yaml")
+    out_format = tags_list.add_mutually_exclusive_group()
+    out_format.add_argument("--json", dest="output_format", default=None,
+                            action="store_const", const="json",
+                            help="print as json")
+    out_format.add_argument("--yaml", dest="output_format",
+                            action="store_const", const="yaml",
+                            help="print as yaml")
 
     # "show"
     tags_show = sub.add_parser("show", help="show tag details")
     tags_show.add_argument("tag", help="tag name")
-    tags_show.add_argument("--yaml", dest="output_format",
-                           action="store_const", const="yaml",
-                           help="print as yaml")
+    out_format = tags_show.add_mutually_exclusive_group()
+    out_format.add_argument("--json", dest="output_format", default=None,
+                            action="store_const", const="json",
+                            help="print as json")
+    out_format.add_argument("--yaml", dest="output_format",
+                            action="store_const", const="yaml",
+                            help="print as yaml")
 
 
 def help_string():
@@ -62,7 +71,9 @@ def handle_delete(proxy, options):
 
 def handle_list(proxy, options):
     tags = proxy.scheduler.tags.list()
-    if options.output_format == "yaml":
+    if options.output_format == "json":
+        print(json.dumps(tags))
+    elif options.output_format == "yaml":
         print(yaml.dump(tags).rstrip("\n"))
     else:
         print("Tags:")
@@ -75,7 +86,9 @@ def handle_list(proxy, options):
 
 def handle_show(proxy, options):
     tag = proxy.scheduler.tags.show(options.tag)
-    if options.output_format == "yaml":
+    if options.output_format == "json":
+        print(json.dumps(tag))
+    elif options.output_format == "yaml":
         print(yaml.dump(tag).rstrip("\n"))
     else:
         print("name       : %s" % tag["name"])

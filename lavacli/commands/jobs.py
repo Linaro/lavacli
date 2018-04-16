@@ -19,6 +19,7 @@
 
 import argparse
 import datetime
+import json
 import pathlib
 import sys
 import time
@@ -62,9 +63,13 @@ def configure_parser(parser, version):
                            help="skip the N first jobs [default=0]")
     jobs_list.add_argument("--limit", type=int, default=25,
                            help="limit to N jobs [default=25]")
-    jobs_list.add_argument("--yaml", dest="output_format", default=None,
-                           action="store_const", const="yaml",
-                           help="print as yaml")
+    out_format = jobs_list.add_mutually_exclusive_group()
+    out_format.add_argument("--json", dest="output_format", default=None,
+                            action="store_const", const="json",
+                            help="print as json")
+    out_format.add_argument("--yaml", dest="output_format", default=None,
+                            action="store_const", const="yaml",
+                            help="print as yaml")
 
     # "logs"
     jobs_logs = sub.add_parser("logs", help="get logs")
@@ -107,9 +112,13 @@ def configure_parser(parser, version):
     # "show"
     jobs_show = sub.add_parser("show", help="job details")
     jobs_show.add_argument("job_id", help="job id")
-    jobs_show.add_argument("--yaml", dest="output_format",
-                           action="store_const", const="yaml",
-                           default=None, help="print as yaml")
+    out_format = jobs_show.add_mutually_exclusive_group()
+    out_format.add_argument("--json", dest="output_format", default=None,
+                            action="store_const", const="json",
+                            help="print as json")
+    out_format.add_argument("--yaml", dest="output_format",
+                            action="store_const", const="yaml",
+                            default=None, help="print as yaml")
 
     # "submit"
     jobs_submit = sub.add_parser("submit", help="submit a new job")
@@ -167,7 +176,9 @@ def handle_list(proxy, options, config):
                                          options.start, options.limit)
     else:
         jobs = proxy.scheduler.jobs.list(options.start, options.limit)
-    if options.output_format == "yaml":
+    if options.output_format == "json":
+        print(json.dumps(jobs))
+    elif options.output_format == "yaml":
         print(yaml.dump(jobs).rstrip("\n"))
     else:
         print("Jobs:")
@@ -319,7 +330,12 @@ def handle_run(proxy, options, config):
 def handle_show(proxy, options, config):
     job = proxy.scheduler.jobs.show(options.job_id)
 
-    if options.output_format == "yaml":
+    if options.output_format == "json":
+        job["submit_time"] = job["submit_time"].value
+        job["start_time"] = job["start_time"].value
+        job["end_time"] = job["end_time"].value
+        print(json.dumps(job))
+    elif options.output_format == "yaml":
         job["submit_time"] = job["submit_time"].value
         job["start_time"] = job["start_time"].value
         job["end_time"] = job["end_time"].value

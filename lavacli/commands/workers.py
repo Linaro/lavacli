@@ -18,6 +18,7 @@
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
 import argparse
+import json
 import time
 import yaml
 
@@ -56,9 +57,13 @@ def configure_parser(parser, version):
 
     # "list"
     workers_list = sub.add_parser("list", help="list workers")
-    workers_list.add_argument("--yaml", dest="output_format",
-                              action="store_const", const="yaml",
-                              default=None, help="print as yaml")
+    out_format = workers_list.add_mutually_exclusive_group()
+    out_format.add_argument("--json", dest="output_format", default=None,
+                            action="store_const", const="json",
+                            help="print as json")
+    out_format.add_argument("--yaml", dest="output_format",
+                            action="store_const", const="yaml",
+                            default=None, help="print as yaml")
 
     # "maintenance"
     workers_maintenance = sub.add_parser("maintenance",
@@ -94,9 +99,13 @@ def configure_parser(parser, version):
     # "show"
     workers_show = sub.add_parser("show", help="show worker details")
     workers_show.add_argument("hostname", help="worker hostname")
-    workers_show.add_argument("--yaml", dest="output_format",
-                              action="store_const", const="yaml",
-                              default=None, help="print as yaml")
+    out_format = workers_show.add_mutually_exclusive_group()
+    out_format.add_argument("--json", dest="output_format", default=None,
+                            action="store_const", const="json",
+                            help="print as json")
+    out_format.add_argument("--yaml", dest="output_format",
+                            action="store_const", const="yaml",
+                            default=None, help="print as yaml")
 
 
 def help_string():
@@ -124,7 +133,9 @@ def handle_config(proxy, options, _):
 
 def handle_list(proxy, options, _):
     workers = proxy.scheduler.workers.list()
-    if options.output_format == "yaml":
+    if options.output_format == "json":
+        print(json.dumps(workers))
+    elif options.output_format == "yaml":
         print(yaml.dump(workers).rstrip("\n"))
     else:
         print("Workers:")
@@ -154,7 +165,13 @@ def handle_maintenance(proxy, options, _):
 
 def handle_show(proxy, options, config):
     worker = proxy.scheduler.workers.show(options.hostname)
-    if options.output_format == "yaml":
+    if options.output_format == "json":
+        if "last_ping" in worker:
+            worker["last_ping"] = worker["last_ping"].value
+        print(json.dumps(worker))
+    elif options.output_format == "yaml":
+        if "last_ping" in worker:
+            worker["last_ping"] = worker["last_ping"].value
         print(yaml.dump(worker).rstrip("\n"))
     else:
         print("hostname    : %s" % worker["hostname"])

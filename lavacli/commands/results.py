@@ -17,6 +17,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
+import json
 import sys
 import yaml
 
@@ -25,9 +26,13 @@ def configure_parser(parser, _):
     parser.add_argument("job_id", help="job id")
     parser.add_argument("test_suite", nargs="?", default=None, help="test suite")
     parser.add_argument("test_case", nargs="?", default=None, help="test case")
-    parser.add_argument("--yaml", dest="output_format", default=None,
-                        action="store_const", const="yaml",
-                        help="print as yaml")
+    out_format = parser.add_mutually_exclusive_group()
+    out_format.add_argument("--json", dest="output_format", default=None,
+                            action="store_const", const="json",
+                            help="print as json")
+    out_format.add_argument("--yaml", dest="output_format", default=None,
+                            action="store_const", const="yaml",
+                            help="print as yaml")
 
 
 def help_string():
@@ -47,7 +52,9 @@ def handle(proxy, options, _):
 
     results = yaml.load(data)
 
-    if options.output_format == "yaml":
+    if options.output_format == "json":
+        print(json.dumps(results))
+    elif options.output_format == "yaml":
         print(yaml.dump(results).rstrip("\n"))
     else:
         # Only print the result

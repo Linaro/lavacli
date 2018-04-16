@@ -18,6 +18,7 @@
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
 import argparse
+import json
 import time
 import yaml
 
@@ -82,9 +83,13 @@ def configure_parser(parser, version):
     devices_list.add_argument("--all", "-a", action="store_true",
                               default=False,
                               help="list every devices, inluding retired")
-    devices_list.add_argument("--yaml", dest="output_format", default=None,
-                              action="store_const", const="yaml",
-                              help="print as yaml")
+    out_format = devices_list.add_mutually_exclusive_group()
+    out_format.add_argument("--json", dest="output_format", default=None,
+                            action="store_const", const="json",
+                            help="print as json")
+    out_format.add_argument("--yaml", dest="output_format", default=None,
+                            action="store_const", const="yaml",
+                            help="print as yaml")
 
     # "maintenance"
     if version >= VERSION_2018_1:
@@ -101,9 +106,13 @@ def configure_parser(parser, version):
     # "show"
     devices_show = sub.add_parser("show", help="show device details")
     devices_show.add_argument("hostname", help="device hostname")
-    devices_show.add_argument("--yaml", dest="output_format",
-                              action="store_const", const="yaml",
-                              default=None, help="print as yaml")
+    out_format = devices_show.add_mutually_exclusive_group()
+    out_format.add_argument("--json", dest="output_format", default=None,
+                            action="store_const", const="json",
+                            help="print as json")
+    out_format.add_argument("--yaml", dest="output_format",
+                            action="store_const", const="yaml",
+                            default=None, help="print as yaml")
 
     # "tags"
     devices_tags = sub.add_parser("tags", help="manage tags for the given device")
@@ -120,9 +129,13 @@ def configure_parser(parser, version):
 
     tags_list = tags_sub.add_parser("list", help="list tags for the device")
     tags_list.add_argument("hostname", help="hostname of the device")
-    tags_list.add_argument("--yaml", dest="output_format",
-                           action="store_const", const="yaml",
-                           help="print as yaml")
+    out_format = tags_list.add_mutually_exclusive_group()
+    out_format.add_argument("--json", dest="output_format", default=None,
+                            action="store_const", const="json",
+                            help="print as json")
+    out_format.add_argument("--yaml", dest="output_format",
+                            action="store_const", const="yaml",
+                            help="print as yaml")
 
     # "update"
     devices_update = sub.add_parser("update", help="update device properties")
@@ -235,7 +248,9 @@ def handle_dict(proxy, options, _):
 def handle_list(proxy, options, config):
     devices = proxy.scheduler.devices.list(options.all)
 
-    if options.output_format == "yaml":
+    if options.output_format == "json":
+        print(json.dumps(devices))
+    elif options.output_format == "yaml":
         print(yaml.dump(devices).rstrip("\n"))
     else:
         print("Devices:")
@@ -265,7 +280,9 @@ def handle_maintenance(proxy, options, _):
 def handle_show(proxy, options, config):
     device = proxy.scheduler.devices.show(options.hostname)
 
-    if options.output_format == "yaml":
+    if options.output_format == "json":
+        print(json.dumps(device))
+    elif options.output_format == "yaml":
         print(yaml.dump(device).rstrip("\n"))
     else:
         print("name        : %s" % device["hostname"])
@@ -295,7 +312,9 @@ def handle_tags(proxy, options, _):
         proxy.scheduler.devices.tags.delete(options.hostname, options.tag)
     else:
         tags = proxy.scheduler.devices.tags.list(options.hostname)
-        if options.output_format == "yaml":
+        if options.output_format == "json":
+            print(json.dumps(tags))
+        elif options.output_format == "yaml":
             print(yaml.dump(tags).rstrip("\n"))
         else:
             print("Tags:")

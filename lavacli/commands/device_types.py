@@ -18,6 +18,7 @@
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
 import argparse
+import json
 import yaml
 
 from lavacli.utils import VERSION_LATEST
@@ -59,9 +60,13 @@ def configure_parser(parser, version):
 
     aliases_list = aliases_sub.add_parser("list", help="list aliases for the device-type")
     aliases_list.add_argument("name", help="device-type")
-    aliases_list.add_argument("--yaml", dest="output_format", default=None,
-                              action="store_const", const="yaml",
-                              help="print as yaml")
+    out_format = aliases_list.add_mutually_exclusive_group()
+    out_format.add_argument("--json", dest="output_format", default=None,
+                            action="store_const", const="json",
+                            help="print as json")
+    out_format.add_argument("--yaml", dest="output_format", default=None,
+                            action="store_const", const="yaml",
+                            help="print as yaml")
 
     if version >= VERSION_LATEST:
         # "heath-check"
@@ -85,16 +90,24 @@ def configure_parser(parser, version):
                          default=False, action="store_true",
                          help="show all device types in the database, "
                               "including non-installed ones")
-    dt_list.add_argument("--yaml", dest="output_format", default=None,
-                         action="store_const", const="yaml",
-                         help="print as yaml")
+    out_format = dt_list.add_mutually_exclusive_group()
+    out_format.add_argument("--json", dest="output_format", default=None,
+                            action="store_const", const="json",
+                            help="print as json")
+    out_format.add_argument("--yaml", dest="output_format", default=None,
+                            action="store_const", const="yaml",
+                            help="print as yaml")
 
     # "show"
     dt_show = sub.add_parser("show", help="show device-type details")
     dt_show.add_argument("name", help="name of the device-type")
-    dt_show.add_argument("--yaml", dest="output_format",
-                         action="store_const", const="yaml",
-                         default=None, help="print as yaml")
+    out_format = dt_show.add_mutually_exclusive_group()
+    out_format.add_argument("--json", dest="output_format", default=None,
+                            action="store_const", const="json",
+                            help="print as json")
+    out_format.add_argument("--yaml", dest="output_format",
+                            action="store_const", const="yaml",
+                            default=None, help="print as yaml")
 
     # "template"
     dt_template = sub.add_parser("template", help="device-type template")
@@ -162,7 +175,9 @@ def handle_aliases(proxy, options):
         proxy.scheduler.device_types.aliases.add(options.name, options.alias)
     elif options.sub_sub_sub_command == "list":
         aliases = proxy.scheduler.device_types.aliases.list(options.name)
-        if options.output_format == "yaml":
+        if options.output_format == "json":
+            print(json.dumps(aliases))
+        elif options.output_format == "yaml":
             print(yaml.dump(aliases).rstrip("\n"))
         else:
             print("Aliases:")
@@ -184,7 +199,9 @@ def handle_hc(proxy, options):
 def handle_list(proxy, options):
     device_types = proxy.scheduler.device_types.list(options.show_all)
 
-    if options.output_format == "yaml":
+    if options.output_format == "json":
+        print(json.dumps(device_types))
+    elif options.output_format == "yaml":
         print(yaml.dump(device_types).rstrip("\n"))
     else:
         print("Device-Types:")
@@ -195,7 +212,9 @@ def handle_list(proxy, options):
 def handle_show(proxy, options):
     dt = proxy.scheduler.device_types.show(options.name)
 
-    if options.output_format == "yaml":
+    if options.output_format == "json":
+        print(json.dumps(dt))
+    elif options.output_format == "yaml":
         print(yaml.dump(dt).rstrip("\n"))
     else:
         print("name            : %s" % dt["name"])
