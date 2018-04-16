@@ -173,13 +173,13 @@ def handle_list(proxy, options, config):
         print("Jobs:")
         for job in jobs:
             if config["version"] >= VERSION_2018_1:
-                print("* %s: %s,%s [%s] (%s)" % (job["id"], job["state"],
-                                                 job["health"], job["submitter"],
-                                                 job["description"]))
+                print("* %s: %s,%s [%s] (%s) - %s" % (job["id"], job["state"],
+                                                      job["health"], job["submitter"],
+                                                      job["description"], job["device_type"]))
             else:
-                print("* %s: %s [%s] (%s)" % (job["id"], job["status"],
-                                                 job["submitter"],
-                                                 job["description"]))
+                print("* %s: %s [%s] (%s) - %s" % (job["id"], job["status"],
+                                                   job["submitter"], job["description"],
+                                                   job["device_type"]))
 
 
 if sys.stdout.isatty():
