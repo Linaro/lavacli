@@ -23,6 +23,7 @@ import json
 import pathlib
 import sys
 import time
+from urllib.parse import urlparse
 import yaml
 
 from lavacli.utils import (
@@ -124,6 +125,9 @@ def configure_parser(parser, version):
     jobs_submit = sub.add_parser("submit", help="submit a new job")
     jobs_submit.add_argument("definition", type=argparse.FileType('r'),
                              help="job definition")
+    jobs_submit.add_argument("--url", action="store_true",
+                             dest="print_url", default=False,
+                             help="Print the full url")
 
     if version >= VERSION_2018_1:
         # "wait"
@@ -364,11 +368,18 @@ def handle_show(proxy, options, config):
 
 def handle_submit(proxy, options, _):
     job_id = proxy.scheduler.jobs.submit(options.definition.read())
+
+    prefix = ""
+    if options.print_url:
+        parsed = urlparse(options.uri)
+        host = parsed.netloc.split("@")[-1]
+        prefix = "%s://%s/scheduler/job/" % (parsed.scheme, host)
+
     if isinstance(job_id, list):
         for job in job_id:
-            print(job)
+            print(prefix + str(job))
     else:
-        print(job_id)
+        print(prefix + str(job_id))
 
 
 def handle_wait(proxy, options, _):
