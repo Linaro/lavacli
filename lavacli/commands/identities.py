@@ -73,9 +73,10 @@ def _load_configuration():
 
     try:
         with open(config_filename, "r", encoding="utf-8") as f_conf:
-            return yaml.load(f_conf.read())
+            data = yaml.load(f_conf.read())
+            return data if isinstance(data, dict) else {}
     except (FileNotFoundError, KeyError, TypeError):
-        return None
+        return {}
 
 
 def _save_configuration(config):

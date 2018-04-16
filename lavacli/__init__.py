@@ -101,7 +101,7 @@ def load_config(identity):
             config = yaml.load(f_conf.read())
         return config[identity]
     except (FileNotFoundError, KeyError, TypeError):
-        return None
+        return {}
 
 
 def common_parser():
@@ -169,22 +169,11 @@ def main():
         parser_obj.print_help()
         return 0 if options.help else 1
 
-    # Check the server version
+    # Load the configuration (if any)
     uri = options.uri
+    config = {}
     if uri is None:
         config = load_config(options.identity)
-        if config is None:
-            print("Unknown identity '%s'" % options.identity)
-            return 1
-        username = config.get("username")
-        token = config.get("token")
-        if username is not None and token is not None:
-            p = urlparse(config["uri"])
-            uri = "%s://%s:%s@%s%s" % (p.scheme, username, token, p.netloc, p.path)
-        else:
-            uri = config["uri"]
-    else:
-        config = {}
 
     # Parse version
     version = config.get("version")
@@ -207,23 +196,37 @@ def main():
         parser_obj.print_help()
         return 1
 
-    # Create the Transport object
-    parsed_uri = urlparse(options.uri)
-    if options.identity:
-        transport = RequestsTransport(parsed_uri.scheme,
-                                      config.get("proxy"),
-                                      config.get("timeout", 20.0),
-                                      config.get("verify_ssl_cert", True))
-    else:
-        transport = RequestsTransport(parsed_uri.scheme)
+    # Grab the URI if needed
+    proxy = None
+    if options.sub_command != "identities":
+        if options.uri is None:
+            if config.get("uri") is None:
+                print("Unknown identity '%s'" % options.identity)
+                return 1
+            username = config.get("username")
+            token = config.get("token")
+            if username is not None and token is not None:
+                p = urlparse(config["uri"])
+                options.uri = "%s://%s:%s@%s%s" % (p.scheme, username, token, p.netloc, p.path)
+            else:
+                options.uri = config["uri"]
 
-    # Connect to the RPC endpoint
-    try:
+        # Create the Transport object
+        parsed_uri = urlparse(options.uri)
+        if options.identity:
+            transport = RequestsTransport(parsed_uri.scheme,
+                                          config.get("proxy"),
+                                          config.get("timeout", 20.0),
+                                          config.get("verify_ssl_cert", True))
+        else:
+            transport = RequestsTransport(parsed_uri.scheme)
         # allow_none is True because the server does support it
         proxy = xmlrpc.client.ServerProxy(options.uri, allow_none=True,
                                           transport=transport)
-        return commands[options.sub_command].handle(proxy, options, config)
 
+    # Connect to the RPC endpoint
+    try:
+        return commands[options.sub_command].handle(proxy, options, config)
     except (ConnectionError, socket.gaierror) as exc:
         print("Unable to connect to '%s': %s" % (options.uri, str(exc)))
 
