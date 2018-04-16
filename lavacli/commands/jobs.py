@@ -59,9 +59,9 @@ def configure_parser(parser, version):
                                choices=["UNKNOWN", "COMPLETE", "INCOMPLETE", "CANCELED"],
                                help="filter jobs by health")
     jobs_list.add_argument("--start", type=int, default=0,
-                           help="skip the N first jobs")
-    jobs_list.add_argument("--limit", type=int, default=10,
-                           help="limit to N jobs")
+                           help="skip the N first jobs [default=0]")
+    jobs_list.add_argument("--limit", type=int, default=25,
+                           help="limit to N jobs [default=25]")
     jobs_list.add_argument("--yaml", dest="output_format", default=None,
                            action="store_const", const="yaml",
                            help="print as yaml")
@@ -74,7 +74,7 @@ def configure_parser(parser, version):
     jobs_logs.add_argument("--filters", default=None, type=str,
                            help="comma seperated list of levels to show")
     jobs_logs.add_argument("--polling", default=5, type=int,
-                           help="polling interval in seconds, 5s by default")
+                           help="polling interval in seconds [default=5s]")
     jobs_logs.add_argument("--raw", default=False, action="store_true",
                            help="print raw logs")
 
@@ -87,7 +87,7 @@ def configure_parser(parser, version):
                                action="store_false",
                                help="resubmit and poll for the logs")
     jobs_resubmit.add_argument("--polling", default=5, type=int,
-                               help="polling interval in seconds, 5s by default")
+                               help="polling interval in seconds [default=5s]")
     jobs_resubmit.add_argument("--raw", default=False, action="store_true",
                                help="print raw logs")
 
@@ -100,7 +100,7 @@ def configure_parser(parser, version):
     jobs_run.add_argument("--no-follow", default=False, action="store_true",
                           help="do not keep polling until the end of the job")
     jobs_run.add_argument("--polling", default=5, type=int,
-                          help="polling interval in seconds, 5s by default")
+                          help="polling interval in seconds [default=5s]")
     jobs_run.add_argument("--raw", default=False, action="store_true",
                           help="print raw logs")
 
@@ -121,7 +121,7 @@ def configure_parser(parser, version):
         jobs_wait = sub.add_parser("wait", help="wait for the job to finish")
         jobs_wait.add_argument("job_id", help="job id")
         jobs_wait.add_argument("--polling", default=5, type=int,
-                               help="polling interval in seconds, 5s by default")
+                               help="polling interval in seconds [default=5s]")
 
 
 def help_string():

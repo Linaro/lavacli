@@ -54,7 +54,7 @@ def configure_parser(parser, version):
                                  help="device health status")
 
     devices_add.add_argument("--private", action="store_true", default=False,
-                             help="private device, public by default")
+                             help="private device [default=public]")
 
     # "dict"
     devices_dict = sub.add_parser("dict", help="device dictionary")
