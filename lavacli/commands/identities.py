@@ -30,7 +30,11 @@ def configure_parser(parser, version):
     config_add.add_argument("id", type=str, help="identity")
     config_add.add_argument("--uri", type=str, required=True,
                             help="URI of the lava-server RPC endpoint")
-    config_add.add_argument("--proxy", type=str, default="",
+    config_add.add_argument("--username", type=str, default=None,
+                            help="api username")
+    config_add.add_argument("--token", type=str, default=None,
+                            help="api token")
+    config_add.add_argument("--proxy", type=str, default=None,
                             help="http proxy")
 
     # "delete"
@@ -88,6 +92,10 @@ def handle_add(proxy, options):
     config[options.id] = {"uri": options.uri}
     if options.proxy:
         config[options.id]["proxy"] = options.proxy
+    if options.username:
+        config[options.id]["username"] = options.username
+    if options.token:
+        config[options.id]["token"] = options.token
 
     _save_configuration(config)
 
