@@ -21,6 +21,10 @@ import os
 import yaml
 
 
+class ConfigurationError(Exception):
+    pass
+
+
 def configure_parser(parser, version):
     sub = parser.add_subparsers(dest="sub_sub_command", help="Sub commands")
     sub.required = True
@@ -74,7 +78,9 @@ def _load_configuration():
     try:
         with open(config_filename, "r", encoding="utf-8") as f_conf:
             data = yaml.load(f_conf.read())
-            return data if isinstance(data, dict) else {}
+            if not isinstance(data, dict):
+                raise ConfigurationError("Invalid configuration file")
+            return data
     except (FileNotFoundError, KeyError, TypeError):
         return {}
 

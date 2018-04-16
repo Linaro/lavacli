@@ -233,6 +233,9 @@ def main():
     except KeyboardInterrupt:
         pass
 
+    except identities.ConfigurationError as exc:
+        print(exc)
+        return 1
     except xmlrpc.client.Error as exc:
         if "sub_sub_command" in options:
             print("Unable to call '%s.%s': %s" % (options.sub_command,
