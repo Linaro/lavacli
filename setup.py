@@ -31,7 +31,7 @@ setup(
     version=metadata['__version__'],
     description=metadata['__description__'],
     author=metadata['__author__'],
-    author_email='ivoire@videolan.org',
+    author_email='remi.duraffort@linaro.org',
     license=metadata['__license__'],
     url=metadata['__url__'],
     classifiers=[
