@@ -29,7 +29,7 @@ With a configuration file
 =========================
 
 lavacli configuration file is stored in **~/.config/lavacli.yaml**. This is a
-YAML dictionnary where each key is an *identity*.
+YAML dictionary where each key is an *identity*.
 
 .. code-block:: yaml
 
