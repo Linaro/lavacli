@@ -34,6 +34,7 @@ setup(
     author_email='remi.duraffort@linaro.org',
     license=metadata['__license__'],
     url=metadata['__url__'],
+    python_requires=">=3.4",
     classifiers=[
         "Development Status :: 5 - Production/Stable",
         "Environment :: Console",
