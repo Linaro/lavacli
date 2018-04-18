@@ -185,7 +185,7 @@ def handle_list(proxy, options, config):
     elif options.output_format == "yaml":
         print(yaml.dump(jobs).rstrip("\n"))
     else:
-        print("Jobs:")
+        print("Jobs (from %s to %s):" % (1 + options.start, options.start + options.limit))
         for job in jobs:
             if config["version"] >= VERSION_2018_1:
                 print("* %s: %s,%s [%s] (%s) - %s" % (job["id"], job["state"],
