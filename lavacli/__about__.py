@@ -35,4 +35,4 @@ __author__ = "Rémi Duraffort"
 __description__ = 'LAVA XML-RPC command line interface'
 __license__ = 'AGPLv3+'
 __url__ = 'https://git.linaro.org/lava/lavacli.git'
-__version__ = "0.8+%s" % git_hash()
+__version__ = "0.8"
