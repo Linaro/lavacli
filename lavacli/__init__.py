@@ -198,7 +198,10 @@ def main():
 
     # Grab the URI if needed
     proxy = None
-    if options.sub_command != "identities":
+    if options.sub_command != "identities" or options.sub_sub_command in ["version"]:
+        if options.sub_command == "identities":
+            options.identity = options.id
+            config = load_config(options.id)
         if options.uri is None:
             if config.get("uri") is None:
                 print("Unknown identity '%s'" % options.identity)
