@@ -60,6 +60,12 @@ setup(
         "PyYAML",
         "pyzmq",
         "requests",
-  ],
-  zip_safe=True
+    ],
+    setup_requires=[
+        'pytest-runner',
+    ],
+    tests_require=[
+        'pytest',
+    ],
+    zip_safe=True
 )
