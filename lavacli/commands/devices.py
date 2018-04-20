@@ -186,6 +186,7 @@ def handle_add(proxy, options, config):
                                     options.group, not options.private,
                                     options.status, options.health,
                                     options.description)
+    return 0
 
 
 def _lookups(value, fields):
@@ -259,6 +260,7 @@ def handle_list(proxy, options, config):
                 print("* %s (%s): %s,%s" % (device["hostname"], device["type"], device["state"], device["health"]))
             else:
                 print("* %s (%s): %s" % (device["hostname"], device["type"], device["status"]))
+    return 0
 
 
 def handle_maintenance(proxy, options, _):
@@ -294,7 +296,6 @@ def handle_show(proxy, options, config):
             print("status      : %s" % device["status"])
         print("user        : %s" % device["user"])
         print("group       : %s" % device["group"])
-        print("health      : %s" % device["health"])
         print("health job  : %s" % device["health_job"])
         print("description : %s" % device["description"])
         print("public      : %s" % device["public"])
@@ -303,6 +304,7 @@ def handle_show(proxy, options, config):
         print("worker      : %s" % device["worker"])
         print("current job : %s" % device["current_job"])
         print("tags        : %s" % device["tags"])
+    return 0
 
 
 def handle_tags(proxy, options, _):
@@ -320,6 +322,7 @@ def handle_tags(proxy, options, _):
             print("Tags:")
             for tag in tags:
                 print("* %s" % tag)
+    return 0
 
 
 def handle_update(proxy, options, config):
@@ -333,6 +336,7 @@ def handle_update(proxy, options, config):
                                        options.user, options.group,
                                        options.public, options.status,
                                        options.health, options.description)
+    return 0
 
 
 def handle(proxy, options, config):
