@@ -77,6 +77,17 @@ def configure_parser(parser, version):
                                      default=True, action="store_false",
                                      help="do not wait for the devices to be idle")
 
+    # "show"
+    workers_show = sub.add_parser("show", help="show worker details")
+    workers_show.add_argument("hostname", help="worker hostname")
+    out_format = workers_show.add_mutually_exclusive_group()
+    out_format.add_argument("--json", dest="output_format", default=None,
+                            action="store_const", const="json",
+                            help="print as json")
+    out_format.add_argument("--yaml", dest="output_format",
+                            action="store_const", const="yaml",
+                            default=None, help="print as yaml")
+
     # "update"
     update_parser = sub.add_parser("update", help="update worker properties")
     update_parser.add_argument("hostname", type=str,
@@ -96,17 +107,6 @@ def configure_parser(parser, version):
                              default=None, dest="display",
                              help="enable the worker")
 
-    # "show"
-    workers_show = sub.add_parser("show", help="show worker details")
-    workers_show.add_argument("hostname", help="worker hostname")
-    out_format = workers_show.add_mutually_exclusive_group()
-    out_format.add_argument("--json", dest="output_format", default=None,
-                            action="store_const", const="json",
-                            help="print as json")
-    out_format.add_argument("--yaml", dest="output_format",
-                            action="store_const", const="yaml",
-                            default=None, help="print as yaml")
-
 
 def help_string():
     return "manage workers"
@@ -116,6 +116,7 @@ def handle_add(proxy, options, _):
     proxy.scheduler.workers.add(options.hostname,
                                 options.description,
                                 options.disabled)
+    return 0
 
 
 def handle_config(proxy, options, _):
@@ -129,6 +130,7 @@ def handle_config(proxy, options, _):
         if not ret:
             print("Unable to store worker configuration")
             return 1
+    return 0
 
 
 def handle_list(proxy, options, _):
@@ -141,6 +143,7 @@ def handle_list(proxy, options, _):
         print("Workers:")
         for worker in workers:
             print("* %s" % worker)
+    return 0
 
 
 def handle_maintenance(proxy, options, _):
@@ -189,6 +192,7 @@ def handle_show(proxy, options, config):
             print("last ping   : %s" % worker["last_ping"])
         else:
             print("devices     : %d" % worker["devices"])
+    return 0
 
 
 def handle_update(proxy, options, config):
@@ -200,6 +204,7 @@ def handle_update(proxy, options, config):
         proxy.scheduler.workers.update(options.hostname,
                                        options.description,
                                        not options.display)
+    return 0
 
 
 def handle(proxy, options, config):
