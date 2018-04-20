@@ -63,10 +63,12 @@ def help_string():
 
 def handle_add(proxy, options):
     proxy.scheduler.tags.add(options.tag, options.description)
+    return 0
 
 
 def handle_delete(proxy, options):
     proxy.scheduler.tags.delete(options.tag)
+    return 0
 
 
 def handle_list(proxy, options):
@@ -82,6 +84,7 @@ def handle_list(proxy, options):
                 print("* %s (%s)" % (tag["name"], tag["description"]))
             else:
                 print("* %s" % tag["name"])
+    return 0
 
 
 def handle_show(proxy, options):
@@ -96,6 +99,7 @@ def handle_show(proxy, options):
         print("devices    :")
         for device in tag["devices"]:
             print("* %s" % device)
+    return 0
 
 
 def handle(proxy, options, _):
