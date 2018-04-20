@@ -80,3 +80,4 @@ def handle(proxy, options, _):
                     print("* %s.%s [\033[1;31mfail\033[0m]" % (res["suite"], res["name"]))
                 else:
                     print("* %s.%s [%s]" % (res["suite"], res["name"], res["result"]))
+    return 0

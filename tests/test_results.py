@@ -1,0 +1,131 @@
+# -*- coding: utf-8 -*-
+# vim: set ts=4
+
+# Copyright 2018 Rémi Duraffort
+# This file is part of lavacli.
+#
+# lavacli is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# lavacli is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with lavacli.  If not, see <http://www.gnu.org/licenses/>
+
+import sys
+import xmlrpc.client
+import yaml
+
+from lavacli import main
+
+
+def test_results_job(setup, monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["lavacli", "results", "1234"])
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", {"request": "results.get_testjob_results_yaml",
+                                                            "args": ("1234", ),
+                                                            "ret": yaml.dump([{"suite": "lava", "name": "validate", "result": "pass"},
+                                                                              {"suite": "lava", "name": "job", "result": "fail"}])})
+    assert main() == 0
+    assert capsys.readouterr().out == """Results:
+* lava.validate [pass]
+* lava.job [fail]
+"""
+
+
+def test_results_job_json(setup, monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["lavacli", "results", "1234", "--json"])
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", {"request": "results.get_testjob_results_yaml",
+                                                            "args": ("1234", ),
+                                                            "ret": yaml.dump([{"suite": "lava", "name": "validate", "result": "pass"},
+                                                                              {"suite": "lava", "name": "job", "result": "fail"}])})
+    assert main() == 0
+    assert capsys.readouterr().out == '[{"name": "validate", "result": "pass", "suite": "lava"}, {"name": "job", "result": "fail", "suite": "lava"}]\n'
+
+
+def test_results_job_yaml(setup, monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["lavacli", "results", "1234", "--yaml"])
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", {"request": "results.get_testjob_results_yaml",
+                                                            "args": ("1234", ),
+                                                            "ret": yaml.dump([{"suite": "lava", "name": "validate", "result": "pass"},
+                                                                              {"suite": "lava", "name": "job", "result": "fail"}])})
+    assert main() == 0
+    assert capsys.readouterr().out == """- {name: validate, result: pass, suite: lava}
+- {name: job, result: fail, suite: lava}
+"""
+
+
+def test_results_suite(setup, monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["lavacli", "results", "1234", "lava"])
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", {"request": "results.get_testsuite_results_yaml",
+                                                            "args": ("1234", "lava"),
+                                                            "ret": yaml.dump([{"suite": "lava", "name": "validate", "result": "pass"},
+                                                                              {"suite": "lava", "name": "job", "result": "fail"}])})
+    assert main() == 0
+    assert capsys.readouterr().out == """Results:
+* lava.validate [pass]
+* lava.job [fail]
+"""
+
+
+def test_results_suite_json(setup, monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["lavacli", "results", "1234", "lava", "--json"])
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", {"request": "results.get_testsuite_results_yaml",
+                                                            "args": ("1234", "lava"),
+                                                            "ret": yaml.dump([{"suite": "lava", "name": "validate", "result": "pass"},
+                                                                              {"suite": "lava", "name": "job", "result": "fail"}])})
+    assert main() == 0
+    assert capsys.readouterr().out == '[{"name": "validate", "result": "pass", "suite": "lava"}, {"name": "job", "result": "fail", "suite": "lava"}]\n'
+
+
+def test_results_suite_yaml(setup, monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["lavacli", "results", "1234", "lava", "--yaml"])
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", {"request": "results.get_testsuite_results_yaml",
+                                                            "args": ("1234", "lava"),
+                                                            "ret": yaml.dump([{"suite": "lava", "name": "validate", "result": "pass"},
+                                                                              {"suite": "lava", "name": "job", "result": "fail"}])})
+    assert main() == 0
+    assert capsys.readouterr().out == """- {name: validate, result: pass, suite: lava}
+- {name: job, result: fail, suite: lava}
+"""
+
+
+def test_results_case(setup, monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["lavacli", "results", "1234", "lava", "validate"])
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", {"request": "results.get_testcase_results_yaml",
+                                                            "args": ("1234", "lava", "validate"),
+                                                            "ret": yaml.dump([{"suite": "lava", "name": "validate", "result": "pass"}])})
+    assert main() == 0
+    assert capsys.readouterr().out == "pass\n"
+
+
+def test_results_case_1(setup, monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["lavacli", "results", "1234", "lava", "validate"])
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", {"request": "results.get_testcase_results_yaml",
+                                                            "args": ("1234", "lava", "validate"),
+                                                            "ret": yaml.dump([{"suite": "lava", "name": "validate", "result": "pass"},
+                                                                              {"suite": "lava", "name": "validate", "result": "fail"}])})
+    assert main() == 0
+    assert capsys.readouterr().out == "pass\nfail\n"
+
+
+def test_results_case_json(setup, monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["lavacli", "results", "1234", "lava", "validate", "--json"])
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", {"request": "results.get_testcase_results_yaml",
+                                                            "args": ("1234", "lava", "validate"),
+                                                            "ret": yaml.dump([{"suite": "lava", "name": "validate", "result": "pass"}])})
+    assert main() == 0
+    assert capsys.readouterr().out == '[{"name": "validate", "result": "pass", "suite": "lava"}]\n'
+
+
+def test_results_case_yaml(setup, monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["lavacli", "results", "1234", "lava", "validate", "--yaml"])
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", {"request": "results.get_testcase_results_yaml",
+                                                            "args": ("1234", "lava", "validate"),
+                                                            "ret": yaml.dump([{"suite": "lava", "name": "validate", "result": "pass"}])})
+    assert main() == 0
+    assert capsys.readouterr().out == '- {name: validate, result: pass, suite: lava}\n'
