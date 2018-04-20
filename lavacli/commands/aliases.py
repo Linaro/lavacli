@@ -61,10 +61,12 @@ def help_string():
 
 def handle_add(proxy, options):
     proxy.scheduler.aliases.add(options.alias)
+    return 0
 
 
 def handle_delete(proxy, options):
     proxy.scheduler.aliases.delete(options.alias)
+    return 0
 
 
 def handle_list(proxy, options):
@@ -77,6 +79,7 @@ def handle_list(proxy, options):
         print("Aliases:")
         for alias in aliases:
             print("* %s" % alias)
+    return 0
 
 
 def handle_show(proxy, options):
@@ -90,6 +93,7 @@ def handle_show(proxy, options):
         print("device-types:")
         for dt in alias["device_types"]:
             print("* %s" % dt)
+    return 0
 
 
 def handle(proxy, options, _):
