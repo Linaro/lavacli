@@ -171,19 +171,46 @@ def main():
 
     # Load the configuration (if any)
     uri = options.uri
+    proxy = None
+    version = VERSION_LATEST
     config = {}
-    if uri is None:
-        config = load_config(options.identity)
 
-    # Parse version
-    version = config.get("version")
-    if version is not None:
-        version = parse_version(version)
-        if version is None:
-            print("Unknown version '%s'" % version)
+    # Skip when sub_command is "identities"
+    if remaining[0] != "identities":
+        if uri is None:
+            config = load_config(options.identity)
+            if config.get("uri") is None:
+                # TODO: should not be ran for identities sub_command
+                print("Unknown identity '%s'" % options.identity)
+                return 1
+            username = config.get("username")
+            token = config.get("token")
+            if username is not None and token is not None:
+                p = urlparse(config["uri"])
+                options.uri = "%s://%s:%s@%s%s" % (p.scheme, username, token, p.netloc, p.path)
+            else:
+                options.uri = config["uri"]
+
+        try:
+            # Create the Transport object
+            parsed_uri = urlparse(options.uri)
+            if options.identity:
+                transport = RequestsTransport(parsed_uri.scheme,
+                                              config.get("proxy"),
+                                              config.get("timeout", 20.0),
+                                              config.get("verify_ssl_cert", True))
+            else:
+                transport = RequestsTransport(parsed_uri.scheme)
+            # allow_none is True because the server does support it
+            proxy = xmlrpc.client.ServerProxy(options.uri, allow_none=True,
+                                              transport=transport)
+            version = proxy.system.version()
+        except (OSError, xmlrpc.client.Error) as exc:
+            print(exc)
             return 1
-    else:
-        version = VERSION_LATEST
+
+        # Parse version
+        version = parse_version(version)
     config["version"] = version
 
     # Parse the command line
@@ -196,39 +223,8 @@ def main():
         parser_obj.print_help()
         return 1
 
-    # Grab the URI if needed
-    proxy = None
-    if options.sub_command != "identities" or options.sub_sub_command in ["version"]:
-        if options.sub_command == "identities":
-            options.identity = options.id
-            config = load_config(options.id)
-        if options.uri is None:
-            if config.get("uri") is None:
-                print("Unknown identity '%s'" % options.identity)
-                return 1
-            username = config.get("username")
-            token = config.get("token")
-            if username is not None and token is not None:
-                p = urlparse(config["uri"])
-                options.uri = "%s://%s:%s@%s%s" % (p.scheme, username, token, p.netloc, p.path)
-            else:
-                options.uri = config["uri"]
-
-        # Create the Transport object
-        parsed_uri = urlparse(options.uri)
-        if options.identity:
-            transport = RequestsTransport(parsed_uri.scheme,
-                                          config.get("proxy"),
-                                          config.get("timeout", 20.0),
-                                          config.get("verify_ssl_cert", True))
-        else:
-            transport = RequestsTransport(parsed_uri.scheme)
-        # allow_none is True because the server does support it
-        proxy = xmlrpc.client.ServerProxy(options.uri, allow_none=True,
-                                          transport=transport)
-
-    # Connect to the RPC endpoint
     try:
+        # Run the command
         return commands[options.sub_command].handle(proxy, options, config)
     except (ConnectionError, socket.gaierror) as exc:
         print("Unable to connect to '%s': %s" % (options.uri, str(exc)))

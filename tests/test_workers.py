@@ -25,48 +25,58 @@ from lavacli import main
 
 
 def test_workers_add(setup, monkeypatch, capsys):
+    version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "workers", "add", "worker01"])
-    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", {"request": "scheduler.workers.add",
-                                                            "args": ("worker01", None, False),
-                                                            "ret": None})
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
+                                                            {"request": "scheduler.workers.add",
+                                                             "args": ("worker01", None, False),
+                                                             "ret": None}])
     assert main() == 0
     assert capsys.readouterr().out == ""
 
 
 def test_workers_add_1(setup, monkeypatch, capsys):
+    version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "workers", "add", "worker01", "--description", "my worker", "--disabled"])
-    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", {"request": "scheduler.workers.add",
-                                                            "args": ("worker01", "my worker", True),
-                                                            "ret": None})
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
+                                                            {"request": "scheduler.workers.add",
+                                                             "args": ("worker01", "my worker", True),
+                                                             "ret": None}])
     assert main() == 0
     assert capsys.readouterr().out == ""
 
 
 def test_workers_config_get(setup, monkeypatch, capsys):
+    version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "workers", "config", "get", "worker01"])
-    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", {"request": "scheduler.workers.get_config",
-                                                            "args": ("worker01", ),
-                                                            "ret": "config content"})
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
+                                                            {"request": "scheduler.workers.get_config",
+                                                             "args": ("worker01", ),
+                                                             "ret": "config content"}])
     assert main() == 0
     assert capsys.readouterr().out == "config content\n"
 
 
 def test_workers_config_set(setup, monkeypatch, capsys, tmpdir):
+    version = "2018.4"
     with open(tmpdir / "config.yaml", "w") as f_conf:
         f_conf.write("config content")
     monkeypatch.setattr(sys, "argv", ["lavacli", "workers", "config", "set", "worker01", str(tmpdir / "config.yaml")])
-    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", {"request": "scheduler.workers.set_config",
-                                                            "args": ("worker01", "config content"),
-                                                            "ret": True})
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
+                                                            {"request": "scheduler.workers.set_config",
+                                                             "args": ("worker01", "config content"),
+                                                             "ret": True}])
     assert main() == 0
     assert capsys.readouterr().out == ""
 
 
 def test_workers_list(setup, monkeypatch, capsys):
+    version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "workers", "list"])
-    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", {"request": "scheduler.workers.list",
-                                                            "args": ( ),
-                                                            "ret": ["workers01", "workers02"]})
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
+                                                            {"request": "scheduler.workers.list",
+                                                             "args": ( ),
+                                                             "ret": ["workers01", "workers02"]}])
     assert main() == 0
     assert capsys.readouterr().out == """Workers:
 * workers01
@@ -75,42 +85,47 @@ def test_workers_list(setup, monkeypatch, capsys):
 
 
 def test_workers_list_json(setup, monkeypatch, capsys):
+    version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "workers", "list", "--json"])
-    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", {"request": "scheduler.workers.list",
-                                                            "args": ( ),
-                                                            "ret": ["workers01", "workers02"]})
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
+                                                            {"request": "scheduler.workers.list",
+                                                             "args": ( ),
+                                                             "ret": ["workers01", "workers02"]}])
     assert main() == 0
     assert capsys.readouterr().out == '["workers01", "workers02"]\n'
 
 
 def test_workers_list_yaml(setup, monkeypatch, capsys):
+    version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "workers", "list", "--yaml"])
-    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", {"request": "scheduler.workers.list",
-                                                            "args": ( ),
-                                                            "ret": ["workers01", "workers02"]})
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
+                                                            {"request": "scheduler.workers.list",
+                                                             "args": ( ),
+                                                             "ret": ["workers01", "workers02"]}])
     assert main() == 0
     assert capsys.readouterr().out == "[workers01, workers02]\n"
 
 
 def test_workers_maintenance(setup, monkeypatch, capsys):
+    version = "2018.4"
     # TODO: should be tested
     pass
 
 
-def test_workers_show_before_2017_12(setup, monkeypatch, capsys, tmpdir):
+def test_workers_show_before_2017_12(setup, monkeypatch, capsys):
+    version = "2017.11"
     last_ping = xmlrpc.client.DateTime("20180128T01:01:01")
     monkeypatch.setattr(sys, "argv", ["lavacli", "workers", "show", "worker01"])
-    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", {"request": "scheduler.workers.show",
-                                                            "args": ("worker01", ),
-                                                            "ret": {
-                                                                    "hostname": "worker01",
-                                                                    "description": None,
-                                                                    "master": False,
-                                                                    "hidden": False,
-                                                                    "devices": 2,
-                                                                    "last_ping": last_ping}})
-    with open(tmpdir / "lavacli.yaml", "w") as f_conf:
-        f_conf.write(yaml.dump({"default": {"uri": "https://lava.example.com/RPC2", "version": "2017.11"}}))
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
+                                                            {"request": "scheduler.workers.show",
+                                                             "args": ("worker01", ),
+                                                             "ret": {
+                                                                     "hostname": "worker01",
+                                                                     "description": None,
+                                                                     "master": False,
+                                                                     "hidden": False,
+                                                                     "devices": 2,
+                                                                     "last_ping": last_ping}}])
     assert main() == 0
     assert capsys.readouterr().out == """hostname    : worker01
 description : None
@@ -120,20 +135,20 @@ devices     : 2
 """
 
 
-def test_workers_show_before_2018_1(setup, monkeypatch, capsys, tmpdir):
+def test_workers_show_before_2018_1(setup, monkeypatch, capsys):
+    version = "2017.12"
     last_ping = xmlrpc.client.DateTime("20180128T01:01:01")
     monkeypatch.setattr(sys, "argv", ["lavacli", "workers", "show", "worker01"])
-    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", {"request": "scheduler.workers.show",
-                                                            "args": ("worker01", ),
-                                                            "ret": {
-                                                                    "hostname": "worker01",
-                                                                    "description": None,
-                                                                    "state": "Idle",
-                                                                    "health": "Active",
-                                                                    "devices": 2,
-                                                                    "last_ping": last_ping}})
-    with open(tmpdir / "lavacli.yaml", "w") as f_conf:
-        f_conf.write(yaml.dump({"default": {"uri": "https://lava.example.com/RPC2", "version": "2017.12"}}))
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
+                                                            {"request": "scheduler.workers.show",
+                                                             "args": ("worker01", ),
+                                                             "ret": {
+                                                                     "hostname": "worker01",
+                                                                     "description": None,
+                                                                     "state": "Idle",
+                                                                     "health": "Active",
+                                                                     "devices": 2,
+                                                                     "last_ping": last_ping}}])
     assert main() == 0
     assert capsys.readouterr().out == """hostname    : worker01
 description : None
@@ -144,17 +159,19 @@ devices     : 2
 
 
 def test_workers_show(setup, monkeypatch, capsys):
+    version = "2018.4"
     last_ping = xmlrpc.client.DateTime("20180128T01:01:01")
     monkeypatch.setattr(sys, "argv", ["lavacli", "workers", "show", "worker01"])
-    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", {"request": "scheduler.workers.show",
-                                                            "args": ("worker01", ),
-                                                            "ret": {
-                                                                    "hostname": "worker01",
-                                                                    "description": None,
-                                                                    "state": "Idle",
-                                                                    "health": "Active",
-                                                                    "devices": ["qemu01", "bbb-01"],
-                                                                    "last_ping": last_ping}})
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
+                                                            {"request": "scheduler.workers.show",
+                                                             "args": ("worker01", ),
+                                                             "ret": {
+                                                                     "hostname": "worker01",
+                                                                     "description": None,
+                                                                     "state": "Idle",
+                                                                     "health": "Active",
+                                                                     "devices": ["qemu01", "bbb-01"],
+                                                                     "last_ping": last_ping}}])
     assert main() == 0
     assert capsys.readouterr().out == """hostname    : worker01
 description : None
@@ -166,33 +183,37 @@ last ping   : 20180128T01:01:01
 
 
 def test_workers_show_json(setup, monkeypatch, capsys):
+    version = "2018.4"
     last_ping = xmlrpc.client.DateTime("20180128T01:01:01")
     monkeypatch.setattr(sys, "argv", ["lavacli", "workers", "show", "worker01", "--json"])
-    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", {"request": "scheduler.workers.show",
-                                                            "args": ("worker01", ),
-                                                            "ret": {
-                                                                    "hostname": "worker01",
-                                                                    "description": None,
-                                                                    "state": "Idle",
-                                                                    "health": "Active",
-                                                                    "devices": ["qemu01", "bbb-01"],
-                                                                    "last_ping": last_ping}})
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
+                                                            {"request": "scheduler.workers.show",
+                                                             "args": ("worker01", ),
+                                                             "ret": {
+                                                                     "hostname": "worker01",
+                                                                     "description": None,
+                                                                     "state": "Idle",
+                                                                     "health": "Active",
+                                                                     "devices": ["qemu01", "bbb-01"],
+                                                                     "last_ping": last_ping}}])
     assert main() == 0
     assert capsys.readouterr().out == '{"hostname": "worker01", "description": null, "state": "Idle", "health": "Active", "devices": ["qemu01", "bbb-01"], "last_ping": "20180128T01:01:01"}\n'
 
 
 def test_workers_show_yaml(setup, monkeypatch, capsys):
+    version = "2018.4"
     last_ping = xmlrpc.client.DateTime("20180128T01:01:01")
     monkeypatch.setattr(sys, "argv", ["lavacli", "workers", "show", "worker01", "--yaml"])
-    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", {"request": "scheduler.workers.show",
-                                                            "args": ("worker01", ),
-                                                            "ret": {
-                                                                    "hostname": "worker01",
-                                                                    "description": None,
-                                                                    "state": "Idle",
-                                                                    "health": "Active",
-                                                                    "devices": ["qemu01", "bbb-01"],
-                                                                    "last_ping": last_ping}})
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
+                                                            {"request": "scheduler.workers.show",
+                                                             "args": ("worker01", ),
+                                                             "ret": {
+                                                                     "hostname": "worker01",
+                                                                     "description": None,
+                                                                     "state": "Idle",
+                                                                     "health": "Active",
+                                                                     "devices": ["qemu01", "bbb-01"],
+                                                                     "last_ping": last_ping}}])
     assert main() == 0
     assert capsys.readouterr().out == """description: null
 devices: [qemu01, bbb-01]
@@ -203,21 +224,23 @@ state: Idle
 """
 
 
-def test_workers_update_before_2017_12(setup, monkeypatch, capsys, tmpdir):
+def test_workers_update_before_2017_12(setup, monkeypatch, capsys):
+    version = "2017.11"
     monkeypatch.setattr(sys, "argv", ["lavacli", "workers", "update", "worker01", "--disable"])
-    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", {"request": "scheduler.workers.update",
-                                                            "args": ("worker01", None, True),
-                                                            "ret": None})
-    with open(tmpdir / "lavacli.yaml", "w") as f_conf:
-        f_conf.write(yaml.dump({"default": {"uri": "https://lava.example.com/RPC2", "version": "2017.11"}}))
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
+                                                            {"request": "scheduler.workers.update",
+                                                             "args": ("worker01", None, True),
+                                                             "ret": None}])
     assert main() == 0
     assert capsys.readouterr().out == ""
 
 
 def test_workers_update(setup, monkeypatch, capsys):
+    version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "workers", "update", "worker01", "--description", "worker", "--health", "ACTIVE"])
-    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", {"request": "scheduler.workers.update",
-                                                            "args": ("worker01", "worker", "ACTIVE"),
-                                                            "ret": None})
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
+                                                            {"request": "scheduler.workers.update",
+                                                             "args": ("worker01", "worker", "ACTIVE"),
+                                                             "ret": None}])
     assert main() == 0
     assert capsys.readouterr().out == ""

@@ -31,9 +31,11 @@ class RecordingProxyFactory(object):
         
             def __call__(self, *args):
                 request = ".".join(self.request)
-                assert request == self.data["request"]
-                assert args == self.data["args"]
-                return self.data["ret"]
+                self.request = []
+                data = self.data.pop(0)
+                assert request == data["request"]
+                assert args == data["args"]
+                return data["ret"]
         
             def __getattr__(self, attr):
                 self.request.append(attr)
