@@ -25,7 +25,7 @@ class ConfigurationError(Exception):
     pass
 
 
-def configure_parser(parser, version):
+def configure_parser(parser, _):
     sub = parser.add_subparsers(dest="sub_sub_command", help="Sub commands")
     sub.required = True
 
@@ -46,7 +46,7 @@ def configure_parser(parser, version):
     config_del.add_argument("id", help="identity")
 
     # "list"
-    config_list = sub.add_parser("list", help="list available identities")
+    sub.add_parser("list", help="list available identities")
 
     # "show"
     config_show = sub.add_parser("show", help="show identity details")
@@ -100,7 +100,7 @@ def handle_delete(_, options):
     _save_configuration(config)
 
 
-def handle_list(_, option):
+def handle_list(_, __):
     config = _load_configuration()
     print("Identities:")
     for identity in sorted(config.keys()):
@@ -112,6 +112,7 @@ def handle_show(_, options):
     try:
         conf_str = yaml.dump(config[options.id], default_flow_style=False)
         print(conf_str.rstrip('\n'))
+        return 0
     except KeyError:
         print("Unknown identity '%s'" % options.id)
         return 1
