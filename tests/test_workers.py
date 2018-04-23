@@ -108,8 +108,87 @@ def test_workers_list_yaml(setup, monkeypatch, capsys):
 
 def test_workers_maintenance(setup, monkeypatch, capsys):
     version = "2018.4"
-    # TODO: should be tested
-    pass
+    last_ping = xmlrpc.client.DateTime("20180128T01:01:01")
+    monkeypatch.setattr(sys, "argv", ["lavacli", "workers", "maintenance", "worker01"])
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
+                                                            {"request": "scheduler.workers.update",
+                                                             "args": ("worker01", None, "MAINTENANCE"),
+                                                             "ret": None},
+                                                            {"request": "scheduler.workers.show",
+                                                             "args": ("worker01", ),
+                                                             "ret": {"hostname": "worker01",
+                                                                     "description": None,
+                                                                     "state": "Idle",
+                                                                     "health": "Active",
+                                                                     "devices": ["qemu01", "bbb-01"],
+                                                                     "last_ping": last_ping}},
+                                                            {"request": "scheduler.devices.list",
+                                                             "args": (),
+                                                             "ret": [{"hostname": "qemu01", "type": "qemu", "health": "Good", "state": "Idle", "current_job": None, "pipeline": True},
+                                                                     {"hostname": "bbb-01", "type": "qemu", "health": "Good", "state": "Running", "current_job": 1234, "pipeline": True}]},
+                                                            {"request": "scheduler.jobs.show",
+                                                             "args": (1234, ),
+                                                             "ret": {"id": "1234",
+                                                                     "description": "basic testing",
+                                                                     "device": "bbb-01",
+                                                                     "device_type": "bbb",
+                                                                     "health_check": False,
+                                                                     "pipeline": True,
+                                                                     "health": "Complete",
+                                                                     "state": "Finished",
+                                                                     "submitter": "lava-bot",
+                                                                     "submit_time": last_ping,
+                                                                     "start_time": last_ping,
+                                                                     "end_time": last_ping,
+                                                                     "tags": [],
+                                                                     "visibility": "Publicly visible",
+                                                                     "failure_comment": ""}}])
+    assert main() == 0
+    assert capsys.readouterr().out == "-> waiting for job 1234\n"
+
+
+def test_workers_maintenance_force(setup, monkeypatch, capsys):
+    version = "2018.4"
+    last_ping = xmlrpc.client.DateTime("20180128T01:01:01")
+    monkeypatch.setattr(sys, "argv", ["lavacli", "workers", "maintenance", "worker01", "--force"])
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
+                                                            {"request": "scheduler.workers.update",
+                                                             "args": ("worker01", None, "MAINTENANCE"),
+                                                             "ret": None},
+                                                            {"request": "scheduler.workers.show",
+                                                             "args": ("worker01", ),
+                                                             "ret": {"hostname": "worker01",
+                                                                     "description": None,
+                                                                     "state": "Idle",
+                                                                     "health": "Active",
+                                                                     "devices": ["qemu01", "bbb-01"],
+                                                                     "last_ping": last_ping}},
+                                                            {"request": "scheduler.devices.list",
+                                                             "args": (),
+                                                             "ret": [{"hostname": "qemu01", "type": "qemu", "health": "Good", "state": "Idle", "current_job": None, "pipeline": True},
+                                                                     {"hostname": "bbb-01", "type": "qemu", "health": "Good", "state": "Running", "current_job": 1234, "pipeline": True}]},
+                                                            {"request": "scheduler.jobs.cancel",
+                                                             "args": (1234, ),
+                                                             "ret": None},
+                                                            {"request": "scheduler.jobs.show",
+                                                             "args": (1234, ),
+                                                             "ret": {"id": "1234",
+                                                                     "description": "basic testing",
+                                                                     "device": "bbb-01",
+                                                                     "device_type": "bbb",
+                                                                     "health_check": False,
+                                                                     "pipeline": True,
+                                                                     "health": "Canceled",
+                                                                     "state": "Finished",
+                                                                     "submitter": "lava-bot",
+                                                                     "submit_time": last_ping,
+                                                                     "start_time": last_ping,
+                                                                     "end_time": last_ping,
+                                                                     "tags": [],
+                                                                     "visibility": "Publicly visible",
+                                                                     "failure_comment": ""}}])
+    assert main() == 0
+    assert capsys.readouterr().out == "-> waiting for job 1234\n--> canceling\n"
 
 
 def test_workers_show_before_2017_12(setup, monkeypatch, capsys):
@@ -119,8 +198,7 @@ def test_workers_show_before_2017_12(setup, monkeypatch, capsys):
     monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
                                                             {"request": "scheduler.workers.show",
                                                              "args": ("worker01", ),
-                                                             "ret": {
-                                                                     "hostname": "worker01",
+                                                             "ret": {"hostname": "worker01",
                                                                      "description": None,
                                                                      "master": False,
                                                                      "hidden": False,
@@ -142,8 +220,7 @@ def test_workers_show_before_2018_1(setup, monkeypatch, capsys):
     monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
                                                             {"request": "scheduler.workers.show",
                                                              "args": ("worker01", ),
-                                                             "ret": {
-                                                                     "hostname": "worker01",
+                                                             "ret": {"hostname": "worker01",
                                                                      "description": None,
                                                                      "state": "Idle",
                                                                      "health": "Active",
@@ -165,8 +242,7 @@ def test_workers_show(setup, monkeypatch, capsys):
     monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
                                                             {"request": "scheduler.workers.show",
                                                              "args": ("worker01", ),
-                                                             "ret": {
-                                                                     "hostname": "worker01",
+                                                             "ret": {"hostname": "worker01",
                                                                      "description": None,
                                                                      "state": "Idle",
                                                                      "health": "Active",
@@ -189,8 +265,7 @@ def test_workers_show_json(setup, monkeypatch, capsys):
     monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
                                                             {"request": "scheduler.workers.show",
                                                              "args": ("worker01", ),
-                                                             "ret": {
-                                                                     "hostname": "worker01",
+                                                             "ret": {"hostname": "worker01",
                                                                      "description": None,
                                                                      "state": "Idle",
                                                                      "health": "Active",
@@ -207,8 +282,7 @@ def test_workers_show_yaml(setup, monkeypatch, capsys):
     monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
                                                             {"request": "scheduler.workers.show",
                                                              "args": ("worker01", ),
-                                                             "ret": {
-                                                                     "hostname": "worker01",
+                                                             "ret": {"hostname": "worker01",
                                                                      "description": None,
                                                                      "state": "Idle",
                                                                      "health": "Active",

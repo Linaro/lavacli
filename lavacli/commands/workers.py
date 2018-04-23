@@ -164,6 +164,7 @@ def handle_maintenance(proxy, options, _):
                 while options.wait and proxy.scheduler.jobs.show(current_job)["state"] != "Finished":
                     print("--> waiting")
                     time.sleep(5)
+    return 0
 
 
 def handle_show(proxy, options, config):
