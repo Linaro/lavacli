@@ -85,10 +85,12 @@ def handle_active(proxy, _, __):
     for worker in workers:
         print("* %s" % worker)
         proxy.scheduler.workers.update(worker, None, "ACTIVE")
+    return 0
 
 
 def handle_api(proxy, _, __):
     print(proxy.system.api_version())
+    return 0
 
 
 def handle_export(proxy, options, config):
@@ -240,6 +242,7 @@ def handle_methods(proxy, options, _):
 
 def handle_version(proxy, _, __):
     print(proxy.system.version())
+    return 0
 
 
 def handle_whoami(proxy, _, __):
@@ -248,6 +251,7 @@ def handle_whoami(proxy, _, __):
         print("<AnonymousUser>")
     else:
         print(username)
+    return 0
 
 
 def handle(proxy, options, config):
