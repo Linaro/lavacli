@@ -180,7 +180,6 @@ def main():
         if uri is None:
             config = load_config(options.identity)
             if config.get("uri") is None:
-                # TODO: should not be ran for identities sub_command
                 print("Unknown identity '%s'" % options.identity)
                 return 1
             username = config.get("username")
