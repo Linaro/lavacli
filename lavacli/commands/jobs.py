@@ -126,7 +126,7 @@ def configure_parser(parser, version):
 
     # "submit"
     jobs_submit = sub.add_parser("submit", help="submit a new job")
-    jobs_submit.add_argument("definition", type=argparse.FileType('r'),
+    jobs_submit.add_argument("definition", nargs="+", type=argparse.FileType('r'),
                              help="job definition")
     jobs_submit.add_argument("--url", action="store_true",
                              dest="print_url", default=False,
@@ -384,19 +384,20 @@ def handle_show(proxy, options, config):
 
 
 def handle_submit(proxy, options, _):
-    job_id = proxy.scheduler.jobs.submit(options.definition.read())
+    for definition in options.definition:
+        job_id = proxy.scheduler.jobs.submit(definition.read())
 
-    prefix = ""
-    if options.print_url:
-        parsed = urlparse(options.uri)
-        host = parsed.netloc.split("@")[-1]
-        prefix = "%s://%s/scheduler/job/" % (parsed.scheme, host)
+        prefix = ""
+        if options.print_url:
+            parsed = urlparse(options.uri)
+            host = parsed.netloc.split("@")[-1]
+            prefix = "%s://%s/scheduler/job/" % (parsed.scheme, host)
 
-    if isinstance(job_id, list):
-        for job in job_id:
-            print(prefix + str(job))
-    else:
-        print(prefix + str(job_id))
+        if isinstance(job_id, list):
+            for job in job_id:
+                print(prefix + str(job))
+        else:
+            print(prefix + str(job_id))
     return 0
 
 

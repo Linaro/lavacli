@@ -587,6 +587,29 @@ def test_jobs_submit_url(setup, monkeypatch, capsys, tmpdir):
     assert capsys.readouterr().out == "https://localhost:8000/scheduler/job/5689\n"
 
 
+def test_jobs_submit_multiple(setup, monkeypatch, capsys, tmpdir):
+    version = "2018.4"
+    with open(tmpdir / "job1.yaml", "w") as f_out:
+        f_out.write("first job definition as yaml")
+    with open(tmpdir / "job2.yaml", "w") as f_out:
+        f_out.write("second job definition as yaml")
+    with open(tmpdir / "job3.yaml", "w") as f_out:
+        f_out.write("third job definition as yaml")
+    monkeypatch.setattr(sys, "argv", ["lavacli", "jobs", "submit", str(tmpdir / "job1.yaml"), str(tmpdir / "job2.yaml"), str(tmpdir / "job3.yaml")])
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
+                                                            {"request": "scheduler.jobs.submit",
+                                                             "args": ("first job definition as yaml", ),
+                                                             "ret": 5689},
+                                                            {"request": "scheduler.jobs.submit",
+                                                             "args": ("second job definition as yaml", ),
+                                                             "ret": 5690},
+                                                            {"request": "scheduler.jobs.submit",
+                                                             "args": ("third job definition as yaml", ),
+                                                             "ret": [5691, 5692]}])
+    assert main() == 0
+    assert capsys.readouterr().out == "5689\n5690\n5691\n5692\n"
+
+
 def test_jobs_submit_multinode(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
     with open(tmpdir / "job.yaml", "w") as f_out:
