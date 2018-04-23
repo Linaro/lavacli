@@ -40,6 +40,7 @@ VERSIONS = {
     "2018.2": VERSION_2018_2
 }
 
+
 def parse_version(version):
     pattern = re.compile(r"(?P<version>20\d{2}\.\d{1,2})")
     if not isinstance(version, str):

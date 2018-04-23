@@ -147,7 +147,6 @@ def handle_listen(proxy, options, config):
         print("\033[1;30m%s\033[0m \033[1;37m%s\033[0m \033[32m%s\033[0m - %s" % (dt, topic, username, msg))
 
 
-
 def handle_wait(proxy, options, config):
     # Try to find the socket url
     url = _get_zmq_url(proxy, options, config)

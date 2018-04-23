@@ -120,7 +120,7 @@ def test_dt_hc_get_before_2018_4(setup, monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["lavacli", "device-types", "health-check", "get", "mydt"])
     monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
                                                             {"request": None,
-                                                             "args": ( ),
+                                                             "args": (),
                                                              "ret": []}])
     with pytest.raises(SystemExit):
         main()
@@ -134,7 +134,7 @@ def test_dt_hc_set_before_2018_4(setup, monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["lavacli", "device-types", "health-check", "set", "mydt"])
     monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
                                                             {"request": None,
-                                                             "args": ( ),
+                                                             "args": (),
                                                              "ret": []}])
     with pytest.raises(SystemExit):
         main()

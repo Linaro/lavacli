@@ -104,7 +104,7 @@ def handle_show(proxy, options):
 
 def handle(proxy, options, _):
     handlers = {
-        "add":  handle_add,
+        "add": handle_add,
         "delete": handle_delete,
         "list": handle_list,
         "show": handle_show

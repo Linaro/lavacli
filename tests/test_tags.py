@@ -49,8 +49,8 @@ def test_tags_list(setup, monkeypatch, capsys):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "tags", "list"])
     monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
-                                                           {"request": "scheduler.tags.list",
-                                                             "args": ( ),
+                                                            {"request": "scheduler.tags.list",
+                                                             "args": (),
                                                              "ret": [{"name": "hdd", "description": "drive attached"}, {"name": "tag1", "description": None}]}])
     assert main() == 0
     assert capsys.readouterr().out == """Tags:
@@ -64,7 +64,7 @@ def test_tags_list_json(setup, monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["lavacli", "tags", "list", "--json"])
     monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
                                                             {"request": "scheduler.tags.list",
-                                                             "args": ( ),
+                                                             "args": (),
                                                              "ret": [{"name": "hdd", "description": "drive attached"}, {"name": "tag1", "description": None}]}])
     assert main() == 0
     assert capsys.readouterr().out == '[{"name": "hdd", "description": "drive attached"}, {"name": "tag1", "description": null}]\n'
@@ -75,7 +75,7 @@ def test_tags_list_yaml(setup, monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["lavacli", "tags", "list", "--yaml"])
     monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
                                                             {"request": "scheduler.tags.list",
-                                                             "args": ( ),
+                                                             "args": (),
                                                              "ret": [{"name": "hdd", "description": "drive attached"}, {"name": "tag1", "description": None}]}])
     assert main() == 0
     assert capsys.readouterr().out == """- {description: drive attached, name: hdd}

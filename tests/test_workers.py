@@ -75,12 +75,12 @@ def test_workers_list(setup, monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["lavacli", "workers", "list"])
     monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
                                                             {"request": "scheduler.workers.list",
-                                                             "args": ( ),
-                                                             "ret": ["workers01", "workers02"]}])
+                                                             "args": (),
+                                                             "ret": ["worker01", "worker02"]}])
     assert main() == 0
     assert capsys.readouterr().out == """Workers:
-* workers01
-* workers02
+* worker01
+* worker02
 """
 
 
@@ -89,10 +89,10 @@ def test_workers_list_json(setup, monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["lavacli", "workers", "list", "--json"])
     monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
                                                             {"request": "scheduler.workers.list",
-                                                             "args": ( ),
-                                                             "ret": ["workers01", "workers02"]}])
+                                                             "args": (),
+                                                             "ret": ["worker01", "worker02"]}])
     assert main() == 0
-    assert capsys.readouterr().out == '["workers01", "workers02"]\n'
+    assert capsys.readouterr().out == '["worker01", "worker02"]\n'
 
 
 def test_workers_list_yaml(setup, monkeypatch, capsys):
@@ -100,10 +100,10 @@ def test_workers_list_yaml(setup, monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["lavacli", "workers", "list", "--yaml"])
     monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
                                                             {"request": "scheduler.workers.list",
-                                                             "args": ( ),
-                                                             "ret": ["workers01", "workers02"]}])
+                                                             "args": (),
+                                                             "ret": ["worker01", "worker02"]}])
     assert main() == 0
-    assert capsys.readouterr().out == "[workers01, workers02]\n"
+    assert capsys.readouterr().out == "[worker01, worker02]\n"
 
 
 def test_workers_maintenance(setup, monkeypatch, capsys):

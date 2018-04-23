@@ -306,8 +306,6 @@ def test_devices_maintenance_force(setup, monkeypatch, capsys):
     assert capsys.readouterr().out == "-> waiting for job 1234\n--> canceling\n"
 
 
-
-
 def test_devices_show(setup, monkeypatch, capsys):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "devices", "show", "qemu01"])

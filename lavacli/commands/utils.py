@@ -44,6 +44,7 @@ def configure_parser(parser, _):
     logs_print.add_argument("--raw", default=False, action="store_true",
                             help="print raw logs")
 
+
 def help_string():
     return "utility functions"
 
