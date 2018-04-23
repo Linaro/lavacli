@@ -214,8 +214,98 @@ def test_devices_list_before_2018_1(setup, monkeypatch, capsys, tmpdir):
 
 
 def test_devices_maintenance(setup, monkeypatch, capsys):
-    # TODO: test
-    pass
+    version = "2018.4"
+    last_ping = xmlrpc.client.DateTime("20180128T01:01:01")
+    monkeypatch.setattr(sys, "argv", ["lavacli", "devices", "maintenance", "qemu01"])
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
+                                                            {"request": "scheduler.devices.update",
+                                                             "args": ("qemu01", None, None, None, None, "MAINTENANCE", None),
+                                                             "ret": None},
+                                                            {"request": "scheduler.devices.show",
+                                                             "args": ("qemu01", ),
+                                                             "ret": {"hostname": "qemu01",
+                                                                     "device_type": "qemu",
+                                                                     "health": "Good",
+                                                                     "state": "Idle",
+                                                                     "health_job": True,
+                                                                     "description": None,
+                                                                     "public": True,
+                                                                     "pipeline": True,
+                                                                     "has_device_dict": True,
+                                                                     "worker": "worker01",
+                                                                     "user": None,
+                                                                     "group": "group01",
+                                                                     "current_job": 1234,
+                                                                     "tags": ["a", "b"]}},
+                                                            {"request": "scheduler.jobs.show",
+                                                             "args": (1234, ),
+                                                             "ret": {"id": "1234",
+                                                                     "description": "basic testing",
+                                                                     "device": "qemu01",
+                                                                     "device_type": "qemu",
+                                                                     "health_check": False,
+                                                                     "pipeline": True,
+                                                                     "health": "Complete",
+                                                                     "state": "Finished",
+                                                                     "submitter": "lava-bot",
+                                                                     "submit_time": last_ping,
+                                                                     "start_time": last_ping,
+                                                                     "end_time": last_ping,
+                                                                     "tags": [],
+                                                                     "visibility": "Publicly visible",
+                                                                     "failure_comment": ""}}])
+    assert main() == 0
+    assert capsys.readouterr().out == "-> waiting for job 1234\n"
+
+
+def test_devices_maintenance_force(setup, monkeypatch, capsys):
+    version = "2018.4"
+    last_ping = xmlrpc.client.DateTime("20180128T01:01:01")
+    monkeypatch.setattr(sys, "argv", ["lavacli", "devices", "maintenance", "qemu01", "--force"])
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
+                                                            {"request": "scheduler.devices.update",
+                                                             "args": ("qemu01", None, None, None, None, "MAINTENANCE", None),
+                                                             "ret": None},
+                                                            {"request": "scheduler.devices.show",
+                                                             "args": ("qemu01", ),
+                                                             "ret": {"hostname": "qemu01",
+                                                                     "device_type": "qemu",
+                                                                     "health": "Good",
+                                                                     "state": "Idle",
+                                                                     "health_job": True,
+                                                                     "description": None,
+                                                                     "public": True,
+                                                                     "pipeline": True,
+                                                                     "has_device_dict": True,
+                                                                     "worker": "worker01",
+                                                                     "user": None,
+                                                                     "group": "group01",
+                                                                     "current_job": 1234,
+                                                                     "tags": ["a", "b"]}},
+                                                            {"request": "scheduler.jobs.cancel",
+                                                             "args": (1234, ),
+                                                             "ret": None},
+                                                            {"request": "scheduler.jobs.show",
+                                                             "args": (1234, ),
+                                                             "ret": {"id": "1234",
+                                                                     "description": "basic testing",
+                                                                     "device": "qemu01",
+                                                                     "device_type": "qemu",
+                                                                     "health_check": False,
+                                                                     "pipeline": True,
+                                                                     "health": "Complete",
+                                                                     "state": "Finished",
+                                                                     "submitter": "lava-bot",
+                                                                     "submit_time": last_ping,
+                                                                     "start_time": last_ping,
+                                                                     "end_time": last_ping,
+                                                                     "tags": [],
+                                                                     "visibility": "Publicly visible",
+                                                                     "failure_comment": ""}}])
+    assert main() == 0
+    assert capsys.readouterr().out == "-> waiting for job 1234\n--> canceling\n"
+
+
 
 
 def test_devices_show(setup, monkeypatch, capsys):
