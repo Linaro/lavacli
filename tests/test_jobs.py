@@ -587,6 +587,35 @@ def test_jobs_submit_url(setup, monkeypatch, capsys, tmpdir):
     assert capsys.readouterr().out == "https://localhost:8000/scheduler/job/5689\n"
 
 
+def test_jobs_submit_url_identity_default(setup, monkeypatch, capsys, tmpdir):
+    version = "2018.4"
+    with open(tmpdir / "job.yaml", "w") as f_out:
+        f_out.write("job definition as yaml")
+    monkeypatch.setattr(sys, "argv", ["lavacli", "jobs", "submit", str(tmpdir / "job.yaml"), "--url"])
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
+                                                            {"request": "scheduler.jobs.submit",
+                                                             "args": ("job definition as yaml", ),
+                                                             "ret": 5689}])
+    assert main() == 0
+    assert capsys.readouterr().out == "https://lava.example.com/scheduler/job/5689\n"
+
+
+def test_jobs_submit_url_identity_admin(setup, monkeypatch, capsys, tmpdir):
+    version = "2018.4"
+    with open(tmpdir / "job.yaml", "w") as f_out:
+        f_out.write("job definition as yaml")
+    with open(tmpdir / "lavacli.yaml", "w") as f_conf:
+        f_conf.write(yaml.dump({"default": {"uri": "https://lava.example.com/RPC2"},
+                                "admin": {"uri": "https://localhost:8001/RPC2"}}))
+    monkeypatch.setattr(sys, "argv", ["lavacli", "-i", "admin", "jobs", "submit", str(tmpdir / "job.yaml"), "--url"])
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
+                                                            {"request": "scheduler.jobs.submit",
+                                                             "args": ("job definition as yaml", ),
+                                                             "ret": 5689}])
+    assert main() == 0
+    assert capsys.readouterr().out == "https://localhost:8001/scheduler/job/5689\n"
+
+
 def test_jobs_submit_multiple(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
     with open(tmpdir / "job1.yaml", "w") as f_out:

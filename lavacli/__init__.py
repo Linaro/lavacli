@@ -186,13 +186,13 @@ def main():
             token = config.get("token")
             if username is not None and token is not None:
                 p = urlparse(config["uri"])
-                options.uri = "%s://%s:%s@%s%s" % (p.scheme, username, token, p.netloc, p.path)
+                uri = "%s://%s:%s@%s%s" % (p.scheme, username, token, p.netloc, p.path)
             else:
-                options.uri = config["uri"]
+                uri = config["uri"]
 
         try:
             # Create the Transport object
-            parsed_uri = urlparse(options.uri)
+            parsed_uri = urlparse(uri)
             if options.identity:
                 transport = RequestsTransport(parsed_uri.scheme,
                                               config.get("proxy"),
@@ -201,7 +201,7 @@ def main():
             else:
                 transport = RequestsTransport(parsed_uri.scheme)
             # allow_none is True because the server does support it
-            proxy = xmlrpc.client.ServerProxy(options.uri, allow_none=True,
+            proxy = xmlrpc.client.ServerProxy(uri, allow_none=True,
                                               transport=transport)
             version = proxy.system.version()
         except (OSError, xmlrpc.client.Error) as exc:
