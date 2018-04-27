@@ -39,6 +39,24 @@ def test_results_job(setup, monkeypatch, capsys):
 """
 
 
+def test_results_job_isatty(setup, monkeypatch, capsys):
+    version = "2018.4"
+    monkeypatch.setattr(sys, "argv", ["lavacli", "results", "1234"])
+    monkeypatch.setattr(sys.stdout, "isatty", lambda : True)
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
+                                                            {"request": "results.get_testjob_results_yaml",
+                                                             "args": ("1234", ),
+                                                             "ret": yaml.dump([{"suite": "lava", "name": "validate", "result": "pass"},
+                                                                               {"suite": "lava", "name": "boot", "result": "skip"},
+                                                                               {"suite": "lava", "name": "job", "result": "fail"}])}])
+    assert main() == 0
+    assert capsys.readouterr().out == """Results:
+* lava.validate [\033[1;32mpass\033[0m]
+* lava.boot [skip]
+* lava.job [\033[1;31mfail\033[0m]
+"""
+
+
 def test_results_job_json(setup, monkeypatch, capsys):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "results", "1234", "--json"])
@@ -115,6 +133,43 @@ def test_results_case(setup, monkeypatch, capsys):
                                                              "ret": yaml.dump([{"suite": "lava", "name": "validate", "result": "pass"}])}])
     assert main() == 0
     assert capsys.readouterr().out == "pass\n"
+
+
+def test_results_case_isatty_pass(setup, monkeypatch, capsys):
+    version = "2018.4"
+    monkeypatch.setattr(sys, "argv", ["lavacli", "results", "1234", "lava", "validate"])
+    monkeypatch.setattr(sys.stdout, "isatty", lambda : True)
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
+                                                            {"request": "results.get_testcase_results_yaml",
+                                                             "args": ("1234", "lava", "validate"),
+                                                             "ret": yaml.dump([{"suite": "lava", "name": "validate", "result": "pass"}])}])
+    assert main() == 0
+    assert capsys.readouterr().out == "\033[1;32mpass\033[0m\n"
+
+
+def test_results_case_isatty_fail(setup, monkeypatch, capsys):
+    version = "2018.4"
+    monkeypatch.setattr(sys, "argv", ["lavacli", "results", "1234", "lava", "validate"])
+    monkeypatch.setattr(sys.stdout, "isatty", lambda : True)
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
+                                                            {"request": "results.get_testcase_results_yaml",
+                                                             "args": ("1234", "lava", "validate"),
+                                                             "ret": yaml.dump([{"suite": "lava", "name": "validate", "result": "fail"}])}])
+    assert main() == 0
+    assert capsys.readouterr().out == "\033[1;31mfail\033[0m\n"
+
+
+def test_results_case_isatty_skip(setup, monkeypatch, capsys):
+    version = "2018.4"
+    monkeypatch.setattr(sys, "argv", ["lavacli", "results", "1234", "lava", "validate"])
+    monkeypatch.setattr(sys.stdout, "isatty", lambda : True)
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
+                                                            {"request": "results.get_testcase_results_yaml",
+                                                             "args": ("1234", "lava", "validate"),
+                                                             "ret": yaml.dump([{"suite": "lava", "name": "validate", "result": "skip"}])}])
+    assert main() == 0
+    assert capsys.readouterr().out == "skip\n"
+
 
 
 def test_results_case_1(setup, monkeypatch, capsys):
