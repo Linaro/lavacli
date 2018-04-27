@@ -68,19 +68,38 @@ def test_jobs_definition(setup, monkeypatch, capsys):
     assert capsys.readouterr().out == "definition\n"
 
 
+def test_jobs_list_before_2018_1(setup, monkeypatch, capsys):
+    version = "2017.12"
+    monkeypatch.setattr(sys, "argv", ["lavacli", "jobs", "list"])
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
+                                                            {"request": "scheduler.jobs.list",
+                                                             "args": (0, 25),
+                                                             "ret": [{"id": "16", "description": "hello", "device_type": "bbb", "status": "Complete", "submitter": "lava"},
+                                                                     {"id": "15", "description": "world", "device_type": "qemu", "status": "Incomplete", "submitter": "lab"},
+                                                                     {"id": "14", "description": "health", "device_type": "docker", "status": "Canceled", "submitter": "lava-health"},
+                                                                     {"id": "12", "description": "something", "device_type": "", "status": "Running", "submitter": "admin"}]}])
+    assert main() == 0
+    assert capsys.readouterr().out == """Jobs (from 1 to 25):
+* 16: Complete [lava] (hello) - bbb
+* 15: Incomplete [lab] (world) - qemu
+* 14: Canceled [lava-health] (health) - docker
+* 12: Running [admin] (something) - 
+"""
+
+
 def test_jobs_list_before_2018_4(setup, monkeypatch, capsys):
     version = "2018.2"
     monkeypatch.setattr(sys, "argv", ["lavacli", "jobs", "list"])
     monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
                                                             {"request": "scheduler.jobs.list",
                                                              "args": (0, 25),
-                                                             "ret": [{"id": "16", "description": "hello", "device_type": "bbb", "health": "Complete", "state": "Rinished", "submitter": "lava"},
+                                                             "ret": [{"id": "16", "description": "hello", "device_type": "bbb", "health": "Complete", "state": "Runished", "submitter": "lava"},
                                                                      {"id": "15", "description": "world", "device_type": "qemu", "health": "Incomplete", "state": "Finished", "submitter": "lab"},
                                                                      {"id": "14", "description": "health", "device_type": "docker", "health": "Canceled", "state": "Finished", "submitter": "lava-health"},
                                                                      {"id": "12", "description": "something", "device_type": "", "health": "Unknown", "state": "Running", "submitter": "admin"}]}])
     assert main() == 0
     assert capsys.readouterr().out == """Jobs (from 1 to 25):
-* 16: Rinished,Complete [lava] (hello) - bbb
+* 16: Runished,Complete [lava] (hello) - bbb
 * 15: Finished,Incomplete [lab] (world) - qemu
 * 14: Finished,Canceled [lava-health] (health) - docker
 * 12: Running,Unknown [admin] (something) - 
@@ -204,6 +223,47 @@ def test_jobs_logs(setup, monkeypatch, capsys):
 """
 
 
+def test_jobs_logs_failure_comment_and_polling(setup, monkeypatch, capsys):
+    version = "2018.4"
+    now = xmlrpc.client.DateTime("20180128T01:01:01")
+
+    def sleep(duration):
+        assert duration == 10
+    monkeypatch.setattr(time, "sleep", sleep)
+    monkeypatch.setattr(sys, "argv", ["lavacli", "jobs", "logs", "--polling", "10", "1234"])
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
+                                                            {"request": "scheduler.jobs.logs",
+                                                             "args": ("1234", 0),
+                                                             "ret": (False, '- {"dt": "2018-04-23T12:07:02.569264", "lvl": "info", "msg": "lava-dispatcher, installed at version: 2018.4-1"}')},
+                                                            {"request": "scheduler.jobs.logs",
+                                                             "args": ("1234", 1),
+                                                             "ret": (True, """- {"dt": "2018-04-23T12:07:02.572789", "lvl": "results", "msg": {"case": "validate", "definition": "lava", "result": "pass"}}
+- {"dt": "2018-04-23T12:07:02.573414", "lvl": "debug", "msg": "start: 1.1 download-retry (timeout 00:02:00) [common]"}""")},
+                                                            {"request": "scheduler.jobs.show",
+                                                             "args": ("1234", ),
+                                                             "ret": {"id": "1234",
+                                                                     "description": "desc",
+                                                                     "device": "qemu01",
+                                                                     "device_type": "qemu",
+                                                                     "health_check": False,
+                                                                     "pipeline": True,
+                                                                     "health": "Incomplete",
+                                                                     "state": "Finished",
+                                                                     "submitter": "lava-admin",
+                                                                     "submit_time": now,
+                                                                     "start_time": now,
+                                                                     "end_time": now,
+                                                                     "tags": [],
+                                                                     "visibility": "Publicly visible",
+                                                                     "failure_comment": "A small issue was found"}}])
+    assert main() == 0
+    lines = capsys.readouterr().out.split("\n")
+    assert lines[0] == "2018-04-23T12:07:02 lava-dispatcher, installed at version: 2018.4-1"
+    assert lines[1] == "2018-04-23T12:07:02 {'case': 'validate', 'definition': 'lava', 'result': 'pass'}"
+    assert lines[2] == "2018-04-23T12:07:02 start: 1.1 download-retry (timeout 00:02:00) [common]"
+    assert lines[3].endswith("lavacli] Failure comment: A small issue was found")
+
+
 def test_jobs_logs_filtering(setup, monkeypatch, capsys):
     version = "2018.4"
     now = xmlrpc.client.DateTime("20180128T01:01:01")
@@ -279,6 +339,45 @@ def test_jobs_logs_raw(setup, monkeypatch, capsys):
     assert main() == 0
     assert capsys.readouterr().out == """- {"dt": "2018-04-23T12:07:02.569264", "lvl": "info", "msg": "lava-dispatcher, installed at version: 2018.4-1"}
 - {"dt": "2018-04-23T12:07:02.572789", "lvl": "results", "msg": {"case": "validate", "definition": "lava", "result": "pass"}}
+- {"dt": "2018-04-23T12:07:02.573414", "lvl": "debug", "msg": "start: 1.1 download-retry (timeout 00:02:00) [common]"}
+"""
+
+
+def test_jobs_logs_raw_filter(setup, monkeypatch, capsys):
+    version = "2018.4"
+    now = xmlrpc.client.DateTime("20180128T01:01:01")
+
+    def sleep(duration):
+        assert duration == 5
+    monkeypatch.setattr(time, "sleep", sleep)
+    monkeypatch.setattr(sys, "argv", ["lavacli", "jobs", "logs", "1234", "--raw", "--filters", "debug,results"])
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
+                                                            {"request": "scheduler.jobs.logs",
+                                                             "args": ("1234", 0),
+                                                             "ret": (False, '- {"dt": "2018-04-23T12:07:02.569264", "lvl": "info", "msg": "lava-dispatcher, installed at version: 2018.4-1"}')},
+                                                            {"request": "scheduler.jobs.logs",
+                                                             "args": ("1234", 1),
+                                                             "ret": (True, """- {"dt": "2018-04-23T12:07:02.572789", "lvl": "results", "msg": {"case": "validate", "definition": "lava", "result": "pass"}}
+- {"dt": "2018-04-23T12:07:02.573414", "lvl": "debug", "msg": "start: 1.1 download-retry (timeout 00:02:00) [common]"}""")},
+                                                            {"request": "scheduler.jobs.show",
+                                                             "args": ("1234", ),
+                                                             "ret": {"id": "1234",
+                                                                     "description": "desc",
+                                                                     "device": "qemu01",
+                                                                     "device_type": "qemu",
+                                                                     "health_check": False,
+                                                                     "pipeline": True,
+                                                                     "health": "Complete",
+                                                                     "state": "Finished",
+                                                                     "submitter": "lava-admin",
+                                                                     "submit_time": now,
+                                                                     "start_time": now,
+                                                                     "end_time": now,
+                                                                     "tags": [],
+                                                                     "visibility": "Publicly visible",
+                                                                     "failure_comment": None}}])
+    assert main() == 0
+    assert capsys.readouterr().out == """- {"dt": "2018-04-23T12:07:02.572789", "lvl": "results", "msg": {"case": "validate", "definition": "lava", "result": "pass"}}
 - {"dt": "2018-04-23T12:07:02.573414", "lvl": "debug", "msg": "start: 1.1 download-retry (timeout 00:02:00) [common]"}
 """
 
@@ -485,6 +584,47 @@ device      : qemu01
 health-check: False
 state       : Finished
 Health      : Complete
+pipeline    : True
+tags        : []
+visibility  : Publicly visible
+submit time : 20180128T01:01:01
+start time  : 20180128T01:01:01
+end time    : 20180128T01:01:01
+"""
+
+
+def test_jobs_show_failure_comment(setup, monkeypatch, capsys):
+    version = "2018.4"
+    now = xmlrpc.client.DateTime("20180128T01:01:01")
+    monkeypatch.setattr(sys, "argv", ["lavacli", "jobs", "show", "789"])
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
+                                                            {"request": "scheduler.jobs.show",
+                                                             "args": ("789", ),
+                                                             "ret": {"id": "789",
+                                                                     "description": "desc",
+                                                                     "device": "qemu01",
+                                                                     "device_type": "qemu",
+                                                                     "health_check": False,
+                                                                     "pipeline": True,
+                                                                     "health": "Incomplete",
+                                                                     "state": "Finished",
+                                                                     "submitter": "lava-admin",
+                                                                     "submit_time": now,
+                                                                     "start_time": now,
+                                                                     "end_time": now,
+                                                                     "tags": [],
+                                                                     "visibility": "Publicly visible",
+                                                                     "failure_comment": "Something went wrong"}}])
+    assert main() == 0
+    assert capsys.readouterr().out == """id          : 789
+description : desc
+submitter   : lava-admin
+device-type : qemu
+device      : qemu01
+health-check: False
+state       : Finished
+Health      : Incomplete
+failure     : Something went wrong
 pipeline    : True
 tags        : []
 visibility  : Publicly visible
