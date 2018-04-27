@@ -92,12 +92,18 @@ def handle_add(_, options):
         config[options.id]["token"] = options.token
 
     _save_configuration(config)
+    return 0
 
 
 def handle_delete(_, options):
     config = _load_configuration()
-    del config[options.id]
+    try:
+        del config[options.id]
+    except KeyError:
+        print("Unknown identity '%s'" % options.id)
+        return 1
     _save_configuration(config)
+    return 0
 
 
 def handle_list(_, __):
@@ -105,6 +111,7 @@ def handle_list(_, __):
     print("Identities:")
     for identity in sorted(config.keys()):
         print("* %s" % identity)
+    return 0
 
 
 def handle_show(_, options):
