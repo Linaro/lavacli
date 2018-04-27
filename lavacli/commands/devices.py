@@ -202,6 +202,9 @@ def _lookups(value, fields):
     except KeyError:
         print("Unknow key '%s' for '%s'" % (key, value))
         return 1
+    except TypeError:
+        print("Unable to lookup inside '%s' for '%s'" % (value, key))
+        return 1
     print(value)
     return 0
 
