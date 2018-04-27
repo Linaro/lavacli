@@ -217,11 +217,6 @@ def main():
     options = parser_obj.parse_args()
     options.uri = uri
 
-    # Check that a sub_command was given
-    if options.sub_command is None:
-        parser_obj.print_help()
-        return 1
-
     try:
         # Run the command
         return commands[options.sub_command].handle(proxy, options, config)
