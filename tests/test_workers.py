@@ -18,6 +18,7 @@
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
 import sys
+import time
 import xmlrpc.client
 import yaml
 
@@ -70,6 +71,19 @@ def test_workers_config_set(setup, monkeypatch, capsys, tmpdir):
     assert capsys.readouterr().out == ""
 
 
+def test_workers_config_set_error(setup, monkeypatch, capsys, tmpdir):
+    version = "2018.4"
+    with open(tmpdir / "config.yaml", "w") as f_conf:
+        f_conf.write("config content")
+    monkeypatch.setattr(sys, "argv", ["lavacli", "workers", "config", "set", "worker01", str(tmpdir / "config.yaml")])
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
+                                                            {"request": "scheduler.workers.set_config",
+                                                             "args": ("worker01", "config content"),
+                                                             "ret": False}])
+    assert main() == 1
+    assert capsys.readouterr().out == "Unable to store worker configuration\n"
+
+
 def test_workers_list(setup, monkeypatch, capsys):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "workers", "list"])
@@ -109,6 +123,9 @@ def test_workers_list_yaml(setup, monkeypatch, capsys):
 def test_workers_maintenance(setup, monkeypatch, capsys):
     version = "2018.4"
     last_ping = xmlrpc.client.DateTime("20180128T01:01:01")
+    def sleep(duration):
+        assert duration == 5
+    monkeypatch.setattr(time, "sleep", sleep)
     monkeypatch.setattr(sys, "argv", ["lavacli", "workers", "maintenance", "worker01"])
     monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
                                                             {"request": "scheduler.workers.update",
@@ -125,7 +142,25 @@ def test_workers_maintenance(setup, monkeypatch, capsys):
                                                             {"request": "scheduler.devices.list",
                                                              "args": (),
                                                              "ret": [{"hostname": "qemu01", "type": "qemu", "health": "Good", "state": "Idle", "current_job": None, "pipeline": True},
-                                                                     {"hostname": "bbb-01", "type": "qemu", "health": "Good", "state": "Running", "current_job": 1234, "pipeline": True}]},
+                                                                     {"hostname": "bbb-01", "type": "qemu", "health": "Good", "state": "Running", "current_job": 1234, "pipeline": True},
+                                                                     {"hostname": "bbb-02", "type": "qemu", "health": "Good", "state": "Running", "current_job": 1235, "pipeline": True}]},
+                                                            {"request": "scheduler.jobs.show",
+                                                             "args": (1234, ),
+                                                             "ret": {"id": "1234",
+                                                                     "description": "basic testing",
+                                                                     "device": "bbb-01",
+                                                                     "device_type": "bbb",
+                                                                     "health_check": False,
+                                                                     "pipeline": True,
+                                                                     "health": "Unknown",
+                                                                     "state": "Running",
+                                                                     "submitter": "lava-bot",
+                                                                     "submit_time": last_ping,
+                                                                     "start_time": last_ping,
+                                                                     "end_time": None,
+                                                                     "tags": [],
+                                                                     "visibility": "Publicly visible",
+                                                                     "failure_comment": ""}},
                                                             {"request": "scheduler.jobs.show",
                                                              "args": (1234, ),
                                                              "ret": {"id": "1234",
@@ -144,7 +179,7 @@ def test_workers_maintenance(setup, monkeypatch, capsys):
                                                                      "visibility": "Publicly visible",
                                                                      "failure_comment": ""}}])
     assert main() == 0
-    assert capsys.readouterr().out == "-> waiting for job 1234\n"
+    assert capsys.readouterr().out == "-> waiting for job 1234\n--> waiting\n"
 
 
 def test_workers_maintenance_force(setup, monkeypatch, capsys):
