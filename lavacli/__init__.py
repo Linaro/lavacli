@@ -193,13 +193,10 @@ def main():
         try:
             # Create the Transport object
             parsed_uri = urlparse(uri)
-            if options.identity:
-                transport = RequestsTransport(parsed_uri.scheme,
-                                              config.get("proxy"),
-                                              config.get("timeout", 20.0),
-                                              config.get("verify_ssl_cert", True))
-            else:
-                transport = RequestsTransport(parsed_uri.scheme)
+            transport = RequestsTransport(parsed_uri.scheme,
+                                          config.get("proxy"),
+                                          config.get("timeout", 20.0),
+                                          config.get("verify_ssl_cert", True))
             # allow_none is True because the server does support it
             proxy = xmlrpc.client.ServerProxy(uri, allow_none=True,
                                               transport=transport)
