@@ -18,6 +18,7 @@
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
 import argparse
+import contextlib
 import datetime
 import json
 import pathlib
@@ -155,7 +156,8 @@ def handle_config(proxy, options, _):
 
     # Create the directory if needed
     dest = pathlib.Path(options.dest)
-    dest.mkdir(mode=0o755, exist_ok=True)
+    with contextlib.suppress(FileExistsError):
+        dest.mkdir(mode=0o755)
 
     # Save the files
     with open(str(dest / "definition.yaml"), "w") as f_out:
