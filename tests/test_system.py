@@ -37,7 +37,7 @@ def test_system_active(setup, monkeypatch, capsys):
                                                              "args": ("worker02", None, "ACTIVE"),
                                                              "ret": None}])
     assert main() == 0
-    assert capsys.readouterr().out == """Activate workers:
+    assert capsys.readouterr()[0] == """Activate workers:
 * worker01
 * worker02
 """
@@ -52,7 +52,7 @@ def test_system_api(setup, monkeypatch, capsys):
                                                              "ret": 2}])
 
     assert main() == 0
-    assert capsys.readouterr().out == "2\n"
+    assert capsys.readouterr()[0] == "2\n"
 
 
 def test_system_export(setup, monkeypatch, capsys):
@@ -77,7 +77,7 @@ def test_system_version(setup, monkeypatch, capsys):
                                                             {"request": "system.version", "args": (), "ret": version}])
 
     assert main() == 0
-    assert capsys.readouterr().out == "2018.4\n"
+    assert capsys.readouterr()[0] == "2018.4\n"
 
 
 def test_system_whoami(setup, monkeypatch, capsys):
@@ -87,7 +87,7 @@ def test_system_whoami(setup, monkeypatch, capsys):
                                                             {"request": "system.whoami", "args": (), "ret": "lava-admin"}])
 
     assert main() == 0
-    assert capsys.readouterr().out == "lava-admin\n"
+    assert capsys.readouterr()[0] == "lava-admin\n"
 
 
 def test_system_whoami_anonymous(setup, monkeypatch, capsys):
@@ -97,4 +97,4 @@ def test_system_whoami_anonymous(setup, monkeypatch, capsys):
                                                             {"request": "system.whoami", "args": (), "ret": None}])
 
     assert main() == 0
-    assert capsys.readouterr().out == "<AnonymousUser>\n"
+    assert capsys.readouterr()[0] == "<AnonymousUser>\n"

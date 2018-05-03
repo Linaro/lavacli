@@ -34,7 +34,7 @@ def test_jobs_cancel(setup, monkeypatch, capsys):
                                                              "args": ("1234", ),
                                                              "ret": None}])
     assert main() == 0
-    assert capsys.readouterr().out == ""
+    assert capsys.readouterr()[0] == ""
 
 
 def test_jobs_config(setup, monkeypatch, capsys, tmpdir):
@@ -45,7 +45,7 @@ def test_jobs_config(setup, monkeypatch, capsys, tmpdir):
                                                              "args": ("1234", ),
                                                              "ret": ["definition", "device", "dispatcher", "env", "env.dut"]}])
     assert main() == 0
-    assert capsys.readouterr().out == ""
+    assert capsys.readouterr()[0] == ""
     with open(str(tmpdir / "definition.yaml")) as f_in:
         assert f_in.read() == "definition"
     with open(str(tmpdir / "device.yaml")) as f_in:
@@ -66,7 +66,7 @@ def test_jobs_definition(setup, monkeypatch, capsys):
                                                              "args": ("1234", ),
                                                              "ret": "definition"}])
     assert main() == 0
-    assert capsys.readouterr().out == "definition\n"
+    assert capsys.readouterr()[0] == "definition\n"
 
 
 def test_jobs_list_before_2018_1(setup, monkeypatch, capsys):
@@ -80,7 +80,7 @@ def test_jobs_list_before_2018_1(setup, monkeypatch, capsys):
                                                                      {"id": "14", "description": "health", "device_type": "docker", "status": "Canceled", "submitter": "lava-health"},
                                                                      {"id": "12", "description": "something", "device_type": "", "status": "Running", "submitter": "admin"}]}])
     assert main() == 0
-    assert capsys.readouterr().out == """Jobs (from 1 to 25):
+    assert capsys.readouterr()[0] == """Jobs (from 1 to 25):
 * 16: Complete [lava] (hello) - bbb
 * 15: Incomplete [lab] (world) - qemu
 * 14: Canceled [lava-health] (health) - docker
@@ -99,7 +99,7 @@ def test_jobs_list_before_2018_4(setup, monkeypatch, capsys):
                                                                      {"id": "14", "description": "health", "device_type": "docker", "health": "Canceled", "state": "Finished", "submitter": "lava-health"},
                                                                      {"id": "12", "description": "something", "device_type": "", "health": "Unknown", "state": "Running", "submitter": "admin"}]}])
     assert main() == 0
-    assert capsys.readouterr().out == """Jobs (from 1 to 25):
+    assert capsys.readouterr()[0] == """Jobs (from 1 to 25):
 * 16: Runished,Complete [lava] (hello) - bbb
 * 15: Finished,Incomplete [lab] (world) - qemu
 * 14: Finished,Canceled [lava-health] (health) - docker
@@ -118,7 +118,7 @@ def test_jobs_list(setup, monkeypatch, capsys):
                                                                      {"id": "14", "description": "health", "device_type": "docker", "health": "Canceled", "state": "Finished", "submitter": "lava-health"},
                                                                      {"id": "12", "description": "something", "device_type": "", "health": "Unknown", "state": "Running", "submitter": "admin"}]}])
     assert main() == 0
-    assert capsys.readouterr().out == """Jobs (from 1 to 25):
+    assert capsys.readouterr()[0] == """Jobs (from 1 to 25):
 * 16: Rinished,Complete [lava] (hello) - bbb
 * 15: Finished,Incomplete [lab] (world) - qemu
 * 14: Finished,Canceled [lava-health] (health) - docker
@@ -137,7 +137,7 @@ def test_jobs_list_json(setup, monkeypatch, capsys):
                                                                      {"id": "14", "description": "health", "device_type": "docker", "health": "Canceled", "state": "Finished", "submitter": "lava-health"},
                                                                      {"id": "12", "description": "something", "device_type": "", "health": "Unknown", "state": "Running", "submitter": "admin"}]}])
     assert main() == 0
-    assert json.loads(capsys.readouterr().out) == [{"id": "16", "description": "hello", "device_type": "bbb", "health": "Complete", "state": "Rinished", "submitter": "lava"},
+    assert json.loads(capsys.readouterr()[0]) == [{"id": "16", "description": "hello", "device_type": "bbb", "health": "Complete", "state": "Rinished", "submitter": "lava"},
                                                    {"id": "15", "description": "world", "device_type": "qemu", "health": "Incomplete", "state": "Finished", "submitter": "lab"},
                                                    {"id": "14", "description": "health", "device_type": "docker", "health": "Canceled", "state": "Finished", "submitter": "lava-health"},
                                                    {"id": "12", "description": "something", "device_type": "", "health": "Unknown", "state": "Running", "submitter": "admin"}]
@@ -154,7 +154,7 @@ def test_jobs_list_yaml(setup, monkeypatch, capsys):
                                                                      {"id": "14", "description": "health", "device_type": "docker", "health": "Canceled", "state": "Finished", "submitter": "lava-health"},
                                                                      {"id": "12", "description": "something", "device_type": "", "health": "Unknown", "state": "Running", "submitter": "admin"}]}])
     assert main() == 0
-    assert capsys.readouterr().out == """- {description: hello, device_type: bbb, health: Complete, id: '16', state: Rinished,
+    assert capsys.readouterr()[0] == """- {description: hello, device_type: bbb, health: Complete, id: '16', state: Rinished,
   submitter: lava}
 - {description: world, device_type: qemu, health: Incomplete, id: '15', state: Finished,
   submitter: lab}
@@ -173,7 +173,7 @@ def test_jobs_list_filtering(setup, monkeypatch, capsys):
                                                              "args": ("RUNNING", None, 0, 25),
                                                              "ret": []}])
     assert main() == 0
-    assert capsys.readouterr().out == "Jobs (from 1 to 25):\n"
+    assert capsys.readouterr()[0] == "Jobs (from 1 to 25):\n"
 
 
 def test_jobs_list_filtering2(setup, monkeypatch, capsys):
@@ -184,7 +184,7 @@ def test_jobs_list_filtering2(setup, monkeypatch, capsys):
                                                              "args": (None, "CANCELED", 45, 56),
                                                              "ret": []}])
     assert main() == 0
-    assert capsys.readouterr().out == "Jobs (from 46 to 101):\n"
+    assert capsys.readouterr()[0] == "Jobs (from 46 to 101):\n"
 
 
 def test_jobs_logs(setup, monkeypatch, capsys):
@@ -221,7 +221,7 @@ def test_jobs_logs(setup, monkeypatch, capsys):
                                                                      "visibility": "Publicly visible",
                                                                      "failure_comment": None}}])
     assert main() == 0
-    lines = capsys.readouterr().out.split("\n")
+    lines = capsys.readouterr()[0].split("\n")
     assert lines[0] == "2018-04-23T12:07:02 lava-dispatcher, installed at version: 2018.4-1"
     assert lines[1][:20] == "2018-04-23T12:07:02 "
     print(lines[1][20:])
@@ -263,7 +263,7 @@ def test_jobs_logs_failure_comment_and_polling(setup, monkeypatch, capsys):
                                                                      "visibility": "Publicly visible",
                                                                      "failure_comment": "A small issue was found"}}])
     assert main() == 0
-    lines = capsys.readouterr().out.split("\n")
+    lines = capsys.readouterr()[0].split("\n")
     assert lines[0] == "2018-04-23T12:07:02 lava-dispatcher, installed at version: 2018.4-1"
     assert lines[1][:20] == "2018-04-23T12:07:02 "
     assert yaml.load(lines[1][20:]) == {'case': 'validate', 'definition': 'lava', 'result': 'pass'}
@@ -305,7 +305,7 @@ def test_jobs_logs_filtering(setup, monkeypatch, capsys):
                                                                      "visibility": "Publicly visible",
                                                                      "failure_comment": None}}])
     assert main() == 0
-    assert capsys.readouterr().out == """2018-04-23T12:07:02 lava-dispatcher, installed at version: 2018.4-1
+    assert capsys.readouterr()[0] == """2018-04-23T12:07:02 lava-dispatcher, installed at version: 2018.4-1
 2018-04-23T12:07:02 start: 1.1 download-retry (timeout 00:02:00) [common]
 """
 
@@ -344,7 +344,7 @@ def test_jobs_logs_raw(setup, monkeypatch, capsys):
                                                                      "visibility": "Publicly visible",
                                                                      "failure_comment": None}}])
     assert main() == 0
-    assert capsys.readouterr().out == """- {"dt": "2018-04-23T12:07:02.569264", "lvl": "info", "msg": "lava-dispatcher, installed at version: 2018.4-1"}
+    assert capsys.readouterr()[0] == """- {"dt": "2018-04-23T12:07:02.569264", "lvl": "info", "msg": "lava-dispatcher, installed at version: 2018.4-1"}
 - {"dt": "2018-04-23T12:07:02.572789", "lvl": "results", "msg": {"case": "validate", "definition": "lava", "result": "pass"}}
 - {"dt": "2018-04-23T12:07:02.573414", "lvl": "debug", "msg": "start: 1.1 download-retry (timeout 00:02:00) [common]"}
 """
@@ -384,7 +384,7 @@ def test_jobs_logs_raw_filter(setup, monkeypatch, capsys):
                                                                      "visibility": "Publicly visible",
                                                                      "failure_comment": None}}])
     assert main() == 0
-    assert capsys.readouterr().out == """- {"dt": "2018-04-23T12:07:02.572789", "lvl": "results", "msg": {"case": "validate", "definition": "lava", "result": "pass"}}
+    assert capsys.readouterr()[0] == """- {"dt": "2018-04-23T12:07:02.572789", "lvl": "results", "msg": {"case": "validate", "definition": "lava", "result": "pass"}}
 - {"dt": "2018-04-23T12:07:02.573414", "lvl": "debug", "msg": "start: 1.1 download-retry (timeout 00:02:00) [common]"}
 """
 
@@ -397,7 +397,7 @@ def test_jobs_resubmit(setup, monkeypatch, capsys):
                                                              "args": ("1234", ),
                                                              "ret": 1234}])
     assert main() == 0
-    assert capsys.readouterr().out == "1234\n"
+    assert capsys.readouterr()[0] == "1234\n"
 
 
 def test_jobs_resubmit_url(setup, monkeypatch, capsys):
@@ -408,7 +408,7 @@ def test_jobs_resubmit_url(setup, monkeypatch, capsys):
                                                              "args": ("1234", ),
                                                              "ret": 1234}])
     assert main() == 0
-    assert capsys.readouterr().out == "https://localhost:8000/scheduler/job/1234\n"
+    assert capsys.readouterr()[0] == "https://localhost:8000/scheduler/job/1234\n"
 
 
 def test_jobs_resubmit_mutlinode(setup, monkeypatch, capsys):
@@ -419,7 +419,7 @@ def test_jobs_resubmit_mutlinode(setup, monkeypatch, capsys):
                                                              "args": ("1234", ),
                                                              "ret": [1234, 1235]}])
     assert main() == 0
-    assert capsys.readouterr().out == "1234\n1235\n"
+    assert capsys.readouterr()[0] == "1234\n1235\n"
 
 
 def test_jobs_resubmit_mutlinode_url(setup, monkeypatch, capsys):
@@ -430,7 +430,7 @@ def test_jobs_resubmit_mutlinode_url(setup, monkeypatch, capsys):
                                                              "args": ("1234", ),
                                                              "ret": [1234, 1345]}])
     assert main() == 0
-    assert capsys.readouterr().out == "https://example.com/scheduler/job/1234\nhttps://example.com/scheduler/job/1345\n"
+    assert capsys.readouterr()[0] == "https://example.com/scheduler/job/1234\nhttps://example.com/scheduler/job/1345\n"
 
 
 def test_jobs_resubmit_follow(setup, monkeypatch, capsys):
@@ -470,7 +470,7 @@ def test_jobs_resubmit_follow(setup, monkeypatch, capsys):
                                                                      "visibility": "Publicly visible",
                                                                      "failure_comment": None}}])
     assert main() == 0
-    lines = capsys.readouterr().out.split("\n")
+    lines = capsys.readouterr()[0].split("\n")
     assert lines[0].endswith("[lavacli] Job 1234 submitted")
     assert lines[1] == "2018-04-23T12:07:02 lava-dispatcher, installed at version: 2018.4-1"
     assert lines[2] == "2018-04-23T12:07:02 start: 1.1 download-retry (timeout 00:02:00) [common]"
@@ -515,7 +515,7 @@ def test_jobs_run(setup, monkeypatch, capsys, tmpdir):
                                                                      "visibility": "Publicly visible",
                                                                      "failure_comment": None}}])
     assert main() == 0
-    lines = capsys.readouterr().out.split("\n")
+    lines = capsys.readouterr()[0].split("\n")
     assert lines[0].endswith("[lavacli] Job 4567 submitted")
     assert lines[1] == "2018-04-23T12:07:02 lava-dispatcher, installed at version: 2018.4-1"
     assert lines[2][:20] == "2018-04-23T12:07:02 "
@@ -545,7 +545,7 @@ def test_jobs_show_before_2018_1(setup, monkeypatch, capsys):
                                                                      "visibility": "Publicly visible",
                                                                      "failure_comment": None}}])
     assert main() == 0
-    assert capsys.readouterr().out == """id          : 789
+    assert capsys.readouterr()[0] == """id          : 789
 description : desc
 submitter   : lava-admin
 device-type : qemu
@@ -584,7 +584,7 @@ def test_jobs_show(setup, monkeypatch, capsys):
                                                                      "visibility": "Publicly visible",
                                                                      "failure_comment": None}}])
     assert main() == 0
-    assert capsys.readouterr().out == """id          : 789
+    assert capsys.readouterr()[0] == """id          : 789
 description : desc
 submitter   : lava-admin
 device-type : qemu
@@ -624,7 +624,7 @@ def test_jobs_show_failure_comment(setup, monkeypatch, capsys):
                                                                      "visibility": "Publicly visible",
                                                                      "failure_comment": "Something went wrong"}}])
     assert main() == 0
-    assert capsys.readouterr().out == """id          : 789
+    assert capsys.readouterr()[0] == """id          : 789
 description : desc
 submitter   : lava-admin
 device-type : qemu
@@ -665,7 +665,7 @@ def test_jobs_show_json(setup, monkeypatch, capsys):
                                                                      "visibility": "Publicly visible",
                                                                      "failure_comment": None}}])
     assert main() == 0
-    assert json.loads(capsys.readouterr().out) == {"id": "789", "description": "desc", "device": "qemu01", "device_type": "qemu", "health_check": False,
+    assert json.loads(capsys.readouterr()[0]) == {"id": "789", "description": "desc", "device": "qemu01", "device_type": "qemu", "health_check": False,
                                                    "pipeline": True, "health": "Complete", "state": "Finished", "submitter": "lava-admin", "submit_time": "20180128T01:01:01",
                                                    "start_time": "20180128T01:01:01", "end_time": "20180128T01:01:01", "tags": [], "visibility": "Publicly visible", "failure_comment": None}
 
@@ -693,7 +693,7 @@ def test_jobs_show_yaml(setup, monkeypatch, capsys):
                                                                      "visibility": "Publicly visible",
                                                                      "failure_comment": None}}])
     assert main() == 0
-    assert capsys.readouterr().out == """description: desc
+    assert capsys.readouterr()[0] == """description: desc
 device: qemu01
 device_type: qemu
 end_time: 20180128T01:01:01
@@ -721,7 +721,7 @@ def test_jobs_submit(setup, monkeypatch, capsys, tmpdir):
                                                              "args": ("job definition as yaml", ),
                                                              "ret": 5689}])
     assert main() == 0
-    assert capsys.readouterr().out == "5689\n"
+    assert capsys.readouterr()[0] == "5689\n"
 
 
 def test_jobs_submit_url(setup, monkeypatch, capsys, tmpdir):
@@ -734,7 +734,7 @@ def test_jobs_submit_url(setup, monkeypatch, capsys, tmpdir):
                                                              "args": ("job definition as yaml", ),
                                                              "ret": 5689}])
     assert main() == 0
-    assert capsys.readouterr().out == "https://localhost:8000/scheduler/job/5689\n"
+    assert capsys.readouterr()[0] == "https://localhost:8000/scheduler/job/5689\n"
 
 
 def test_jobs_submit_url_identity_default(setup, monkeypatch, capsys, tmpdir):
@@ -747,7 +747,7 @@ def test_jobs_submit_url_identity_default(setup, monkeypatch, capsys, tmpdir):
                                                              "args": ("job definition as yaml", ),
                                                              "ret": 5689}])
     assert main() == 0
-    assert capsys.readouterr().out == "https://lava.example.com/scheduler/job/5689\n"
+    assert capsys.readouterr()[0] == "https://lava.example.com/scheduler/job/5689\n"
 
 
 def test_jobs_submit_url_identity_admin(setup, monkeypatch, capsys, tmpdir):
@@ -763,7 +763,7 @@ def test_jobs_submit_url_identity_admin(setup, monkeypatch, capsys, tmpdir):
                                                              "args": ("job definition as yaml", ),
                                                              "ret": 5689}])
     assert main() == 0
-    assert capsys.readouterr().out == "https://localhost:8001/scheduler/job/5689\n"
+    assert capsys.readouterr()[0] == "https://localhost:8001/scheduler/job/5689\n"
 
 
 def test_jobs_submit_multiple(setup, monkeypatch, capsys, tmpdir):
@@ -786,7 +786,7 @@ def test_jobs_submit_multiple(setup, monkeypatch, capsys, tmpdir):
                                                              "args": ("third job definition as yaml", ),
                                                              "ret": [5691, 5692]}])
     assert main() == 0
-    assert capsys.readouterr().out == "5689\n5690\n5691\n5692\n"
+    assert capsys.readouterr()[0] == "5689\n5690\n5691\n5692\n"
 
 
 def test_jobs_submit_multinode(setup, monkeypatch, capsys, tmpdir):
@@ -799,7 +799,7 @@ def test_jobs_submit_multinode(setup, monkeypatch, capsys, tmpdir):
                                                              "args": ("job definition as yaml", ),
                                                              "ret": [5689, 5698]}])
     assert main() == 0
-    assert capsys.readouterr().out == "5689\n5698\n"
+    assert capsys.readouterr()[0] == "5689\n5698\n"
 
 
 def test_jobs_submit_multinode_url(setup, monkeypatch, capsys, tmpdir):
@@ -812,7 +812,7 @@ def test_jobs_submit_multinode_url(setup, monkeypatch, capsys, tmpdir):
                                                              "args": ("job definition as yaml", ),
                                                              "ret": [5689, 5698]}])
     assert main() == 0
-    assert capsys.readouterr().out == "https://localhost:8000/scheduler/job/5689\nhttps://localhost:8000/scheduler/job/5698\n"
+    assert capsys.readouterr()[0] == "https://localhost:8000/scheduler/job/5689\nhttps://localhost:8000/scheduler/job/5698\n"
 
 
 def test_jobs_wait(setup, monkeypatch, capsys):
@@ -894,4 +894,4 @@ def test_jobs_wait(setup, monkeypatch, capsys):
                                                                      "failure_comment": None}}])
 
     assert main() == 0
-    assert capsys.readouterr().out == "Submitted\nRunning.\n"
+    assert capsys.readouterr()[0] == "Submitted\nRunning.\n"

@@ -34,7 +34,7 @@ def test_dt_add(setup, monkeypatch, capsys):
                                                              "args": ("mydt", None, True, False, 24, "hours"),
                                                              "ret": None}])
     assert main() == 0
-    assert capsys.readouterr().out == ""
+    assert capsys.readouterr()[0] == ""
 
 
 def test_dt_add_1(setup, monkeypatch, capsys):
@@ -47,7 +47,7 @@ def test_dt_add_1(setup, monkeypatch, capsys):
                                                              "args": ("mydt", "my new dt", False, True, 12, "jobs"),
                                                              "ret": None}])
     assert main() == 0
-    assert capsys.readouterr().out == ""
+    assert capsys.readouterr()[0] == ""
 
 
 def test_dt_aliases_add(setup, monkeypatch, capsys):
@@ -58,7 +58,7 @@ def test_dt_aliases_add(setup, monkeypatch, capsys):
                                                              "args": ("mydt", "myalias"),
                                                              "ret": None}])
     assert main() == 0
-    assert capsys.readouterr().out == ""
+    assert capsys.readouterr()[0] == ""
 
 
 def test_dt_aliases_delete(setup, monkeypatch, capsys):
@@ -69,7 +69,7 @@ def test_dt_aliases_delete(setup, monkeypatch, capsys):
                                                              "args": ("mydt", "myalias"),
                                                              "ret": None}])
     assert main() == 0
-    assert capsys.readouterr().out == ""
+    assert capsys.readouterr()[0] == ""
 
 
 def test_dt_aliases_list(setup, monkeypatch, capsys):
@@ -80,7 +80,7 @@ def test_dt_aliases_list(setup, monkeypatch, capsys):
                                                              "args": ("mydt", ),
                                                              "ret": ["first alias", "second alias"]}])
     assert main() == 0
-    assert capsys.readouterr().out == "Aliases:\n* first alias\n* second alias\n"
+    assert capsys.readouterr()[0] == "Aliases:\n* first alias\n* second alias\n"
 
 
 def test_dt_aliases_list_json(setup, monkeypatch, capsys):
@@ -91,7 +91,7 @@ def test_dt_aliases_list_json(setup, monkeypatch, capsys):
                                                              "args": ("mydt", ),
                                                              "ret": ["first alias", "second alias"]}])
     assert main() == 0
-    assert capsys.readouterr().out == '["first alias", "second alias"]\n'
+    assert capsys.readouterr()[0] == '["first alias", "second alias"]\n'
 
 
 def test_dt_aliases_list_yaml(setup, monkeypatch, capsys):
@@ -102,7 +102,7 @@ def test_dt_aliases_list_yaml(setup, monkeypatch, capsys):
                                                              "args": ("mydt", ),
                                                              "ret": ["first alias", "second alias"]}])
     assert main() == 0
-    assert capsys.readouterr().out == "[first alias, second alias]\n"
+    assert capsys.readouterr()[0] == "[first alias, second alias]\n"
 
 
 def test_dt_aliases_list_empty(setup, monkeypatch, capsys):
@@ -113,7 +113,7 @@ def test_dt_aliases_list_empty(setup, monkeypatch, capsys):
                                                              "args": ("mydt", ),
                                                              "ret": []}])
     assert main() == 0
-    assert capsys.readouterr().out == "Aliases:\n"
+    assert capsys.readouterr()[0] == "Aliases:\n"
 
 
 def test_dt_hc_get_before_2018_4(setup, monkeypatch, capsys):
@@ -152,7 +152,7 @@ def test_dt_hc_get_after_2018_4(setup, monkeypatch, capsys):
                                                              "args": ("mydt", ),
                                                              "ret": "definition.yaml"}])
     assert main() == 0
-    assert capsys.readouterr().out == "definition.yaml\n"
+    assert capsys.readouterr()[0] == "definition.yaml\n"
 
 
 def test_dt_hc_set_after_2018_4(setup, monkeypatch, capsys, tmpdir):
@@ -165,7 +165,7 @@ def test_dt_hc_set_after_2018_4(setup, monkeypatch, capsys, tmpdir):
                                                              "args": ("mydt", "definition"),
                                                              "ret": None}])
     assert main() == 0
-    assert capsys.readouterr().out == ""
+    assert capsys.readouterr()[0] == ""
 
 
 def test_dt_list(setup, monkeypatch, capsys):
@@ -177,7 +177,7 @@ def test_dt_list(setup, monkeypatch, capsys):
                                                              "ret": [{"name": "bbb", "devices": 0, "installed": True, "template": True},
                                                                      {"name": "qemu", "devices": 3, "installed": True, "template": True}]}])
     assert main() == 0
-    assert capsys.readouterr().out == "Device-Types:\n* bbb (0)\n* qemu (3)\n"
+    assert capsys.readouterr()[0] == "Device-Types:\n* bbb (0)\n* qemu (3)\n"
 
 
 def test_dt_list_all(setup, monkeypatch, capsys):
@@ -189,7 +189,7 @@ def test_dt_list_all(setup, monkeypatch, capsys):
                                                              "ret": [{"name": "bbb", "devices": 0, "installed": False, "template": True},
                                                                      {"name": "qemu", "devices": 3, "installed": True, "template": True}]}])
     assert main() == 0
-    assert capsys.readouterr().out == "Device-Types:\n* bbb (0)\n* qemu (3)\n"
+    assert capsys.readouterr()[0] == "Device-Types:\n* bbb (0)\n* qemu (3)\n"
 
 
 def test_dt_list_json(setup, monkeypatch, capsys):
@@ -201,7 +201,7 @@ def test_dt_list_json(setup, monkeypatch, capsys):
                                                              "ret": [{"name": "bbb", "devices": 0, "installed": True, "template": True},
                                                                      {"name": "qemu", "devices": 3, "installed": True, "template": True}]}])
     assert main() == 0
-    assert json.loads(capsys.readouterr().out) == [{"name": "bbb", "devices": 0, "installed": True, "template": True},
+    assert json.loads(capsys.readouterr()[0]) == [{"name": "bbb", "devices": 0, "installed": True, "template": True},
                                                     {"name": "qemu", "devices": 3, "installed": True, "template": True}]
 
 
@@ -214,7 +214,7 @@ def test_dt_list_yaml(setup, monkeypatch, capsys):
                                                              "ret": [{"name": "bbb", "devices": 0, "installed": True, "template": True},
                                                                      {"name": "qemu", "devices": 3, "installed": True, "template": True}]}])
     assert main() == 0
-    assert capsys.readouterr().out == """- {devices: 0, installed: true, name: bbb, template: true}
+    assert capsys.readouterr()[0] == """- {devices: 0, installed: true, name: bbb, template: true}
 - {devices: 3, installed: true, name: qemu, template: true}
 """
 
@@ -230,7 +230,7 @@ def test_dt_show(setup, monkeypatch, capsys):
                                                                      "health_disabled": False, "aliases": ["kvm"],
                                                                      "devices": ["qemu01", "qemu02"]}}])
     assert main() == 0
-    assert capsys.readouterr().out == """name            : qemu
+    assert capsys.readouterr()[0] == """name            : qemu
 description     : None
 display         : True
 owners only     : False
@@ -251,7 +251,7 @@ def test_dt_show_json(setup, monkeypatch, capsys):
                                                                      "health_disabled": False, "aliases": ["kvm"],
                                                                      "devices": ["qemu01", "qemu02"]}}])
     assert main() == 0
-    assert json.loads(capsys.readouterr().out) == {"name": "qemu", "description": None, "display": True, "owners_only": False,
+    assert json.loads(capsys.readouterr()[0]) == {"name": "qemu", "description": None, "display": True, "owners_only": False,
                                                    "health_disabled": False, "aliases": ["kvm"], "devices": ["qemu01", "qemu02"]}
 
 
@@ -266,7 +266,7 @@ def test_dt_show_yaml(setup, monkeypatch, capsys):
                                                                      "health_disabled": False, "aliases": ["kvm"],
                                                                      "devices": ["qemu01", "qemu02"]}}])
     assert main() == 0
-    assert capsys.readouterr().out == """aliases: [kvm]
+    assert capsys.readouterr()[0] == """aliases: [kvm]
 description: null
 devices: [qemu01, qemu02]
 display: true
@@ -284,7 +284,7 @@ def test_dt_template_get(setup, monkeypatch, capsys):
                                                              "args": ("bbb", ),
                                                              "ret": "template content"}])
     assert main() == 0
-    assert capsys.readouterr().out == "template content\n"
+    assert capsys.readouterr()[0] == "template content\n"
 
 
 def test_dt_template_set(setup, monkeypatch, capsys, tmpdir):
@@ -297,7 +297,7 @@ def test_dt_template_set(setup, monkeypatch, capsys, tmpdir):
                                                              "args": ("bbb", "template definition"),
                                                              "ret": None}])
     assert main() == 0
-    assert capsys.readouterr().out == ""
+    assert capsys.readouterr()[0] == ""
 
 
 def test_dt_update(setup, monkeypatch, capsys):
@@ -308,7 +308,7 @@ def test_dt_update(setup, monkeypatch, capsys):
                                                              "args": ("bbb", "hello", None, None, None, None, None),
                                                              "ret": None}])
     assert main() == 0
-    assert capsys.readouterr().out == ""
+    assert capsys.readouterr()[0] == ""
 
 
 def test_dt_update_1(setup, monkeypatch, capsys):
@@ -319,7 +319,7 @@ def test_dt_update_1(setup, monkeypatch, capsys):
                                                              "args": ("bbb", None, False, None, None, None, None),
                                                              "ret": None}])
     assert main() == 0
-    assert capsys.readouterr().out == ""
+    assert capsys.readouterr()[0] == ""
 
 
 def test_dt_update_2(setup, monkeypatch, capsys):
@@ -330,7 +330,7 @@ def test_dt_update_2(setup, monkeypatch, capsys):
                                                              "args": ("bbb", None, None, False, None, "hours", None),
                                                              "ret": None}])
     assert main() == 0
-    assert capsys.readouterr().out == ""
+    assert capsys.readouterr()[0] == ""
 
 
 def test_dt_update_3(setup, monkeypatch, capsys):
@@ -341,4 +341,4 @@ def test_dt_update_3(setup, monkeypatch, capsys):
                                                              "args": ("bbb", None, None, None, 12, None, False),
                                                              "ret": None}])
     assert main() == 0
-    assert capsys.readouterr().out == ""
+    assert capsys.readouterr()[0] == ""

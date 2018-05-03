@@ -28,7 +28,7 @@ def test_identities_add(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "identities", "add", "v.l.o", "--uri", "https://validation.linaro.org/RPC2"])
     assert main() == 0
-    assert capsys.readouterr().out == ""
+    assert capsys.readouterr()[0] == ""
 
     with open(str(tmpdir / "lavacli.yaml")) as f_in:
         data = yaml.load(f_in)
@@ -45,7 +45,7 @@ def test_identities_add_1(setup, monkeypatch, capsys, tmpdir):
                                       "--username", "admin",
                                       "--token", "12345"])
     assert main() == 0
-    assert capsys.readouterr().out == ""
+    assert capsys.readouterr()[0] == ""
 
     with open(str(tmpdir / "lavacli.yaml")) as f_in:
         data = yaml.load(f_in)
@@ -62,7 +62,7 @@ def test_identities_add_empty_config(setup, monkeypatch, capsys, tmpdir):
     monkeypatch.setattr(sys, "argv", ["lavacli", "identities", "add", "v.l.o", "--uri", "https://validation.linaro.org/RPC2"])
     (tmpdir / "lavacli.yaml").remove()
     assert main() == 0
-    assert capsys.readouterr().out == ""
+    assert capsys.readouterr()[0] == ""
 
     with open(str(tmpdir / "lavacli.yaml")) as f_in:
         data = yaml.load(f_in)
@@ -76,7 +76,7 @@ def test_identities_delete(setup, monkeypatch, capsys, tmpdir):
     with open(str(tmpdir / "lavacli.yaml"), "w") as f_conf:
         f_conf.write("default:\n  uri: https://lava.example.com/RPC2\nv.l.o:\n  uri: https://validation.linaro.org/RPC")
     assert main() == 0
-    assert capsys.readouterr().out == ""
+    assert capsys.readouterr()[0] == ""
 
     with open(str(tmpdir / "lavacli.yaml")) as f_in:
         data = yaml.load(f_in)
@@ -89,7 +89,7 @@ def test_identities_delete_empty_config(setup, monkeypatch, capsys, tmpdir):
     monkeypatch.setattr(sys, "argv", ["lavacli", "identities", "delete", "v.l.o"])
     (tmpdir / "lavacli.yaml").remove()
     assert main() == 1
-    assert capsys.readouterr().out == "Unknown identity 'v.l.o'\n"
+    assert capsys.readouterr()[0] == "Unknown identity 'v.l.o'\n"
     assert not (tmpdir / "lavacli.yaml").exists()
 
 
@@ -97,7 +97,7 @@ def test_identities_delete_missing_key(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "identities", "delete", "v.l.o"])
     assert main() == 1
-    assert capsys.readouterr().out == "Unknown identity 'v.l.o'\n"
+    assert capsys.readouterr()[0] == "Unknown identity 'v.l.o'\n"
 
     with open(str(tmpdir / "lavacli.yaml")) as f_in:
         data = yaml.load(f_in)
@@ -109,7 +109,7 @@ def test_identities_list(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "identities", "list"])
     assert main() == 0
-    assert capsys.readouterr().out == "Identities:\n* default\n"
+    assert capsys.readouterr()[0] == "Identities:\n* default\n"
 
     with open(str(tmpdir / "lavacli.yaml")) as f_in:
         data = yaml.load(f_in)
@@ -123,7 +123,7 @@ def test_identities_list_1(setup, monkeypatch, capsys, tmpdir):
     with open(str(tmpdir / "lavacli.yaml"), "w") as f_conf:
         f_conf.write("default:\n  uri: https://lava.example.com/RPC2\nv.l.o:\n  uri: https://validation.linaro.org/RPC2")
     assert main() == 0
-    assert capsys.readouterr().out == "Identities:\n* default\n* v.l.o\n"
+    assert capsys.readouterr()[0] == "Identities:\n* default\n* v.l.o\n"
 
     with open(str(tmpdir / "lavacli.yaml")) as f_in:
         data = yaml.load(f_in)
@@ -137,7 +137,7 @@ def test_identities_list_2(setup, monkeypatch, capsys, tmpdir):
     monkeypatch.setattr(sys, "argv", ["lavacli", "identities", "list"])
     (tmpdir / "lavacli.yaml").remove()
     assert main() == 0
-    assert capsys.readouterr().out == "Identities:\n"
+    assert capsys.readouterr()[0] == "Identities:\n"
     assert not (tmpdir / "lavacli.yaml").exists()
 
 
@@ -145,14 +145,14 @@ def test_identities_show(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "identities", "show", "default"])
     assert main() == 0
-    assert capsys.readouterr().out == "uri: https://lava.example.com/RPC2\n"
+    assert capsys.readouterr()[0] == "uri: https://lava.example.com/RPC2\n"
 
 
 def test_identities_show_missing(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "identities", "show", "missing"])
     assert main() == 1
-    assert capsys.readouterr().out == "Unknown identity 'missing'\n"
+    assert capsys.readouterr()[0] == "Unknown identity 'missing'\n"
 
 
 def test_identities_show_no_config(setup, monkeypatch, capsys, tmpdir):
@@ -160,7 +160,7 @@ def test_identities_show_no_config(setup, monkeypatch, capsys, tmpdir):
     monkeypatch.setattr(sys, "argv", ["lavacli", "identities", "show", "default"])
     (tmpdir / "lavacli.yaml").remove()
     assert main() == 1
-    assert capsys.readouterr().out == "Unknown identity 'default'\n"
+    assert capsys.readouterr()[0] == "Unknown identity 'default'\n"
 
 
 def test_identities_show_invalid_config(setup, monkeypatch, capsys, tmpdir):
@@ -169,4 +169,4 @@ def test_identities_show_invalid_config(setup, monkeypatch, capsys, tmpdir):
     with open(str(tmpdir / "lavacli.yaml"), "w") as f_conf:
         f_conf.write("hello")
     assert main() == 1
-    assert capsys.readouterr().out == "Invalid configuration file\n"
+    assert capsys.readouterr()[0] == "Invalid configuration file\n"

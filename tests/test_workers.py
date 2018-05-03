@@ -34,7 +34,7 @@ def test_workers_add(setup, monkeypatch, capsys):
                                                              "args": ("worker01", None, False),
                                                              "ret": None}])
     assert main() == 0
-    assert capsys.readouterr().out == ""
+    assert capsys.readouterr()[0] == ""
 
 
 def test_workers_add_1(setup, monkeypatch, capsys):
@@ -45,7 +45,7 @@ def test_workers_add_1(setup, monkeypatch, capsys):
                                                              "args": ("worker01", "my worker", True),
                                                              "ret": None}])
     assert main() == 0
-    assert capsys.readouterr().out == ""
+    assert capsys.readouterr()[0] == ""
 
 
 def test_workers_config_get(setup, monkeypatch, capsys):
@@ -56,7 +56,7 @@ def test_workers_config_get(setup, monkeypatch, capsys):
                                                              "args": ("worker01", ),
                                                              "ret": "config content"}])
     assert main() == 0
-    assert capsys.readouterr().out == "config content\n"
+    assert capsys.readouterr()[0] == "config content\n"
 
 
 def test_workers_config_set(setup, monkeypatch, capsys, tmpdir):
@@ -69,7 +69,7 @@ def test_workers_config_set(setup, monkeypatch, capsys, tmpdir):
                                                              "args": ("worker01", "config content"),
                                                              "ret": True}])
     assert main() == 0
-    assert capsys.readouterr().out == ""
+    assert capsys.readouterr()[0] == ""
 
 
 def test_workers_config_set_error(setup, monkeypatch, capsys, tmpdir):
@@ -82,7 +82,7 @@ def test_workers_config_set_error(setup, monkeypatch, capsys, tmpdir):
                                                              "args": ("worker01", "config content"),
                                                              "ret": False}])
     assert main() == 1
-    assert capsys.readouterr().out == "Unable to store worker configuration\n"
+    assert capsys.readouterr()[0] == "Unable to store worker configuration\n"
 
 
 def test_workers_list(setup, monkeypatch, capsys):
@@ -93,7 +93,7 @@ def test_workers_list(setup, monkeypatch, capsys):
                                                              "args": (),
                                                              "ret": ["worker01", "worker02"]}])
     assert main() == 0
-    assert capsys.readouterr().out == """Workers:
+    assert capsys.readouterr()[0] == """Workers:
 * worker01
 * worker02
 """
@@ -107,7 +107,7 @@ def test_workers_list_json(setup, monkeypatch, capsys):
                                                              "args": (),
                                                              "ret": ["worker01", "worker02"]}])
     assert main() == 0
-    assert capsys.readouterr().out == '["worker01", "worker02"]\n'
+    assert capsys.readouterr()[0] == '["worker01", "worker02"]\n'
 
 
 def test_workers_list_yaml(setup, monkeypatch, capsys):
@@ -118,7 +118,7 @@ def test_workers_list_yaml(setup, monkeypatch, capsys):
                                                              "args": (),
                                                              "ret": ["worker01", "worker02"]}])
     assert main() == 0
-    assert capsys.readouterr().out == "[worker01, worker02]\n"
+    assert capsys.readouterr()[0] == "[worker01, worker02]\n"
 
 
 def test_workers_maintenance(setup, monkeypatch, capsys):
@@ -180,7 +180,7 @@ def test_workers_maintenance(setup, monkeypatch, capsys):
                                                                      "visibility": "Publicly visible",
                                                                      "failure_comment": ""}}])
     assert main() == 0
-    assert capsys.readouterr().out == "-> waiting for job 1234\n--> waiting\n"
+    assert capsys.readouterr()[0] == "-> waiting for job 1234\n--> waiting\n"
 
 
 def test_workers_maintenance_force(setup, monkeypatch, capsys):
@@ -224,7 +224,7 @@ def test_workers_maintenance_force(setup, monkeypatch, capsys):
                                                                      "visibility": "Publicly visible",
                                                                      "failure_comment": ""}}])
     assert main() == 0
-    assert capsys.readouterr().out == "-> waiting for job 1234\n--> canceling\n"
+    assert capsys.readouterr()[0] == "-> waiting for job 1234\n--> canceling\n"
 
 
 def test_workers_show_before_2017_12(setup, monkeypatch, capsys):
@@ -241,7 +241,7 @@ def test_workers_show_before_2017_12(setup, monkeypatch, capsys):
                                                                      "devices": 2,
                                                                      "last_ping": last_ping}}])
     assert main() == 0
-    assert capsys.readouterr().out == """hostname    : worker01
+    assert capsys.readouterr()[0] == """hostname    : worker01
 description : None
 master      : False
 hidden      : False
@@ -263,7 +263,7 @@ def test_workers_show_before_2018_1(setup, monkeypatch, capsys):
                                                                      "devices": 2,
                                                                      "last_ping": last_ping}}])
     assert main() == 0
-    assert capsys.readouterr().out == """hostname    : worker01
+    assert capsys.readouterr()[0] == """hostname    : worker01
 description : None
 state       : Idle
 health      : Active
@@ -285,7 +285,7 @@ def test_workers_show(setup, monkeypatch, capsys):
                                                                      "devices": ["qemu01", "bbb-01"],
                                                                      "last_ping": last_ping}}])
     assert main() == 0
-    assert capsys.readouterr().out == """hostname    : worker01
+    assert capsys.readouterr()[0] == """hostname    : worker01
 description : None
 state       : Idle
 health      : Active
@@ -308,7 +308,7 @@ def test_workers_show_json(setup, monkeypatch, capsys):
                                                                      "devices": ["qemu01", "bbb-01"],
                                                                      "last_ping": last_ping}}])
     assert main() == 0
-    assert json.loads(capsys.readouterr().out) == {"hostname": "worker01", "description": None,
+    assert json.loads(capsys.readouterr()[0]) == {"hostname": "worker01", "description": None,
                                                    "state": "Idle", "health": "Active",
                                                    "devices": ["qemu01", "bbb-01"], "last_ping": "20180128T01:01:01"}
 
@@ -327,7 +327,7 @@ def test_workers_show_yaml(setup, monkeypatch, capsys):
                                                                      "devices": ["qemu01", "bbb-01"],
                                                                      "last_ping": last_ping}}])
     assert main() == 0
-    assert capsys.readouterr().out == """description: null
+    assert capsys.readouterr()[0] == """description: null
 devices: [qemu01, bbb-01]
 health: Active
 hostname: worker01
@@ -344,7 +344,7 @@ def test_workers_update_before_2017_12(setup, monkeypatch, capsys):
                                                              "args": ("worker01", None, True),
                                                              "ret": None}])
     assert main() == 0
-    assert capsys.readouterr().out == ""
+    assert capsys.readouterr()[0] == ""
 
 
 def test_workers_update(setup, monkeypatch, capsys):
@@ -355,4 +355,4 @@ def test_workers_update(setup, monkeypatch, capsys):
                                                              "args": ("worker01", "worker", "ACTIVE"),
                                                              "ret": None}])
     assert main() == 0
-    assert capsys.readouterr().out == ""
+    assert capsys.readouterr()[0] == ""

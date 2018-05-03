@@ -32,7 +32,7 @@ def test_aliases_add(setup, monkeypatch, capsys):
                                                              "args": ("new_alias", ),
                                                              "ret": None}])
     assert main() == 0
-    assert capsys.readouterr().out == ""
+    assert capsys.readouterr()[0] == ""
 
 
 def test_aliases_delete(setup, monkeypatch, capsys):
@@ -43,7 +43,7 @@ def test_aliases_delete(setup, monkeypatch, capsys):
                                                              "args": ("new_alias", ),
                                                              "ret": None}])
     assert main() == 0
-    assert capsys.readouterr().out == ""
+    assert capsys.readouterr()[0] == ""
 
 
 def test_aliases_list_empty(setup, monkeypatch, capsys):
@@ -54,7 +54,7 @@ def test_aliases_list_empty(setup, monkeypatch, capsys):
                                                              "args": (),
                                                              "ret": []}])
     assert main() == 0
-    assert capsys.readouterr().out == "Aliases:\n"
+    assert capsys.readouterr()[0] == "Aliases:\n"
 
 
 def test_aliases_list(setup, monkeypatch, capsys):
@@ -65,7 +65,7 @@ def test_aliases_list(setup, monkeypatch, capsys):
                                                              "args": (),
                                                              "ret": ["first-alias", "second-alias"]}])
     assert main() == 0
-    assert capsys.readouterr().out == "Aliases:\n* first-alias\n* second-alias\n"
+    assert capsys.readouterr()[0] == "Aliases:\n* first-alias\n* second-alias\n"
 
 
 def test_aliases_list_json(setup, monkeypatch, capsys):
@@ -76,7 +76,7 @@ def test_aliases_list_json(setup, monkeypatch, capsys):
                                                              "args": (),
                                                              "ret": ["first-alias", "second-alias"]}])
     assert main() == 0
-    assert capsys.readouterr().out == '["first-alias", "second-alias"]\n'
+    assert capsys.readouterr()[0] == '["first-alias", "second-alias"]\n'
 
 
 def test_aliases_list_yaml(setup, monkeypatch, capsys):
@@ -87,7 +87,7 @@ def test_aliases_list_yaml(setup, monkeypatch, capsys):
                                                              "args": (),
                                                              "ret": ["first-alias", "second-alias"]}])
     assert main() == 0
-    assert capsys.readouterr().out == "[first-alias, second-alias]\n"
+    assert capsys.readouterr()[0] == "[first-alias, second-alias]\n"
 
 
 def test_aliases_show(setup, monkeypatch, capsys):
@@ -98,7 +98,7 @@ def test_aliases_show(setup, monkeypatch, capsys):
                                                              "args": ("my_alias", ),
                                                              "ret": {"name": "my_alias", "device_types": ["qemu", "kvm"]}}])
     assert main() == 0
-    assert capsys.readouterr().out == "name        : my_alias\ndevice-types:\n* qemu\n* kvm\n"
+    assert capsys.readouterr()[0] == "name        : my_alias\ndevice-types:\n* qemu\n* kvm\n"
 
 
 def test_aliases_show_json(setup, monkeypatch, capsys):
@@ -109,7 +109,7 @@ def test_aliases_show_json(setup, monkeypatch, capsys):
                                                              "args": ("my_alias", ),
                                                              "ret": {"name": "my_alias", "device_types": ["qemu", "kvm"]}}])
     assert main() == 0
-    assert json.loads(capsys.readouterr().out) == {"name": "my_alias", "device_types": ["qemu", "kvm"]}
+    assert json.loads(capsys.readouterr()[0]) == {"name": "my_alias", "device_types": ["qemu", "kvm"]}
 
 
 def test_aliases_show_yaml(setup, monkeypatch, capsys):
@@ -120,4 +120,4 @@ def test_aliases_show_yaml(setup, monkeypatch, capsys):
                                                              "args": ("my_alias", ),
                                                              "ret": {"name": "my_alias", "device_types": ["qemu", "kvm"]}}])
     assert main() == 0
-    assert capsys.readouterr().out == "device_types: [qemu, kvm]\nname: my_alias\n"
+    assert capsys.readouterr()[0] == "device_types: [qemu, kvm]\nname: my_alias\n"

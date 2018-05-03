@@ -30,18 +30,18 @@ def test_lavacli_version(setup, monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["lavacli", "--version"])
 
     assert main() == 0
-    assert capsys.readouterr().out == "lavacli %s\n" % __version__
+    assert capsys.readouterr()[0] == "lavacli %s\n" % __version__
 
 
 def test_lavacli_missing_arguments(setup, monkeypatch, capsys):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "--help"])
     assert main() == 0
-    help_out = capsys.readouterr().out
+    help_out = capsys.readouterr()[0]
 
     monkeypatch.setattr(sys, "argv", ["lavacli"])
     assert main() == 1
-    assert capsys.readouterr().out == help_out
+    assert capsys.readouterr()[0] == help_out
 
 
 def test_lavacli_wrong_identity(setup, monkeypatch, capsys):
@@ -49,4 +49,4 @@ def test_lavacli_wrong_identity(setup, monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["lavacli", "-i", "bla", "devices" "list"])
 
     assert main() == 1
-    assert capsys.readouterr().out == "Unknown identity 'bla'\n"
+    assert capsys.readouterr()[0] == "Unknown identity 'bla'\n"

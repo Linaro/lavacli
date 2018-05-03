@@ -34,7 +34,7 @@ def test_results_job(setup, monkeypatch, capsys):
                                                              "ret": yaml.dump([{"suite": "lava", "name": "validate", "result": "pass"},
                                                                                {"suite": "lava", "name": "job", "result": "fail"}])}])
     assert main() == 0
-    assert capsys.readouterr().out == """Results:
+    assert capsys.readouterr()[0] == """Results:
 * lava.validate [pass]
 * lava.job [fail]
 """
@@ -51,7 +51,7 @@ def test_results_job_isatty(setup, monkeypatch, capsys):
                                                                                {"suite": "lava", "name": "boot", "result": "skip"},
                                                                                {"suite": "lava", "name": "job", "result": "fail"}])}])
     assert main() == 0
-    assert capsys.readouterr().out == """Results:
+    assert capsys.readouterr()[0] == """Results:
 * lava.validate [\033[1;32mpass\033[0m]
 * lava.boot [skip]
 * lava.job [\033[1;31mfail\033[0m]
@@ -67,7 +67,7 @@ def test_results_job_json(setup, monkeypatch, capsys):
                                                              "ret": yaml.dump([{"suite": "lava", "name": "validate", "result": "pass"},
                                                                                {"suite": "lava", "name": "job", "result": "fail"}])}])
     assert main() == 0
-    assert json.loads(capsys.readouterr().out) == [{"name": "validate", "result": "pass", "suite": "lava"},
+    assert json.loads(capsys.readouterr()[0]) == [{"name": "validate", "result": "pass", "suite": "lava"},
                                                    {"name": "job", "result": "fail", "suite": "lava"}]
 
 
@@ -80,7 +80,7 @@ def test_results_job_yaml(setup, monkeypatch, capsys):
                                                              "ret": yaml.dump([{"suite": "lava", "name": "validate", "result": "pass"},
                                                                                {"suite": "lava", "name": "job", "result": "fail"}])}])
     assert main() == 0
-    assert capsys.readouterr().out == """- {name: validate, result: pass, suite: lava}
+    assert capsys.readouterr()[0] == """- {name: validate, result: pass, suite: lava}
 - {name: job, result: fail, suite: lava}
 """
 
@@ -94,7 +94,7 @@ def test_results_suite(setup, monkeypatch, capsys):
                                                              "ret": yaml.dump([{"suite": "lava", "name": "validate", "result": "pass"},
                                                                                {"suite": "lava", "name": "job", "result": "fail"}])}])
     assert main() == 0
-    assert capsys.readouterr().out == """Results:
+    assert capsys.readouterr()[0] == """Results:
 * lava.validate [pass]
 * lava.job [fail]
 """
@@ -109,7 +109,7 @@ def test_results_suite_json(setup, monkeypatch, capsys):
                                                              "ret": yaml.dump([{"suite": "lava", "name": "validate", "result": "pass"},
                                                                                {"suite": "lava", "name": "job", "result": "fail"}])}])
     assert main() == 0
-    assert json.loads(capsys.readouterr().out) == [{"name": "validate", "result": "pass", "suite": "lava"},
+    assert json.loads(capsys.readouterr()[0]) == [{"name": "validate", "result": "pass", "suite": "lava"},
                                                    {"name": "job", "result": "fail", "suite": "lava"}]
 
 
@@ -122,7 +122,7 @@ def test_results_suite_yaml(setup, monkeypatch, capsys):
                                                              "ret": yaml.dump([{"suite": "lava", "name": "validate", "result": "pass"},
                                                                                {"suite": "lava", "name": "job", "result": "fail"}])}])
     assert main() == 0
-    assert capsys.readouterr().out == """- {name: validate, result: pass, suite: lava}
+    assert capsys.readouterr()[0] == """- {name: validate, result: pass, suite: lava}
 - {name: job, result: fail, suite: lava}
 """
 
@@ -135,7 +135,7 @@ def test_results_case(setup, monkeypatch, capsys):
                                                              "args": ("1234", "lava", "validate"),
                                                              "ret": yaml.dump([{"suite": "lava", "name": "validate", "result": "pass"}])}])
     assert main() == 0
-    assert capsys.readouterr().out == "pass\n"
+    assert capsys.readouterr()[0] == "pass\n"
 
 
 def test_results_case_isatty_pass(setup, monkeypatch, capsys):
@@ -147,7 +147,7 @@ def test_results_case_isatty_pass(setup, monkeypatch, capsys):
                                                              "args": ("1234", "lava", "validate"),
                                                              "ret": yaml.dump([{"suite": "lava", "name": "validate", "result": "pass"}])}])
     assert main() == 0
-    assert capsys.readouterr().out == "\033[1;32mpass\033[0m\n"
+    assert capsys.readouterr()[0] == "\033[1;32mpass\033[0m\n"
 
 
 def test_results_case_isatty_fail(setup, monkeypatch, capsys):
@@ -159,7 +159,7 @@ def test_results_case_isatty_fail(setup, monkeypatch, capsys):
                                                              "args": ("1234", "lava", "validate"),
                                                              "ret": yaml.dump([{"suite": "lava", "name": "validate", "result": "fail"}])}])
     assert main() == 0
-    assert capsys.readouterr().out == "\033[1;31mfail\033[0m\n"
+    assert capsys.readouterr()[0] == "\033[1;31mfail\033[0m\n"
 
 
 def test_results_case_isatty_skip(setup, monkeypatch, capsys):
@@ -171,7 +171,7 @@ def test_results_case_isatty_skip(setup, monkeypatch, capsys):
                                                              "args": ("1234", "lava", "validate"),
                                                              "ret": yaml.dump([{"suite": "lava", "name": "validate", "result": "skip"}])}])
     assert main() == 0
-    assert capsys.readouterr().out == "skip\n"
+    assert capsys.readouterr()[0] == "skip\n"
 
 
 
@@ -184,7 +184,7 @@ def test_results_case_1(setup, monkeypatch, capsys):
                                                              "ret": yaml.dump([{"suite": "lava", "name": "validate", "result": "pass"},
                                                                                {"suite": "lava", "name": "validate", "result": "fail"}])}])
     assert main() == 0
-    assert capsys.readouterr().out == "pass\nfail\n"
+    assert capsys.readouterr()[0] == "pass\nfail\n"
 
 
 def test_results_case_json(setup, monkeypatch, capsys):
@@ -195,7 +195,7 @@ def test_results_case_json(setup, monkeypatch, capsys):
                                                              "args": ("1234", "lava", "validate"),
                                                              "ret": yaml.dump([{"suite": "lava", "name": "validate", "result": "pass"}])}])
     assert main() == 0
-    assert json.loads(capsys.readouterr().out) == [{"name": "validate", "result": "pass", "suite": "lava"}]
+    assert json.loads(capsys.readouterr()[0]) == [{"name": "validate", "result": "pass", "suite": "lava"}]
 
 
 def test_results_case_yaml(setup, monkeypatch, capsys):
@@ -206,4 +206,4 @@ def test_results_case_yaml(setup, monkeypatch, capsys):
                                                              "args": ("1234", "lava", "validate"),
                                                              "ret": yaml.dump([{"suite": "lava", "name": "validate", "result": "pass"}])}])
     assert main() == 0
-    assert capsys.readouterr().out == '- {name: validate, result: pass, suite: lava}\n'
+    assert capsys.readouterr()[0] == '- {name: validate, result: pass, suite: lava}\n'
