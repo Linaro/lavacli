@@ -158,19 +158,19 @@ def handle_config(proxy, options, _):
     dest.mkdir(mode=0o755, exist_ok=True)
 
     # Save the files
-    with open(dest / "definition.yaml", "w") as f_out:
+    with open(str(dest / "definition.yaml"), "w") as f_out:
         f_out.write(definition)
     if device is not None:
-        with open(dest / "device.yaml", "w") as f_out:
+        with open(str(dest / "device.yaml"), "w") as f_out:
             f_out.write(device)
     if dispatcher is not None:
-        with open(dest / "dispatcher.yaml", "w") as f_out:
+        with open(str(dest / "dispatcher.yaml"), "w") as f_out:
             f_out.write(dispatcher)
     if env is not None:
-        with open(dest / "env.yaml", "w") as f_out:
+        with open(str(dest / "env.yaml"), "w") as f_out:
             f_out.write(env)
     if env_dut is not None:
-        with open(dest / "env.dut.yaml", "w") as f_out:
+        with open(str(dest / "env.dut.yaml"), "w") as f_out:
             f_out.write(env_dut)
     return 0
 
