@@ -111,7 +111,7 @@ def test_events_listen_config_2(setup, monkeypatch, capsys, tmpdir):
     monkeypatch.setattr(sys, "argv", ["lavacli", "events", "listen"])
     monkeypatch.setattr(zmq, "Context", lambda : DummyContext())
     monkeypatch.setattr(DummySocket, "url", "tcp://localhost:789")
-    with open(tmpdir / "lavacli.yaml", "w") as f_conf:
+    with open(str(tmpdir / "lavacli.yaml"), "w") as f_conf:
         f_conf.write("default:\n  username: admin\n  token: 12345\n  uri: https://localhost:456/RPC2\n  events:\n    uri: tcp://localhost:789\n")
     monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version}])
     assert main() == 1

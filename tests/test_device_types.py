@@ -125,7 +125,7 @@ def test_dt_hc_get_before_2018_4(setup, monkeypatch, capsys):
                                                              "ret": []}])
     with pytest.raises(SystemExit):
         main()
-    assert capsys.readouterr().err == """usage: lavacli device-types [-h] {add,aliases,list,show,template,update} ...
+    assert capsys.readouterr()[1] == """usage: lavacli device-types [-h] {add,aliases,list,show,template,update} ...
 lavacli device-types: error: argument sub_sub_command: invalid choice: 'health-check' (choose from 'add', 'aliases', 'list', 'show', 'template', 'update')
 """
 
@@ -139,7 +139,7 @@ def test_dt_hc_set_before_2018_4(setup, monkeypatch, capsys):
                                                              "ret": []}])
     with pytest.raises(SystemExit):
         main()
-    assert capsys.readouterr().err == """usage: lavacli device-types [-h] {add,aliases,list,show,template,update} ...
+    assert capsys.readouterr()[1] == """usage: lavacli device-types [-h] {add,aliases,list,show,template,update} ...
 lavacli device-types: error: argument sub_sub_command: invalid choice: 'health-check' (choose from 'add', 'aliases', 'list', 'show', 'template', 'update')
 """
 
