@@ -32,7 +32,7 @@ def test_identities_add(setup, monkeypatch, capsys, tmpdir):
 
     with open(str(tmpdir / "lavacli.yaml")) as f_in:
         data = yaml.load(f_in)
-        assert list(data.keys()) == ["default", "v.l.o"]
+        assert set(data.keys()) == set(["default", "v.l.o"])
         assert data["default"] == {"uri": "https://lava.example.com/RPC2"}
         assert data["v.l.o"] == {"uri": "https://validation.linaro.org/RPC2"}
 
@@ -49,7 +49,7 @@ def test_identities_add_1(setup, monkeypatch, capsys, tmpdir):
 
     with open(str(tmpdir / "lavacli.yaml")) as f_in:
         data = yaml.load(f_in)
-        assert list(data.keys()) == ["default", "v.l.o"]
+        assert set(data.keys()) == set(["default", "v.l.o"])
         assert data["default"] == {"uri": "https://lava.example.com/RPC2"}
         assert data["v.l.o"] == {"uri": "https://validation.linaro.org/RPC2",
                                  "proxy": "http://proxy:3128",
@@ -66,7 +66,7 @@ def test_identities_add_empty_config(setup, monkeypatch, capsys, tmpdir):
 
     with open(str(tmpdir / "lavacli.yaml")) as f_in:
         data = yaml.load(f_in)
-        assert list(data.keys()) == ["v.l.o"]
+        assert set(data.keys()) == set(["v.l.o"])
         assert data["v.l.o"] == {"uri": "https://validation.linaro.org/RPC2"}
 
 
@@ -127,7 +127,7 @@ def test_identities_list_1(setup, monkeypatch, capsys, tmpdir):
 
     with open(str(tmpdir / "lavacli.yaml")) as f_in:
         data = yaml.load(f_in)
-        assert list(data.keys()) == ["default", "v.l.o"]
+        assert set(data.keys()) == set(["default", "v.l.o"])
         assert data["default"] == {"uri": "https://lava.example.com/RPC2"}
         assert data["v.l.o"] == {"uri": "https://validation.linaro.org/RPC2"}
 

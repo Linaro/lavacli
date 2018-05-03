@@ -17,6 +17,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
+import json
 import sys
 import xmlrpc.client
 
@@ -108,7 +109,7 @@ def test_aliases_show_json(setup, monkeypatch, capsys):
                                                              "args": ("my_alias", ),
                                                              "ret": {"name": "my_alias", "device_types": ["qemu", "kvm"]}}])
     assert main() == 0
-    assert capsys.readouterr().out == '{"name": "my_alias", "device_types": ["qemu", "kvm"]}\n'
+    assert json.loads(capsys.readouterr().out) == {"name": "my_alias", "device_types": ["qemu", "kvm"]}
 
 
 def test_aliases_show_yaml(setup, monkeypatch, capsys):
