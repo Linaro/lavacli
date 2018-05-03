@@ -17,6 +17,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
+import json
 import sys
 import xmlrpc.client
 
@@ -67,7 +68,8 @@ def test_tags_list_json(setup, monkeypatch, capsys):
                                                              "args": (),
                                                              "ret": [{"name": "hdd", "description": "drive attached"}, {"name": "tag1", "description": None}]}])
     assert main() == 0
-    assert capsys.readouterr().out == '[{"name": "hdd", "description": "drive attached"}, {"name": "tag1", "description": null}]\n'
+    assert json.loads(capsys.readouterr().out) == [{"name": "hdd", "description": "drive attached"},
+                                                   {"name": "tag1", "description": None}]
 
 
 def test_tags_list_yaml(setup, monkeypatch, capsys):
@@ -107,7 +109,7 @@ def test_tags_show_json(setup, monkeypatch, capsys):
                                                              "args": ("hdd", ),
                                                              "ret": {"name": "hdd", "description": "drive attached", "devices": ["aemu01", "bbb-01"]}}])
     assert main() == 0
-    assert capsys.readouterr().out == '{"name": "hdd", "description": "drive attached", "devices": ["aemu01", "bbb-01"]}\n'
+    assert json.loads(capsys.readouterr().out) == {"name": "hdd", "description": "drive attached", "devices": ["aemu01", "bbb-01"]}
 
 
 def test_tags_show_yaml(setup, monkeypatch, capsys):

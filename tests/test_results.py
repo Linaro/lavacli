@@ -17,6 +17,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
+import json
 import sys
 import xmlrpc.client
 import yaml
@@ -66,7 +67,8 @@ def test_results_job_json(setup, monkeypatch, capsys):
                                                              "ret": yaml.dump([{"suite": "lava", "name": "validate", "result": "pass"},
                                                                                {"suite": "lava", "name": "job", "result": "fail"}])}])
     assert main() == 0
-    assert capsys.readouterr().out == '[{"name": "validate", "result": "pass", "suite": "lava"}, {"name": "job", "result": "fail", "suite": "lava"}]\n'
+    assert json.loads(capsys.readouterr().out) == [{"name": "validate", "result": "pass", "suite": "lava"},
+                                                   {"name": "job", "result": "fail", "suite": "lava"}]
 
 
 def test_results_job_yaml(setup, monkeypatch, capsys):
@@ -107,7 +109,8 @@ def test_results_suite_json(setup, monkeypatch, capsys):
                                                              "ret": yaml.dump([{"suite": "lava", "name": "validate", "result": "pass"},
                                                                                {"suite": "lava", "name": "job", "result": "fail"}])}])
     assert main() == 0
-    assert capsys.readouterr().out == '[{"name": "validate", "result": "pass", "suite": "lava"}, {"name": "job", "result": "fail", "suite": "lava"}]\n'
+    assert json.loads(capsys.readouterr().out) == [{"name": "validate", "result": "pass", "suite": "lava"},
+                                                   {"name": "job", "result": "fail", "suite": "lava"}]
 
 
 def test_results_suite_yaml(setup, monkeypatch, capsys):
@@ -192,7 +195,7 @@ def test_results_case_json(setup, monkeypatch, capsys):
                                                              "args": ("1234", "lava", "validate"),
                                                              "ret": yaml.dump([{"suite": "lava", "name": "validate", "result": "pass"}])}])
     assert main() == 0
-    assert capsys.readouterr().out == '[{"name": "validate", "result": "pass", "suite": "lava"}]\n'
+    assert json.loads(capsys.readouterr().out) == [{"name": "validate", "result": "pass", "suite": "lava"}]
 
 
 def test_results_case_yaml(setup, monkeypatch, capsys):

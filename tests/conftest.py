@@ -48,6 +48,6 @@ class RecordingProxyFactory(object):
 @pytest.fixture
 def setup(monkeypatch, tmpdir):
     monkeypatch.setenv("XDG_CONFIG_HOME", tmpdir)
-    with open(tmpdir / "lavacli.yaml", "w") as f_conf:
+    with open(str(tmpdir / "lavacli.yaml"), "w") as f_conf:
         f_conf.write(yaml.dump({"default": {"uri": "https://lava.example.com/RPC2"}}))
     monkeypatch.setattr(xmlrpc.client, "ServerProxy", RecordingProxyFactory(None))

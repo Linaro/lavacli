@@ -17,6 +17,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
+import json
 import sys
 import time
 import xmlrpc.client
@@ -192,7 +193,7 @@ def test_devices_dict_get_jinja2_field_missing(setup, monkeypatch, capsys):
 
 def test_devices_dict_set(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
-    with open(tmpdir / "dict.jinja2", "w") as f_conf:
+    with open(str(tmpdir / "dict.jinja2"), "w") as f_conf:
         f_conf.write("{% set exclusive = True %}")
     monkeypatch.setattr(sys, "argv", ["lavacli", "devices", "dict", "set", "qemu01", str(tmpdir / "dict.jinja2")])
     monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
@@ -205,7 +206,7 @@ def test_devices_dict_set(setup, monkeypatch, capsys, tmpdir):
 
 def test_devices_dict_set_error(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
-    with open(tmpdir / "dict.jinja2", "w") as f_conf:
+    with open(str(tmpdir / "dict.jinja2"), "w") as f_conf:
         f_conf.write("{% set exclusive = True %}")
     monkeypatch.setattr(sys, "argv", ["lavacli", "devices", "dict", "set", "qemu01", str(tmpdir / "dict.jinja2")])
     monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
@@ -243,7 +244,9 @@ def test_devices_list_json(setup, monkeypatch, capsys):
                                                                      {"hostname": "qemu02", "type": "qemu", "health": "Good", "state": "Running", "current_job": 1234, "pipeline": True},
                                                                      {"hostname": "bbb01", "type": "bbb", "health": "Maintenance", "state": "Idle", "current_job": None, "pipeline": True}]}])
     assert main() == 0
-    assert capsys.readouterr().out == '[{"hostname": "qemu01", "type": "qemu", "health": "Good", "state": "Idle", "current_job": null, "pipeline": true}, {"hostname": "qemu02", "type": "qemu", "health": "Good", "state": "Running", "current_job": 1234, "pipeline": true}, {"hostname": "bbb01", "type": "bbb", "health": "Maintenance", "state": "Idle", "current_job": null, "pipeline": true}]\n'
+    assert json.loads(capsys.readouterr().out) == [{"hostname": "qemu01", "type": "qemu", "health": "Good", "state": "Idle", "current_job": None, "pipeline": True},
+                                                   {"hostname": "qemu02", "type": "qemu", "health": "Good", "state": "Running", "current_job": 1234, "pipeline": True},
+                                                   {"hostname": "bbb01", "type": "bbb", "health": "Maintenance", "state": "Idle", "current_job": None, "pipeline": True}]
 
 
 def test_devices_list_yaml(setup, monkeypatch, capsys):
@@ -454,7 +457,10 @@ def test_devices_show_json(setup, monkeypatch, capsys):
                                                                      "current_job": None,
                                                                      "tags": ["a", "b"]}}])
     assert main() == 0
-    assert capsys.readouterr().out == '{"hostname": "qemu01", "device_type": "qemu", "health": "Good", "state": "Idle", "health_job": true, "description": null, "public": true, "pipeline": true, "has_device_dict": true, "worker": "worker01", "user": null, "group": "group01", "current_job": null, "tags": ["a", "b"]}\n'
+    assert json.loads(capsys.readouterr().out) == {"hostname": "qemu01", "device_type": "qemu", "health": "Good", "state": "Idle",
+                                                   "health_job": True, "description": None, "public": True, "pipeline": True,
+                                                   "has_device_dict": True, "worker": "worker01", "user": None, "group": "group01",
+                                                   "current_job": None, "tags": ["a", "b"]}
 
 
 def test_devices_show_yaml(setup, monkeypatch, capsys):

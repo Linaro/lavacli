@@ -17,6 +17,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
+import json
 import sys
 import time
 import xmlrpc.client
@@ -45,15 +46,15 @@ def test_jobs_config(setup, monkeypatch, capsys, tmpdir):
                                                              "ret": ["definition", "device", "dispatcher", "env", "env.dut"]}])
     assert main() == 0
     assert capsys.readouterr().out == ""
-    with open(tmpdir / "definition.yaml") as f_in:
+    with open(str(tmpdir / "definition.yaml")) as f_in:
         assert f_in.read() == "definition"
-    with open(tmpdir / "device.yaml") as f_in:
+    with open(str(tmpdir / "device.yaml")) as f_in:
         assert f_in.read() == "device"
-    with open(tmpdir / "dispatcher.yaml") as f_in:
+    with open(str(tmpdir / "dispatcher.yaml")) as f_in:
         assert f_in.read() == "dispatcher"
-    with open(tmpdir / "env.yaml") as f_in:
+    with open(str(tmpdir / "env.yaml")) as f_in:
         assert f_in.read() == "env"
-    with open(tmpdir / "env.dut.yaml") as f_in:
+    with open(str(tmpdir / "env.dut.yaml")) as f_in:
         assert f_in.read() == "env.dut"
 
 
@@ -136,7 +137,10 @@ def test_jobs_list_json(setup, monkeypatch, capsys):
                                                                      {"id": "14", "description": "health", "device_type": "docker", "health": "Canceled", "state": "Finished", "submitter": "lava-health"},
                                                                      {"id": "12", "description": "something", "device_type": "", "health": "Unknown", "state": "Running", "submitter": "admin"}]}])
     assert main() == 0
-    assert capsys.readouterr().out == '[{"id": "16", "description": "hello", "device_type": "bbb", "health": "Complete", "state": "Rinished", "submitter": "lava"}, {"id": "15", "description": "world", "device_type": "qemu", "health": "Incomplete", "state": "Finished", "submitter": "lab"}, {"id": "14", "description": "health", "device_type": "docker", "health": "Canceled", "state": "Finished", "submitter": "lava-health"}, {"id": "12", "description": "something", "device_type": "", "health": "Unknown", "state": "Running", "submitter": "admin"}]\n'
+    assert json.loads(capsys.readouterr().out) == [{"id": "16", "description": "hello", "device_type": "bbb", "health": "Complete", "state": "Rinished", "submitter": "lava"},
+                                                   {"id": "15", "description": "world", "device_type": "qemu", "health": "Incomplete", "state": "Finished", "submitter": "lab"},
+                                                   {"id": "14", "description": "health", "device_type": "docker", "health": "Canceled", "state": "Finished", "submitter": "lava-health"},
+                                                   {"id": "12", "description": "something", "device_type": "", "health": "Unknown", "state": "Running", "submitter": "admin"}]
 
 
 def test_jobs_list_yaml(setup, monkeypatch, capsys):
@@ -475,7 +479,7 @@ def test_jobs_run(setup, monkeypatch, capsys, tmpdir):
 
     def sleep(duration):
         assert duration == 5
-    with open(tmpdir / "job.yaml", "w") as f_out:
+    with open(str(tmpdir / "job.yaml"), "w") as f_out:
         f_out.write("job definition")
     monkeypatch.setattr(time, "sleep", sleep)
     monkeypatch.setattr(sys, "argv", ["lavacli", "jobs", "run", str(tmpdir / "job.yaml")])
@@ -657,7 +661,9 @@ def test_jobs_show_json(setup, monkeypatch, capsys):
                                                                      "visibility": "Publicly visible",
                                                                      "failure_comment": None}}])
     assert main() == 0
-    assert capsys.readouterr().out == '{"id": "789", "description": "desc", "device": "qemu01", "device_type": "qemu", "health_check": false, "pipeline": true, "health": "Complete", "state": "Finished", "submitter": "lava-admin", "submit_time": "20180128T01:01:01", "start_time": "20180128T01:01:01", "end_time": "20180128T01:01:01", "tags": [], "visibility": "Publicly visible", "failure_comment": null}\n'
+    assert json.loads(capsys.readouterr().out) == {"id": "789", "description": "desc", "device": "qemu01", "device_type": "qemu", "health_check": False,
+                                                   "pipeline": True, "health": "Complete", "state": "Finished", "submitter": "lava-admin", "submit_time": "20180128T01:01:01",
+                                                   "start_time": "20180128T01:01:01", "end_time": "20180128T01:01:01", "tags": [], "visibility": "Publicly visible", "failure_comment": None}
 
 
 def test_jobs_show_yaml(setup, monkeypatch, capsys):
@@ -703,7 +709,7 @@ visibility: Publicly visible
 
 def test_jobs_submit(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
-    with open(tmpdir / "job.yaml", "w") as f_out:
+    with open(str(tmpdir / "job.yaml"), "w") as f_out:
         f_out.write("job definition as yaml")
     monkeypatch.setattr(sys, "argv", ["lavacli", "jobs", "submit", str(tmpdir / "job.yaml")])
     monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
@@ -716,7 +722,7 @@ def test_jobs_submit(setup, monkeypatch, capsys, tmpdir):
 
 def test_jobs_submit_url(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
-    with open(tmpdir / "job.yaml", "w") as f_out:
+    with open(str(tmpdir / "job.yaml"), "w") as f_out:
         f_out.write("job definition as yaml")
     monkeypatch.setattr(sys, "argv", ["lavacli", "--uri", "https://localhost:8000/RPC2", "jobs", "submit", str(tmpdir / "job.yaml"), "--url"])
     monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
@@ -729,7 +735,7 @@ def test_jobs_submit_url(setup, monkeypatch, capsys, tmpdir):
 
 def test_jobs_submit_url_identity_default(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
-    with open(tmpdir / "job.yaml", "w") as f_out:
+    with open(str(tmpdir / "job.yaml"), "w") as f_out:
         f_out.write("job definition as yaml")
     monkeypatch.setattr(sys, "argv", ["lavacli", "jobs", "submit", str(tmpdir / "job.yaml"), "--url"])
     monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
@@ -742,9 +748,9 @@ def test_jobs_submit_url_identity_default(setup, monkeypatch, capsys, tmpdir):
 
 def test_jobs_submit_url_identity_admin(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
-    with open(tmpdir / "job.yaml", "w") as f_out:
+    with open(str(tmpdir / "job.yaml"), "w") as f_out:
         f_out.write("job definition as yaml")
-    with open(tmpdir / "lavacli.yaml", "w") as f_conf:
+    with open(str(tmpdir / "lavacli.yaml"), "w") as f_conf:
         f_conf.write(yaml.dump({"default": {"uri": "https://lava.example.com/RPC2"},
                                 "admin": {"uri": "https://localhost:8001/RPC2"}}))
     monkeypatch.setattr(sys, "argv", ["lavacli", "-i", "admin", "jobs", "submit", str(tmpdir / "job.yaml"), "--url"])
@@ -758,11 +764,11 @@ def test_jobs_submit_url_identity_admin(setup, monkeypatch, capsys, tmpdir):
 
 def test_jobs_submit_multiple(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
-    with open(tmpdir / "job1.yaml", "w") as f_out:
+    with open(str(tmpdir / "job1.yaml"), "w") as f_out:
         f_out.write("first job definition as yaml")
-    with open(tmpdir / "job2.yaml", "w") as f_out:
+    with open(str(tmpdir / "job2.yaml"), "w") as f_out:
         f_out.write("second job definition as yaml")
-    with open(tmpdir / "job3.yaml", "w") as f_out:
+    with open(str(tmpdir / "job3.yaml"), "w") as f_out:
         f_out.write("third job definition as yaml")
     monkeypatch.setattr(sys, "argv", ["lavacli", "jobs", "submit", str(tmpdir / "job1.yaml"), str(tmpdir / "job2.yaml"), str(tmpdir / "job3.yaml")])
     monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
@@ -781,7 +787,7 @@ def test_jobs_submit_multiple(setup, monkeypatch, capsys, tmpdir):
 
 def test_jobs_submit_multinode(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
-    with open(tmpdir / "job.yaml", "w") as f_out:
+    with open(str(tmpdir / "job.yaml"), "w") as f_out:
         f_out.write("job definition as yaml")
     monkeypatch.setattr(sys, "argv", ["lavacli", "jobs", "submit", str(tmpdir / "job.yaml")])
     monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
@@ -794,7 +800,7 @@ def test_jobs_submit_multinode(setup, monkeypatch, capsys, tmpdir):
 
 def test_jobs_submit_multinode_url(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
-    with open(tmpdir / "job.yaml", "w") as f_out:
+    with open(str(tmpdir / "job.yaml"), "w") as f_out:
         f_out.write("job definition as yaml")
     monkeypatch.setattr(sys, "argv", ["lavacli", "--uri", "https://localhost:8000/RPC2", "jobs", "submit", str(tmpdir / "job.yaml"), "--url"])
     monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},

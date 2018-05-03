@@ -17,6 +17,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
+import json
 import sys
 import time
 import xmlrpc.client
@@ -60,7 +61,7 @@ def test_workers_config_get(setup, monkeypatch, capsys):
 
 def test_workers_config_set(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
-    with open(tmpdir / "config.yaml", "w") as f_conf:
+    with open(str(tmpdir / "config.yaml"), "w") as f_conf:
         f_conf.write("config content")
     monkeypatch.setattr(sys, "argv", ["lavacli", "workers", "config", "set", "worker01", str(tmpdir / "config.yaml")])
     monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
@@ -73,7 +74,7 @@ def test_workers_config_set(setup, monkeypatch, capsys, tmpdir):
 
 def test_workers_config_set_error(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
-    with open(tmpdir / "config.yaml", "w") as f_conf:
+    with open(str(tmpdir / "config.yaml"), "w") as f_conf:
         f_conf.write("config content")
     monkeypatch.setattr(sys, "argv", ["lavacli", "workers", "config", "set", "worker01", str(tmpdir / "config.yaml")])
     monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
@@ -307,7 +308,9 @@ def test_workers_show_json(setup, monkeypatch, capsys):
                                                                      "devices": ["qemu01", "bbb-01"],
                                                                      "last_ping": last_ping}}])
     assert main() == 0
-    assert capsys.readouterr().out == '{"hostname": "worker01", "description": null, "state": "Idle", "health": "Active", "devices": ["qemu01", "bbb-01"], "last_ping": "20180128T01:01:01"}\n'
+    assert json.loads(capsys.readouterr().out) == {"hostname": "worker01", "description": None,
+                                                   "state": "Idle", "health": "Active",
+                                                   "devices": ["qemu01", "bbb-01"], "last_ping": "20180128T01:01:01"}
 
 
 def test_workers_show_yaml(setup, monkeypatch, capsys):

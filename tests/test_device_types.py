@@ -17,6 +17,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
+import json
 import pytest
 import sys
 import xmlrpc.client
@@ -156,7 +157,7 @@ def test_dt_hc_get_after_2018_4(setup, monkeypatch, capsys):
 
 def test_dt_hc_set_after_2018_4(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
-    with open(tmpdir / "hc.yaml", "w") as f_hc:
+    with open(str(tmpdir / "hc.yaml"), "w") as f_hc:
         f_hc.write("definition")
     monkeypatch.setattr(sys, "argv", ["lavacli", "device-types", "health-check", "set", "mydt", str(tmpdir / "hc.yaml")])
     monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
@@ -200,7 +201,8 @@ def test_dt_list_json(setup, monkeypatch, capsys):
                                                              "ret": [{"name": "bbb", "devices": 0, "installed": True, "template": True},
                                                                      {"name": "qemu", "devices": 3, "installed": True, "template": True}]}])
     assert main() == 0
-    assert capsys.readouterr().out == '[{"name": "bbb", "devices": 0, "installed": true, "template": true}, {"name": "qemu", "devices": 3, "installed": true, "template": true}]\n'
+    assert json.loads(capsys.readouterr().out) == [{"name": "bbb", "devices": 0, "installed": True, "template": True},
+                                                    {"name": "qemu", "devices": 3, "installed": True, "template": True}]
 
 
 def test_dt_list_yaml(setup, monkeypatch, capsys):
@@ -249,7 +251,8 @@ def test_dt_show_json(setup, monkeypatch, capsys):
                                                                      "health_disabled": False, "aliases": ["kvm"],
                                                                      "devices": ["qemu01", "qemu02"]}}])
     assert main() == 0
-    assert capsys.readouterr().out == '{"name": "qemu", "description": null, "display": true, "owners_only": false, "health_disabled": false, "aliases": ["kvm"], "devices": ["qemu01", "qemu02"]}\n'
+    assert json.loads(capsys.readouterr().out) == {"name": "qemu", "description": None, "display": True, "owners_only": False,
+                                                   "health_disabled": False, "aliases": ["kvm"], "devices": ["qemu01", "qemu02"]}
 
 
 def test_dt_show_yaml(setup, monkeypatch, capsys):
@@ -286,7 +289,7 @@ def test_dt_template_get(setup, monkeypatch, capsys):
 
 def test_dt_template_set(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
-    with open(tmpdir / "template.jinja2", "w") as f_hc:
+    with open(str(tmpdir / "template.jinja2"), "w") as f_hc:
         f_hc.write("template definition")
     monkeypatch.setattr(sys, "argv", ["lavacli", "device-types", "template", "set", "bbb", str(tmpdir / "template.jinja2")])
     monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
