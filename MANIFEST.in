@@ -1,2 +1,3 @@
 include doc/*
 include share/lavacli.yaml
+include tests/*
