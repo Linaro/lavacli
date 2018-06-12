@@ -144,6 +144,8 @@ def handle_listen(proxy, options, config):
                                              data["status"], data["description"])
         elif topic_end == "worker":
             msg = "[%s] state=%s health=%s" % (data["hostname"], data["state"], data["health"])
+        elif topic_end == "event":
+            msg = "[%s] message=%s" % (data["job"], data["message"])
         print("\033[1;30m%s\033[0m \033[1;37m%s\033[0m \033[32m%s\033[0m - %s" % (dt, topic, username, msg))
 
 

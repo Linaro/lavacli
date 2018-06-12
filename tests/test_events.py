@@ -53,7 +53,8 @@ def test_events_listen(setup, monkeypatch, capsys, tmpdir):
                         ("v.l.o.device", "uuid", "2018-01-29", "lava-health", json.dumps({"device": "bbb-01", "device_type": "bbb", "state": "Running", "health": "Good", "job": "1234"})),
                         ("v.l.o.testjob", "uuid", "2018-01-30", "lava-health", json.dumps({"job": "1234", "device": "bbb-01", "state": "Running", "health": "Unknown", "description": "a nice job"})),
                         ("invalid message"),
-                        ("v.l.o.worker", "uuid", "2018-01-31", "admin", json.dumps({"hostname": "worker-01", "state": "Active", "health": "Maintenance"}))]
+                        ("v.l.o.worker", "uuid", "2018-01-31", "admin", json.dumps({"hostname": "worker-01", "state": "Active", "health": "Maintenance"})),
+                        ("v.l.o.event", "uuid", "2018-01-31", "lavaserver", json.dumps({"message": "hello from the job", "job": "1245"}))]
     monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
                                                             {"request": "scheduler.get_publisher_event_socket",
                                                              "args": (),
@@ -65,6 +66,7 @@ def test_events_listen(setup, monkeypatch, capsys, tmpdir):
 \033[1;30m2018-01-30\033[0m \033[1;37mv.l.o.testjob\033[0m \033[32mlava-health\033[0m - [1234] <bbb-01> state=Running health=Unknown (a nice job)
 Invalid message: invalid message
 \033[1;30m2018-01-31\033[0m \033[1;37mv.l.o.worker\033[0m \033[32madmin\033[0m - [worker-01] state=Active health=Maintenance
+\033[1;30m2018-01-31\033[0m \033[1;37mv.l.o.event\033[0m \033[32mlavaserver\033[0m - [1245] message=hello from the job
 Unknown error when connecting to 'https://lava.example.com/RPC2': pop from empty list
 """
 
