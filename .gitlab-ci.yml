@@ -1,0 +1,117 @@
+stages:
+- short
+- full
+- analysis
+- packaging
+
+# quicktest
+codestyle:
+  stage: short
+  image: debian:9
+  before_script:
+  - apt-get update -qq
+  - apt-get install --no-install-recommends -y pycodestyle
+  script:
+  - pycodestyle --ignore=E501 lavacli
+
+test-debian-9:
+  stage: short
+  image: debian:9
+  before_script: &before_script_debian
+  - apt-get update -qq
+  - apt-get install --no-install-recommends -y python3 python3-jinja2 python3-pytest python3-requests python3-yaml python3-zmq
+  script: &script_debian
+  - py.test-3 -v tests
+
+# Full test suite
+test-debian-8:
+  stage: full
+  image: debian:8
+  before_script: *before_script_debian
+  script: *script_debian
+
+test-debian-10:
+  stage: full
+  image: debian:buster
+  before_script: *before_script_debian
+  script: *script_debian
+
+test-ubuntu-17.10:
+  stage: full
+  image: ubuntu:17.10
+  before_script: *before_script_debian
+  script: *script_debian
+
+test-ubuntu-18.04:
+  stage: full
+  image: ubuntu:17.10
+  before_script: *before_script_debian
+  script: *script_debian
+
+test-ubuntu-18.10:
+  stage: full
+  image: ubuntu:17.10
+  before_script: *before_script_debian
+  script: *script_debian
+
+# coverage
+coverage:
+  stage: analysis
+  image: debian:buster
+  before_script:
+  - apt-get update -qq
+  - apt-get install --no-install-recommends -y python3 python3-jinja2 python3-pytest python3-pytest-cov python3-requests python3-yaml python3-zmq
+  coverage: '/^TOTAL.+ (\d+)%$/'
+  script:
+  - py.test-3 -v --cov=lavacli --cov-branch --cov-report=term --cov-report=html tests
+  artifacts:
+    paths:
+    - htmlcov
+
+# static analysis with bandit
+# Integrated only in GitLab EE (with some format changes)
+sast:
+  stage: analysis
+  image: debian:buster
+  before_script:
+  - apt-get update -qq
+  - apt-get install --no-install-recommends -y python3-bandit
+  script:
+  - bandit -a vuln -f json -r lavacli > gl-sast-report.json || true
+  artifacts:
+    paths: [gl-sast-report.json]
+
+# prospector check
+prospector:
+  stage: analysis
+  image: debian:buster
+  before_script:
+  - apt-get update -qq
+  - apt-get install --no-install-recommends -y python3-pip python3-setuptools
+  - pip3 install prospector
+  script:
+  - prospector -o json lavacli > gl-prospector.json || true
+  artifacts:
+    paths: [gl-prospector.json]
+
+# Build the package and the doc
+sdist:
+  stage: packaging
+  image: debian:9
+  before_script:
+  - apt-get update -qq
+  - apt-get install --no-install-recommends -y python3 python3-pytest-runner python3-setuptools
+  script:
+  - python3 setup.py sdist
+
+doc:
+  stage: packaging
+  image: debian:9
+  before_script:
+  - apt-get update -qq
+  - apt-get install --no-install-recommends -y make python3 python3-pytest-runner python3-setuptools python3-sphinx
+  script:
+  - make -C doc html
+  artifacts:
+    paths:
+    - doc/_build/html
