@@ -225,7 +225,7 @@ def test_jobs_logs(setup, monkeypatch, capsys):
     assert lines[0] == "2018-04-23T12:07:02 lava-dispatcher, installed at version: 2018.4-1"
     assert lines[1][:20] == "2018-04-23T12:07:02 "
     print(lines[1][20:])
-    assert yaml.load(lines[1][20:]) == {'case': 'validate', 'definition': 'lava', 'result': 'pass'}
+    assert yaml.safe_load(lines[1][20:]) == {'case': 'validate', 'definition': 'lava', 'result': 'pass'}
     assert lines[2] == "2018-04-23T12:07:02 start: 1.1 download-retry (timeout 00:02:00) [common]"
 
 
@@ -266,7 +266,7 @@ def test_jobs_logs_failure_comment_and_polling(setup, monkeypatch, capsys):
     lines = capsys.readouterr()[0].split("\n")
     assert lines[0] == "2018-04-23T12:07:02 lava-dispatcher, installed at version: 2018.4-1"
     assert lines[1][:20] == "2018-04-23T12:07:02 "
-    assert yaml.load(lines[1][20:]) == {'case': 'validate', 'definition': 'lava', 'result': 'pass'}
+    assert yaml.safe_load(lines[1][20:]) == {'case': 'validate', 'definition': 'lava', 'result': 'pass'}
     assert lines[2] == "2018-04-23T12:07:02 start: 1.1 download-retry (timeout 00:02:00) [common]"
     assert lines[3].endswith("lavacli] Failure comment: A small issue was found")
 
@@ -519,7 +519,7 @@ def test_jobs_run(setup, monkeypatch, capsys, tmpdir):
     assert lines[0].endswith("[lavacli] Job 4567 submitted")
     assert lines[1] == "2018-04-23T12:07:02 lava-dispatcher, installed at version: 2018.4-1"
     assert lines[2][:20] == "2018-04-23T12:07:02 "
-    assert yaml.load(lines[2][20:]) == {'case': 'validate', 'definition': 'lava', 'result': 'pass'}
+    assert yaml.safe_load(lines[2][20:]) == {'case': 'validate', 'definition': 'lava', 'result': 'pass'}
     assert lines[3] == "2018-04-23T12:07:02 start: 1.1 download-retry (timeout 00:02:00) [common]"
 
 

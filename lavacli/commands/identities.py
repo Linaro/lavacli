@@ -64,7 +64,7 @@ def _load_configuration():
 
     try:
         with open(config_filename, "r", encoding="utf-8") as f_conf:
-            data = yaml.load(f_conf.read())
+            data = yaml.safe_load(f_conf.read())
             if not isinstance(data, dict):
                 raise ConfigurationError("Invalid configuration file")
             return data
@@ -78,7 +78,7 @@ def _save_configuration(config):
                                                       "lavacli.yaml"))
 
     with open(config_filename, "w", encoding="utf-8") as f_conf:
-        f_conf.write(yaml.dump(config, default_flow_style=False).rstrip("\n"))
+        f_conf.write(yaml.safe_dump(config, default_flow_style=False).rstrip("\n"))
 
 
 def handle_add(_, options):
@@ -117,7 +117,7 @@ def handle_list(_, __):
 def handle_show(_, options):
     config = _load_configuration()
     try:
-        conf_str = yaml.dump(config[options.id], default_flow_style=False)
+        conf_str = yaml.safe_dump(config[options.id], default_flow_style=False)
         print(conf_str.rstrip('\n'))
         return 0
     except KeyError:

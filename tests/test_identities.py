@@ -31,7 +31,7 @@ def test_identities_add(setup, monkeypatch, capsys, tmpdir):
     assert capsys.readouterr()[0] == ""
 
     with open(str(tmpdir / "lavacli.yaml")) as f_in:
-        data = yaml.load(f_in)
+        data = yaml.safe_load(f_in)
         assert set(data.keys()) == set(["default", "v.l.o"])
         assert data["default"] == {"uri": "https://lava.example.com/RPC2"}
         assert data["v.l.o"] == {"uri": "https://validation.linaro.org/RPC2"}
@@ -48,7 +48,7 @@ def test_identities_add_1(setup, monkeypatch, capsys, tmpdir):
     assert capsys.readouterr()[0] == ""
 
     with open(str(tmpdir / "lavacli.yaml")) as f_in:
-        data = yaml.load(f_in)
+        data = yaml.safe_load(f_in)
         assert set(data.keys()) == set(["default", "v.l.o"])
         assert data["default"] == {"uri": "https://lava.example.com/RPC2"}
         assert data["v.l.o"] == {"uri": "https://validation.linaro.org/RPC2",
@@ -65,7 +65,7 @@ def test_identities_add_empty_config(setup, monkeypatch, capsys, tmpdir):
     assert capsys.readouterr()[0] == ""
 
     with open(str(tmpdir / "lavacli.yaml")) as f_in:
-        data = yaml.load(f_in)
+        data = yaml.safe_load(f_in)
         assert set(data.keys()) == set(["v.l.o"])
         assert data["v.l.o"] == {"uri": "https://validation.linaro.org/RPC2"}
 
@@ -79,7 +79,7 @@ def test_identities_delete(setup, monkeypatch, capsys, tmpdir):
     assert capsys.readouterr()[0] == ""
 
     with open(str(tmpdir / "lavacli.yaml")) as f_in:
-        data = yaml.load(f_in)
+        data = yaml.safe_load(f_in)
         assert list(data.keys()) == ["default"]
         assert data["default"] == {"uri": "https://lava.example.com/RPC2"}
 
@@ -100,7 +100,7 @@ def test_identities_delete_missing_key(setup, monkeypatch, capsys, tmpdir):
     assert capsys.readouterr()[0] == "Unknown identity 'v.l.o'\n"
 
     with open(str(tmpdir / "lavacli.yaml")) as f_in:
-        data = yaml.load(f_in)
+        data = yaml.safe_load(f_in)
         assert list(data.keys()) == ["default"]
         assert data["default"] == {"uri": "https://lava.example.com/RPC2"}
 
@@ -112,7 +112,7 @@ def test_identities_list(setup, monkeypatch, capsys, tmpdir):
     assert capsys.readouterr()[0] == "Identities:\n* default\n"
 
     with open(str(tmpdir / "lavacli.yaml")) as f_in:
-        data = yaml.load(f_in)
+        data = yaml.safe_load(f_in)
         assert list(data.keys()) == ["default"]
         assert data["default"] == {"uri": "https://lava.example.com/RPC2"}
 
@@ -126,7 +126,7 @@ def test_identities_list_1(setup, monkeypatch, capsys, tmpdir):
     assert capsys.readouterr()[0] == "Identities:\n* default\n* v.l.o\n"
 
     with open(str(tmpdir / "lavacli.yaml")) as f_in:
-        data = yaml.load(f_in)
+        data = yaml.safe_load(f_in)
         assert set(data.keys()) == set(["default", "v.l.o"])
         assert data["default"] == {"uri": "https://lava.example.com/RPC2"}
         assert data["v.l.o"] == {"uri": "https://validation.linaro.org/RPC2"}

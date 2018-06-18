@@ -98,7 +98,7 @@ def load_config(identity):
 
     try:
         with open(config_filename, "r", encoding="utf-8") as f_conf:
-            config = yaml.load(f_conf.read())
+            config = yaml.safe_load(f_conf.read())
         return config[identity]
     except (FileNotFoundError, KeyError, TypeError):
         return {}
@@ -176,7 +176,7 @@ def main():
     config = {}
 
     # Skip when sub_command is "identities"
-    if remaining[0] != "identities":
+    if remaining[0] not in ["identities", "utils"]:
         if uri is None:
             config = load_config(options.identity)
             if config.get("uri") is None:

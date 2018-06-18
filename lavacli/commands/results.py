@@ -50,7 +50,7 @@ def handle(proxy, options, _):
     else:
         data = proxy.results.get_testjob_results_yaml(options.job_id)
 
-    results = yaml.load(data)
+    results = yaml.safe_load(data)
 
     if options.output_format == "json":
         print(json.dumps(results))

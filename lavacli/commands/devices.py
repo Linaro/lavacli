@@ -219,7 +219,7 @@ def handle_dict(proxy, options, _):
             return 0
 
         if options.render:
-            value = yaml.load(str(config))
+            value = yaml.safe_load(str(config))
             return _lookups(value, options.field.split("."))
         else:
             # Extract some variables
