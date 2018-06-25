@@ -30,7 +30,10 @@ def configure_parser(parser, version):
     sub.required = True
 
     # "listen"
-    sub.add_parser("listen", help="listen to events")
+    listen_parser = sub.add_parser("listen", help="listen to events")
+    listen_parser.add_argument("--filter", action="append", default=None,
+                               choices=["device", "event", "testjob", "worker"],
+                               help="filter by topic type")
 
     # "wait"
     if version >= VERSION_2018_1:
@@ -127,6 +130,11 @@ def handle_listen(proxy, options, config):
         data = json.loads(data)
         # Print according to the topic
         topic_end = topic.split(".")[-1]
+
+        # filter by topic_end
+        if options.filter and topic_end not in options.filter:
+            continue
+
         if topic_end == "device":
             if config["version"] >= VERSION_2018_1:
                 msg = "[%s] <%s> state=%s health=%s" % (data["device"], data["device_type"], data["state"], data["health"])
