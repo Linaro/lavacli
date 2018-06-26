@@ -183,6 +183,21 @@ def test_workers_maintenance(setup, monkeypatch, capsys):
     assert capsys.readouterr()[0] == "-> waiting for job 1234\n--> waiting\n"
 
 
+def test_workers_maintenance_nowait(setup, monkeypatch, capsys):
+    version = "2018.4"
+    last_ping = xmlrpc.client.DateTime("20180128T01:01:01")
+    def sleep(duration):
+        assert duration == 5
+    monkeypatch.setattr(time, "sleep", sleep)
+    monkeypatch.setattr(sys, "argv", ["lavacli", "workers", "maintenance", "worker01", "--no-wait"])
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
+                                                            {"request": "scheduler.workers.update",
+                                                             "args": ("worker01", None, "MAINTENANCE"),
+                                                             "ret": None}])
+    assert main() == 0
+    assert capsys.readouterr()[0] == ""
+
+
 def test_workers_maintenance_force(setup, monkeypatch, capsys):
     version = "2018.4"
     last_ping = xmlrpc.client.DateTime("20180128T01:01:01")
