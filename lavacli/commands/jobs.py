@@ -85,6 +85,10 @@ def configure_parser(parser, version):
                            help="polling interval in seconds [default=5s]")
     jobs_logs.add_argument("--raw", default=False, action="store_true",
                            help="print raw logs")
+    jobs_logs.add_argument("--start", default=0, type=int,
+                           help="start at the given line")
+    jobs_logs.add_argument("--end", default=None, type=int,
+                           help="end at the given line")
 
     # "resubmit"
     jobs_resubmit = sub.add_parser("resubmit", help="resubmit a job")
@@ -101,6 +105,10 @@ def configure_parser(parser, version):
                                help="polling interval in seconds [default=5s]")
     jobs_resubmit.add_argument("--raw", default=False, action="store_true",
                                help="print raw logs")
+    jobs_resubmit.add_argument("--start", default=0, type=int,
+                               help="start at the given line")
+    jobs_resubmit.add_argument("--end", default=None, type=int,
+                               help="end at the given line")
 
     # "run"
     jobs_run = sub.add_parser("run", help="run the job")
@@ -114,6 +122,10 @@ def configure_parser(parser, version):
                           help="polling interval in seconds [default=5s]")
     jobs_run.add_argument("--raw", default=False, action="store_true",
                           help="print raw logs")
+    jobs_run.add_argument("--start", default=0, type=int,
+                          help="start at the given line")
+    jobs_run.add_argument("--end", default=None, type=int,
+                          help="end at the given line")
 
     # "show"
     jobs_show = sub.add_parser("show", help="job details")
@@ -263,22 +275,38 @@ def print_logs(logs, raw, filters):
                     COLORS[level] + msg + COLORS["end"])
 
 
-def handle_logs(proxy, options, _):
-    # Loop
-    lines = 0
-    while True:
-        (finished, data) = proxy.scheduler.jobs.logs(options.job_id, lines)
+def _download_logs(proxy, version, job_id, start, end):
+    # TODO: VERSION_2018_6 when released
+    if version >= VERSION_LATEST:
+        (finished, data) = proxy.scheduler.jobs.logs(job_id, start, end)
         logs = yaml.load(str(data), Loader=yaml.CLoader)
+    else:
+        (finished, data) = proxy.scheduler.jobs.logs(job_id, start)
+        logs = yaml.load(str(data), Loader=yaml.CLoader)
+        if end is not None and len(logs) >= end - start:
+            if end < start:
+                end = start
+            logs = logs[:end - start]
+    return (finished, logs)
+
+
+def handle_logs(proxy, options, config):
+    # Loop
+    lines = options.start
+    while True:
+        (finished, logs) = _download_logs(proxy, config["version"],
+                                          options.job_id, lines, options.end)
         if logs:
             print_logs(logs, options.raw, options.filters)
             lines += len(logs)
         # Loop only if the job is not finished
-        if finished or options.no_follow:
+        if finished or options.no_follow or (options.end is not None and lines >= options.end):
             break
 
         # Wait some time
         time.sleep(options.polling)
 
+    # Print the failure comment if the job is finished
     if finished:
         details = proxy.scheduler.jobs.show(options.job_id)
         if details.get("failure_comment"):
