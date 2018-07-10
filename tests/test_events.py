@@ -48,6 +48,7 @@ class DummyContext(object):
 def test_events_listen(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "events", "listen"])
+    monkeypatch.setattr(sys.stdout, "isatty", lambda : True)
     monkeypatch.setattr(zmq, "Context", lambda : DummyContext())
     DummySocket.data = [("v.l.o.device", "uuid", "2018-01-29", "lava-health", json.dumps({"device": "bbb-01", "device_type": "bbb", "state": "Idle", "health": "Good"})),
                         ("v.l.o.device", "uuid", "2018-01-29", "lava-health", json.dumps({"device": "bbb-01", "device_type": "bbb", "state": "Running", "health": "Good", "job": "1234"})),
@@ -74,6 +75,7 @@ Unknown error when connecting to 'https://lava.example.com/RPC2': pop from empty
 def test_events_listen_before_2018_1(setup, monkeypatch, capsys, tmpdir):
     version = "2017.12"
     monkeypatch.setattr(sys, "argv", ["lavacli", "events", "listen"])
+    monkeypatch.setattr(sys.stdout, "isatty", lambda : True)
     monkeypatch.setattr(zmq, "Context", lambda : DummyContext())
     DummySocket.data = [("v.l.o.device", "uuid", "2018-01-29", "lava-health", json.dumps({"device": "bbb-01", "device_type": "bbb", "status": "Idle"})),
                         ("v.l.o.device", "uuid", "2018-01-29", "lava-health", json.dumps({"device": "bbb-01", "device_type": "bbb", "status": "Running", "job": "1234"})),
@@ -96,6 +98,7 @@ Unknown error when connecting to 'https://lava.example.com/RPC2': pop from empty
 def test_events_listen_config(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "--uri", "https://admin:12345@localhost:456/RPC2", "events", "listen"])
+    monkeypatch.setattr(sys.stdout, "isatty", lambda : True)
     monkeypatch.setattr(zmq, "Context", lambda : DummyContext())
     monkeypatch.setattr(DummySocket, "url", "tcp://localhost:5501")
     monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
@@ -111,6 +114,7 @@ Unknown error when connecting to 'https://admin:12345@localhost:456/RPC2': pop f
 def test_events_listen_config_2(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "events", "listen"])
+    monkeypatch.setattr(sys.stdout, "isatty", lambda : True)
     monkeypatch.setattr(zmq, "Context", lambda : DummyContext())
     monkeypatch.setattr(DummySocket, "url", "tcp://localhost:789")
     with open(str(tmpdir / "lavacli.yaml"), "w") as f_conf:
@@ -125,6 +129,7 @@ Unknown error when connecting to 'https://admin:12345@localhost:456/RPC2': pop f
 def test_events_listen_filter(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "events", "listen", "--filter", "device"])
+    monkeypatch.setattr(sys.stdout, "isatty", lambda : True)
     monkeypatch.setattr(zmq, "Context", lambda : DummyContext())
     DummySocket.data = [("v.l.o.device", "uuid", "2018-01-29", "lava-health", json.dumps({"device": "bbb-01", "device_type": "bbb", "state": "Idle", "health": "Good"})),
                         ("v.l.o.device", "uuid", "2018-01-29", "lava-health", json.dumps({"device": "bbb-01", "device_type": "bbb", "state": "Running", "health": "Good", "job": "1234"})),
@@ -148,6 +153,7 @@ Unknown error when connecting to 'https://lava.example.com/RPC2': pop from empty
 def test_events_listen_filter_2(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "events", "listen", "--filter", "device", "--filter", "worker"])
+    monkeypatch.setattr(sys.stdout, "isatty", lambda : True)
     monkeypatch.setattr(zmq, "Context", lambda : DummyContext())
     DummySocket.data = [("v.l.o.device", "uuid", "2018-01-29", "lava-health", json.dumps({"device": "bbb-01", "device_type": "bbb", "state": "Idle", "health": "Good"})),
                         ("v.l.o.device", "uuid", "2018-01-29", "lava-health", json.dumps({"device": "bbb-01", "device_type": "bbb", "state": "Running", "health": "Good", "job": "1234"})),

@@ -18,6 +18,7 @@
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
 import json
+import sys
 from urllib.parse import urlparse
 import zmq
 from zmq.utils.strtypes import b, u
@@ -152,7 +153,11 @@ def handle_listen(proxy, options, config):
             msg = "[%s] state=%s health=%s" % (data["hostname"], data["state"], data["health"])
         elif topic_end == "event":
             msg = "[%s] message=%s" % (data["job"], data["message"])
-        print("\033[1;30m%s\033[0m \033[1;37m%s\033[0m \033[32m%s\033[0m - %s" % (dt, topic, username, msg))
+
+        if sys.stdout.isatty():
+            print("\033[1;30m%s\033[0m \033[1;37m%s\033[0m \033[32m%s\033[0m - %s" % (dt, topic, username, msg))
+        else:
+            print("%s %s %s - %s" % (dt, topic, username, msg))
 
 
 def handle_wait(proxy, options, config):
