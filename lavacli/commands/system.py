@@ -189,6 +189,7 @@ def handle_export(proxy, options, config):
     # Dump the configuration
     with open(str(dest / "instance.yaml"), "w", encoding="utf-8") as f_out:
         f_out.write(yaml.dump(export).rstrip("\n"))
+    return 0
 
 
 def handle_maintenance(proxy, options, _):
