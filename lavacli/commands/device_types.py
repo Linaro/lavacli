@@ -21,7 +21,7 @@ import argparse
 import json
 import yaml
 
-from lavacli.utils import VERSION_LATEST
+from lavacli.utils import VERSION_2018_4
 
 
 def configure_parser(parser, version):
@@ -68,7 +68,7 @@ def configure_parser(parser, version):
                             action="store_const", const="yaml",
                             help="print as yaml")
 
-    if version >= VERSION_LATEST:
+    if version >= VERSION_2018_4:
         # "heath-check"
         dt_hc = sub.add_parser("health-check", help="device-type health-check")
         dt_sub = dt_hc.add_subparsers(dest="sub_sub_sub_command",

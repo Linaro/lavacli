@@ -30,6 +30,7 @@ import yaml
 from lavacli.utils import (
     print_u,
     VERSION_2018_1,
+    VERSION_2018_4,
     VERSION_LATEST)
 
 
@@ -41,7 +42,7 @@ def configure_parser(parser, version):
     jobs_cancel = sub.add_parser("cancel", help="cancel a job")
     jobs_cancel.add_argument("job_id", help="job id")
 
-    if version >= VERSION_LATEST:
+    if version >= VERSION_2018_4:
         # "config"
         jobs_config = sub.add_parser("config", help="job configuration")
         jobs_config.add_argument("job_id", help="job id")
@@ -54,7 +55,7 @@ def configure_parser(parser, version):
 
     # "list"
     jobs_list = sub.add_parser("list", help="list jobs")
-    if version >= VERSION_LATEST:
+    if version >= VERSION_2018_4:
         jobs_list.add_argument("--state", type=str, default=None,
                                choices=["SUBMITTED", "SCHEDULING", "SCHEDULED", "RUNNING", "CANCELING", "FINISHED"],
                                help="filter jobs by state")
@@ -183,7 +184,7 @@ def handle_definition(proxy, options, _):
 
 
 def handle_list(proxy, options, config):
-    if config["version"] >= VERSION_LATEST:
+    if config["version"] >= VERSION_2018_4:
         jobs = proxy.scheduler.jobs.list(options.state, options.health,
                                          options.start, options.limit)
     else:

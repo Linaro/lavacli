@@ -31,13 +31,17 @@ def print_u(string):
  VERSION_2017_12,
  VERSION_2018_1,
  VERSION_2018_2,
- VERSION_LATEST) = range(5)
+ VERSION_2018_4,
+ VERSION_2018_5,
+ VERSION_LATEST) = range(7)
 
 VERSIONS = {
     "2017.11": VERSION_2017_11,
     "2017.12": VERSION_2017_12,
     "2018.1": VERSION_2018_1,
-    "2018.2": VERSION_2018_2
+    "2018.2": VERSION_2018_2,
+    "2018.4": VERSION_2018_4,
+    "2018.5": VERSION_2018_5,
 }
 
 
@@ -47,5 +51,5 @@ def parse_version(version):
         version = str(version)
     m = pattern.match(version)
     if m is None:
-        return None
+        return VERSION_LATEST
     return VERSIONS.get(m.groupdict()["version"], VERSION_LATEST)
