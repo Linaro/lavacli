@@ -24,15 +24,13 @@ import time
 import xmlrpc.client
 import yaml
 
-from lavacli.utils import VERSION_2017_12
-
 
 def configure_parser(parser, version):
     sub = parser.add_subparsers(dest="sub_sub_command", help="Sub commands")
     sub.required = True
 
     # "active"
-    if version >= VERSION_2017_12:
+    if version >= (2017, 12):
         sub.add_parser("active", help="activate the system")
 
     #  "api"
@@ -48,7 +46,7 @@ def configure_parser(parser, version):
     # sub.add_parser("import", help="import server configuration")
 
     # "maintenance"
-    if version >= VERSION_2017_12:
+    if version >= (2017, 12):
         sys_maintenance = sub.add_parser("maintenance", help="maintenance the system")
         sys_maintenance.add_argument("--force", default=False, action="store_true",
                                      help="force maintenance by canceling jobs")
@@ -117,7 +115,7 @@ def handle_export(proxy, options, config):
     for worker in proxy.scheduler.workers.list():
         print("* %s" % worker)
         w = proxy.scheduler.workers.show(worker)
-        if config["version"] >= VERSION_2017_12:
+        if config["version"] >= (2017, 12):
             workers.append({"hostname": w["hostname"],
                             "description": w["description"],
                             "state": w["state"],

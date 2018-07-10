@@ -27,11 +27,7 @@ import time
 from urllib.parse import urlparse
 import yaml
 
-from lavacli.utils import (
-    print_u,
-    VERSION_2018_1,
-    VERSION_2018_4,
-    VERSION_LATEST)
+from lavacli.utils import print_u
 
 
 def configure_parser(parser, version):
@@ -42,7 +38,7 @@ def configure_parser(parser, version):
     jobs_cancel = sub.add_parser("cancel", help="cancel a job")
     jobs_cancel.add_argument("job_id", help="job id")
 
-    if version >= VERSION_2018_4:
+    if version >= (2018, 4):
         # "config"
         jobs_config = sub.add_parser("config", help="job configuration")
         jobs_config.add_argument("job_id", help="job id")
@@ -55,7 +51,7 @@ def configure_parser(parser, version):
 
     # "list"
     jobs_list = sub.add_parser("list", help="list jobs")
-    if version >= VERSION_2018_4:
+    if version >= (2018, 4):
         jobs_list.add_argument("--state", type=str, default=None,
                                choices=["SUBMITTED", "SCHEDULING", "SCHEDULED", "RUNNING", "CANCELING", "FINISHED"],
                                help="filter jobs by state")
@@ -146,7 +142,7 @@ def configure_parser(parser, version):
                              dest="print_url", default=False,
                              help="Print the full url")
 
-    if version >= VERSION_2018_1:
+    if version >= (2018, 1):
         # "wait"
         jobs_wait = sub.add_parser("wait", help="wait for the job to finish")
         jobs_wait.add_argument("job_id", help="job id")
@@ -196,7 +192,7 @@ def handle_definition(proxy, options, _):
 
 
 def handle_list(proxy, options, config):
-    if config["version"] >= VERSION_2018_4:
+    if config["version"] >= (2018, 4):
         jobs = proxy.scheduler.jobs.list(options.state, options.health,
                                          options.start, options.limit)
     else:
@@ -208,7 +204,7 @@ def handle_list(proxy, options, config):
     else:
         print("Jobs (from %s to %s):" % (1 + options.start, options.start + options.limit))
         for job in jobs:
-            if config["version"] >= VERSION_2018_1:
+            if config["version"] >= (2018, 1):
                 print("* %s: %s,%s [%s] (%s) - %s" % (job["id"], job["state"],
                                                       job["health"], job["submitter"],
                                                       job["description"], job["device_type"]))
@@ -276,8 +272,7 @@ def print_logs(logs, raw, filters):
 
 
 def _download_logs(proxy, version, job_id, start, end):
-    # TODO: VERSION_2018_6 when released
-    if version >= VERSION_LATEST:
+    if version >= (2018, 6):
         (finished, data) = proxy.scheduler.jobs.logs(job_id, start, end)
         logs = yaml.load(str(data), Loader=yaml.CLoader)
     else:
@@ -398,7 +393,7 @@ def handle_show(proxy, options, config):
         print("device-type : %s" % job["device_type"])
         print("device      : %s" % job["device"])
         print("health-check: %s" % job["health_check"])
-        if config["version"] >= VERSION_2018_1:
+        if config["version"] >= (2018, 1):
             print("state       : %s" % job["state"])
             print("Health      : %s" % job["health"])
         else:

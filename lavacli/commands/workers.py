@@ -22,8 +22,6 @@ import json
 import time
 import yaml
 
-from lavacli.utils import VERSION_2017_12, VERSION_2018_1
-
 
 def configure_parser(parser, version):
     sub = parser.add_subparsers(dest="sub_sub_command", help="Sub commands")
@@ -94,7 +92,7 @@ def configure_parser(parser, version):
                                help="worker hostname")
     update_parser.add_argument("--description", type=str, default=None,
                                help="worker description")
-    if version >= VERSION_2017_12:
+    if version >= (2017, 12):
         update_parser.add_argument("--health", type=str, default=None,
                                    choices=["ACTIVE", "MAINTENANCE", "RETIRED"],
                                    help="worker health")
@@ -181,14 +179,14 @@ def handle_show(proxy, options, config):
         print("hostname    : %s" % worker["hostname"])
         print("description : %s" % worker["description"])
 
-        if config["version"] >= VERSION_2017_12:
+        if config["version"] >= (2017, 12):
             print("state       : %s" % worker["state"])
             print("health      : %s" % worker["health"])
         else:
             print("master      : %s" % worker["master"])
             print("hidden      : %s" % worker["hidden"])
 
-        if config["version"] >= VERSION_2018_1:
+        if config["version"] >= (2018, 1):
             print("devices     : %s" % ", ".join(worker["devices"]))
             print("last ping   : %s" % worker["last_ping"])
         else:
@@ -197,7 +195,7 @@ def handle_show(proxy, options, config):
 
 
 def handle_update(proxy, options, config):
-    if config["version"] >= VERSION_2017_12:
+    if config["version"] >= (2017, 12):
         proxy.scheduler.workers.update(options.hostname,
                                        options.description,
                                        options.health)

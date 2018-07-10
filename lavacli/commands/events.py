@@ -22,8 +22,6 @@ from urllib.parse import urlparse
 import zmq
 from zmq.utils.strtypes import b, u
 
-from lavacli.utils import VERSION_2018_1
-
 
 def configure_parser(parser, version):
     sub = parser.add_subparsers(dest="sub_sub_command", help="Sub commands")
@@ -36,7 +34,7 @@ def configure_parser(parser, version):
                                help="filter by topic type")
 
     # "wait"
-    if version >= VERSION_2018_1:
+    if version >= (2018, 1):
         wait_parser = sub.add_parser("wait", help="wait for a specific event")
         obj_parser = wait_parser.add_subparsers(dest="object", help="object to wait")
         obj_parser.required = True
@@ -136,14 +134,14 @@ def handle_listen(proxy, options, config):
             continue
 
         if topic_end == "device":
-            if config["version"] >= VERSION_2018_1:
+            if config["version"] >= (2018, 1):
                 msg = "[%s] <%s> state=%s health=%s" % (data["device"], data["device_type"], data["state"], data["health"])
             else:
                 msg = "[%s] <%s> %s" % (data["device"], data["device_type"], data["status"])
             if "job" in data:
                 msg += " for %s" % data["job"]
         elif topic_end == "testjob":
-            if config["version"] >= VERSION_2018_1:
+            if config["version"] >= (2018, 1):
                 msg = "[%s] <%s> state=%s health=%s (%s)" % (data["job"], data.get("device", "??"),
                                                              data["state"], data["health"],
                                                              data["description"])

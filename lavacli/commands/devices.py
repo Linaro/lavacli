@@ -22,8 +22,6 @@ import json
 import time
 import yaml
 
-from lavacli.utils import VERSION_2018_1
-
 
 def configure_parser(parser, version):
     sub = parser.add_subparsers(dest="sub_sub_command", help="Sub commands")
@@ -41,7 +39,7 @@ def configure_parser(parser, version):
     owner.add_argument("--user", default=None, help="device owner")
     owner.add_argument("--group", default=None, help="device group owner")
 
-    if version >= VERSION_2018_1:
+    if version >= (2018, 1):
         devices_add.add_argument("--health", default=None,
                                  choices=["GOOD", "UNKNOWN", "LOOPING", "BAD", "MAINTENANCE", "RETIRED"],
                                  help="device health")
@@ -92,7 +90,7 @@ def configure_parser(parser, version):
                             help="print as yaml")
 
     # "maintenance"
-    if version >= VERSION_2018_1:
+    if version >= (2018, 1):
         devices_maintenance = sub.add_parser("maintenance",
                                              help="maintenance the device")
         devices_maintenance.add_argument("hostname", help="device hostname")
@@ -150,7 +148,7 @@ def configure_parser(parser, version):
     owner.add_argument("--user", default=None, help="device owner")
     owner.add_argument("--group", default=None, help="device group owner")
 
-    if version >= VERSION_2018_1:
+    if version >= (2018, 1):
         devices_update.add_argument("--health", default=None,
                                     choices=["GOOD", "UNKNOWN", "LOOPING", "BAD", "MAINTENANCE", "RETIRED"],
                                     help="device health")
@@ -175,7 +173,7 @@ def help_string():
 
 
 def handle_add(proxy, options, config):
-    if config["version"] >= VERSION_2018_1:
+    if config["version"] >= (2018, 1):
         proxy.scheduler.devices.add(options.hostname, options.type,
                                     options.worker, options.user,
                                     options.group, not options.private,
@@ -259,7 +257,7 @@ def handle_list(proxy, options, config):
     else:
         print("Devices:")
         for device in devices:
-            if config["version"] >= VERSION_2018_1:
+            if config["version"] >= (2018, 1):
                 print("* %s (%s): %s,%s" % (device["hostname"], device["type"], device["state"], device["health"]))
             else:
                 print("* %s (%s): %s" % (device["hostname"], device["type"], device["status"]))
@@ -293,7 +291,7 @@ def handle_show(proxy, options, config):
     else:
         print("name        : %s" % device["hostname"])
         print("device-type : %s" % device["device_type"])
-        if config["version"] >= VERSION_2018_1:
+        if config["version"] >= (2018, 1):
             print("state       : %s" % device["state"])
             print("health      : %s" % device["health"])
         else:
@@ -330,7 +328,7 @@ def handle_tags(proxy, options, _):
 
 
 def handle_update(proxy, options, config):
-    if config["version"] >= VERSION_2018_1:
+    if config["version"] >= (2018, 1):
         proxy.scheduler.devices.update(options.hostname, options.worker,
                                        options.user, options.group,
                                        options.public, options.health,
