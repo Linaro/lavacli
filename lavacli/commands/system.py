@@ -17,8 +17,8 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
-from contextlib import suppress
-import os
+import contextlib
+import pathlib
 import shutil
 import time
 import xmlrpc.client
@@ -93,10 +93,11 @@ def handle_api(proxy, _, __):
 
 def handle_export(proxy, options, config):
     print("Export to %s" % options.name)
-    with suppress(FileNotFoundError):
-        shutil.rmtree(options.name)
-    os.mkdir(options.name)
-    os.chdir(options.name)
+    dest = pathlib.Path(options.name)
+    with contextlib.suppress(FileNotFoundError):
+        shutil.rmtree(str(dest))
+    with contextlib.suppress(FileExistsError):
+        dest.mkdir(mode=0o755)
 
     print("Listing aliases")
     aliases = []
@@ -127,7 +128,7 @@ def handle_export(proxy, options, config):
                             "hidden": w["hidden"]})
 
     print("Listing device-types")
-    os.mkdir("device-types")
+    (dest / "device-types").mkdir(mode=0o755)
     device_types = []
     for device_type in proxy.scheduler.device_types.list():
         print("* %s" % device_type["name"])
@@ -146,12 +147,12 @@ def handle_export(proxy, options, config):
                 print("  => No template found")
                 continue
             raise
-        with open(os.path.join("device-types", dt["name"] + ".jinja2"),
+        with open(str(dest / "device-types" / ("%s.jinja2" % dt["name"])),
                   "w", encoding="utf-8") as f_out:
             f_out.write(str(dt_template))
 
     print("Listing devices")
-    os.mkdir("devices")
+    (dest / "devices").mkdir(mode=0o755)
     devices = []
     for device in proxy.scheduler.devices.list(options.full):
         print("* %s" % device["hostname"])
@@ -175,7 +176,7 @@ def handle_export(proxy, options, config):
                 print("  => No device dict found")
                 continue
             raise
-        with open(os.path.join("devices", device["hostname"] + ".jinja2"),
+        with open(str(dest / "devices" / ("%s.jinja2" % device["hostname"])),
                   "w", encoding="utf-8") as f_out:
             f_out.write(str(device_dict))
 
@@ -186,7 +187,7 @@ def handle_export(proxy, options, config):
               "workers": workers}
 
     # Dump the configuration
-    with open("instance.yaml", "w", encoding="utf-8") as f_out:
+    with open(str(dest / "instance.yaml"), "w", encoding="utf-8") as f_out:
         f_out.write(yaml.dump(export).rstrip("\n"))
 
 
@@ -224,6 +225,7 @@ def handle_maintenance(proxy, options, _):
             while proxy.scheduler.jobs.show(current_job)["state"] != "Finished":
                 print("---> waiting")
                 time.sleep(5)
+    return 0
 
 
 def handle_methods(proxy, options, _):
@@ -236,6 +238,7 @@ def handle_methods(proxy, options, _):
         methods = proxy.system.listMethods()
         for method in methods:
             print(method)
+    return 0
 
 
 def handle_version(proxy, _, __):
