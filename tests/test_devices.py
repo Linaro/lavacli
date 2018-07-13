@@ -398,6 +398,34 @@ def test_devices_maintenance_force(setup, monkeypatch, capsys):
     assert capsys.readouterr()[0] == "-> waiting for job 1234\n--> canceling\n"
 
 
+def test_devices_maintenance_without_current_job(setup, monkeypatch, capsys):
+    version = "2018.4"
+    last_ping = xmlrpc.client.DateTime("20180128T01:01:01")
+    monkeypatch.setattr(sys, "argv", ["lavacli", "devices", "maintenance", "qemu01", "--force"])
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
+                                                            {"request": "scheduler.devices.update",
+                                                             "args": ("qemu01", None, None, None, None, "MAINTENANCE", None),
+                                                             "ret": None},
+                                                            {"request": "scheduler.devices.show",
+                                                             "args": ("qemu01", ),
+                                                             "ret": {"hostname": "qemu01",
+                                                                     "device_type": "qemu",
+                                                                     "health": "Good",
+                                                                     "state": "Idle",
+                                                                     "health_job": True,
+                                                                     "description": None,
+                                                                     "public": True,
+                                                                     "pipeline": True,
+                                                                     "has_device_dict": True,
+                                                                     "worker": "worker01",
+                                                                     "user": None,
+                                                                     "group": "group01",
+                                                                     "current_job": None,
+                                                                     "tags": ["a", "b"]}}])
+    assert main() == 0
+    assert capsys.readouterr()[0] == ""
+
+
 def test_devices_show(setup, monkeypatch, capsys):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "devices", "show", "qemu01"])

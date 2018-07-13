@@ -182,7 +182,8 @@ def handle_aliases(proxy, options):
             print("Aliases:")
             for alias in aliases:
                 print("* %s" % alias)
-    elif options.sub_sub_sub_command == "delete":
+    else:
+        assert options.sub_sub_sub_command == "delete"
         proxy.scheduler.device_types.aliases.delete(options.name,
                                                     options.alias)
     return 0
