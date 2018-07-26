@@ -157,7 +157,7 @@ def test_dt_hc_get_after_2018_4(setup, monkeypatch, capsys):
 
 def test_dt_hc_set_after_2018_4(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
-    with open(str(tmpdir / "hc.yaml"), "w") as f_hc:
+    with (tmpdir / "hc.yaml").open("w") as f_hc:
         f_hc.write("definition")
     monkeypatch.setattr(sys, "argv", ["lavacli", "device-types", "health-check", "set", "mydt", str(tmpdir / "hc.yaml")])
     monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
@@ -289,7 +289,7 @@ def test_dt_template_get(setup, monkeypatch, capsys):
 
 def test_dt_template_set(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
-    with open(str(tmpdir / "template.jinja2"), "w") as f_hc:
+    with (tmpdir / "template.jinja2").open("w") as f_hc:
         f_hc.write("template definition")
     monkeypatch.setattr(sys, "argv", ["lavacli", "device-types", "template", "set", "bbb", str(tmpdir / "template.jinja2")])
     monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},

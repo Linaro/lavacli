@@ -30,7 +30,7 @@ def test_identities_add(setup, monkeypatch, capsys, tmpdir):
     assert main() == 0
     assert capsys.readouterr()[0] == ""
 
-    with open(str(tmpdir / "lavacli.yaml")) as f_in:
+    with (tmpdir / "lavacli.yaml").open() as f_in:
         data = yaml.safe_load(f_in)
         assert set(data.keys()) == set(["default", "v.l.o"])
         assert data["default"] == {"uri": "https://lava.example.com/RPC2"}
@@ -47,7 +47,7 @@ def test_identities_add_1(setup, monkeypatch, capsys, tmpdir):
     assert main() == 0
     assert capsys.readouterr()[0] == ""
 
-    with open(str(tmpdir / "lavacli.yaml")) as f_in:
+    with (tmpdir / "lavacli.yaml").open() as f_in:
         data = yaml.safe_load(f_in)
         assert set(data.keys()) == set(["default", "v.l.o"])
         assert data["default"] == {"uri": "https://lava.example.com/RPC2"}
@@ -64,7 +64,7 @@ def test_identities_add_empty_config(setup, monkeypatch, capsys, tmpdir):
     assert main() == 0
     assert capsys.readouterr()[0] == ""
 
-    with open(str(tmpdir / "lavacli.yaml")) as f_in:
+    with (tmpdir / "lavacli.yaml").open() as f_in:
         data = yaml.safe_load(f_in)
         assert set(data.keys()) == set(["v.l.o"])
         assert data["v.l.o"] == {"uri": "https://validation.linaro.org/RPC2"}
@@ -73,12 +73,12 @@ def test_identities_add_empty_config(setup, monkeypatch, capsys, tmpdir):
 def test_identities_delete(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "identities", "delete", "v.l.o"])
-    with open(str(tmpdir / "lavacli.yaml"), "w") as f_conf:
+    with (tmpdir / "lavacli.yaml").open("w") as f_conf:
         f_conf.write("default:\n  uri: https://lava.example.com/RPC2\nv.l.o:\n  uri: https://validation.linaro.org/RPC")
     assert main() == 0
     assert capsys.readouterr()[0] == ""
 
-    with open(str(tmpdir / "lavacli.yaml")) as f_in:
+    with (tmpdir / "lavacli.yaml").open() as f_in:
         data = yaml.safe_load(f_in)
         assert list(data.keys()) == ["default"]
         assert data["default"] == {"uri": "https://lava.example.com/RPC2"}
@@ -99,7 +99,7 @@ def test_identities_delete_missing_key(setup, monkeypatch, capsys, tmpdir):
     assert main() == 1
     assert capsys.readouterr()[0] == "Unknown identity 'v.l.o'\n"
 
-    with open(str(tmpdir / "lavacli.yaml")) as f_in:
+    with (tmpdir / "lavacli.yaml").open() as f_in:
         data = yaml.safe_load(f_in)
         assert list(data.keys()) == ["default"]
         assert data["default"] == {"uri": "https://lava.example.com/RPC2"}
@@ -111,7 +111,7 @@ def test_identities_list(setup, monkeypatch, capsys, tmpdir):
     assert main() == 0
     assert capsys.readouterr()[0] == "Identities:\n* default\n"
 
-    with open(str(tmpdir / "lavacli.yaml")) as f_in:
+    with (tmpdir / "lavacli.yaml").open() as f_in:
         data = yaml.safe_load(f_in)
         assert list(data.keys()) == ["default"]
         assert data["default"] == {"uri": "https://lava.example.com/RPC2"}
@@ -120,12 +120,12 @@ def test_identities_list(setup, monkeypatch, capsys, tmpdir):
 def test_identities_list_1(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "identities", "list"])
-    with open(str(tmpdir / "lavacli.yaml"), "w") as f_conf:
+    with (tmpdir / "lavacli.yaml").open("w") as f_conf:
         f_conf.write("default:\n  uri: https://lava.example.com/RPC2\nv.l.o:\n  uri: https://validation.linaro.org/RPC2")
     assert main() == 0
     assert capsys.readouterr()[0] == "Identities:\n* default\n* v.l.o\n"
 
-    with open(str(tmpdir / "lavacli.yaml")) as f_in:
+    with (tmpdir / "lavacli.yaml").open() as f_in:
         data = yaml.safe_load(f_in)
         assert set(data.keys()) == set(["default", "v.l.o"])
         assert data["default"] == {"uri": "https://lava.example.com/RPC2"}
@@ -166,7 +166,7 @@ def test_identities_show_no_config(setup, monkeypatch, capsys, tmpdir):
 def test_identities_show_invalid_config(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "identities", "show", "default"])
-    with open(str(tmpdir / "lavacli.yaml"), "w") as f_conf:
+    with (tmpdir / "lavacli.yaml").open("w") as f_conf:
         f_conf.write("hello")
     assert main() == 1
     assert capsys.readouterr()[0] == "Invalid configuration file\n"

@@ -61,7 +61,7 @@ def test_workers_config_get(setup, monkeypatch, capsys):
 
 def test_workers_config_set(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
-    with open(str(tmpdir / "config.yaml"), "w") as f_conf:
+    with (tmpdir / "config.yaml").open("w") as f_conf:
         f_conf.write("config content")
     monkeypatch.setattr(sys, "argv", ["lavacli", "workers", "config", "set", "worker01", str(tmpdir / "config.yaml")])
     monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
@@ -74,7 +74,7 @@ def test_workers_config_set(setup, monkeypatch, capsys, tmpdir):
 
 def test_workers_config_set_error(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
-    with open(str(tmpdir / "config.yaml"), "w") as f_conf:
+    with (tmpdir / "config.yaml").open("w") as f_conf:
         f_conf.write("config content")
     monkeypatch.setattr(sys, "argv", ["lavacli", "workers", "config", "set", "worker01", str(tmpdir / "config.yaml")])
     monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},

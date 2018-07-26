@@ -147,8 +147,7 @@ def handle_export(proxy, options, config):
                 print("  => No template found")
                 continue
             raise
-        with open(str(dest / "device-types" / ("%s.jinja2" % dt["name"])),
-                  "w", encoding="utf-8") as f_out:
+        with (dest / "device-types" / ("%s.jinja2" % dt["name"])).open("w", encoding="utf-8") as f_out:
             f_out.write(str(dt_template))
 
     print("Listing devices")
@@ -176,8 +175,7 @@ def handle_export(proxy, options, config):
                 print("  => No device dict found")
                 continue
             raise
-        with open(str(dest / "devices" / ("%s.jinja2" % device["hostname"])),
-                  "w", encoding="utf-8") as f_out:
+        with (dest / "devices" / ("%s.jinja2" % device["hostname"])).open("w", encoding="utf-8") as f_out:
             f_out.write(str(device_dict))
 
     export = {"aliases": aliases,
@@ -187,7 +185,7 @@ def handle_export(proxy, options, config):
               "workers": workers}
 
     # Dump the configuration
-    with open(str(dest / "instance.yaml"), "w", encoding="utf-8") as f_out:
+    with (dest / "instance.yaml").open("w", encoding="utf-8") as f_out:
         f_out.write(yaml.dump(export).rstrip("\n"))
     return 0
 

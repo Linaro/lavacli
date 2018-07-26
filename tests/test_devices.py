@@ -193,7 +193,7 @@ def test_devices_dict_get_jinja2_field_missing(setup, monkeypatch, capsys):
 
 def test_devices_dict_set(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
-    with open(str(tmpdir / "dict.jinja2"), "w") as f_conf:
+    with (tmpdir / "dict.jinja2").open("w") as f_conf:
         f_conf.write("{% set exclusive = True %}")
     monkeypatch.setattr(sys, "argv", ["lavacli", "devices", "dict", "set", "qemu01", str(tmpdir / "dict.jinja2")])
     monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
@@ -206,7 +206,7 @@ def test_devices_dict_set(setup, monkeypatch, capsys, tmpdir):
 
 def test_devices_dict_set_error(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
-    with open(str(tmpdir / "dict.jinja2"), "w") as f_conf:
+    with (tmpdir / "dict.jinja2").open("w") as f_conf:
         f_conf.write("{% set exclusive = True %}")
     monkeypatch.setattr(sys, "argv", ["lavacli", "devices", "dict", "set", "qemu01", str(tmpdir / "dict.jinja2")])
     monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
