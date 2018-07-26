@@ -32,90 +32,140 @@ def configure_parser(parser, version):
     devices_add.add_argument("hostname", help="hostname of the device")
     devices_add.add_argument("--type", required=True, help="device-type")
     devices_add.add_argument("--worker", required=True, help="worker hostname")
-    devices_add.add_argument("--description", default=None,
-                             help="device description")
+    devices_add.add_argument("--description", default=None, help="device description")
 
     owner = devices_add.add_mutually_exclusive_group()
     owner.add_argument("--user", default=None, help="device owner")
     owner.add_argument("--group", default=None, help="device group owner")
 
     if version >= (2018, 1):
-        devices_add.add_argument("--health", default=None,
-                                 choices=["GOOD", "UNKNOWN", "LOOPING", "BAD", "MAINTENANCE", "RETIRED"],
-                                 help="device health")
+        devices_add.add_argument(
+            "--health",
+            default=None,
+            choices=["GOOD", "UNKNOWN", "LOOPING", "BAD", "MAINTENANCE", "RETIRED"],
+            help="device health",
+        )
     else:
-        devices_add.add_argument("--status", default=None,
-                                 choices=["OFFLINE", "IDLE", "RUNNING",
-                                          "OFFLINING", "RETIRED", "RESERVED"],
-                                 help="device status")
-        devices_add.add_argument("--health", default=None,
-                                 choices=["UNKNOWN", "PASS", "FAIL", "LOOPING"],
-                                 help="device health status")
+        devices_add.add_argument(
+            "--status",
+            default=None,
+            choices=["OFFLINE", "IDLE", "RUNNING", "OFFLINING", "RETIRED", "RESERVED"],
+            help="device status",
+        )
+        devices_add.add_argument(
+            "--health",
+            default=None,
+            choices=["UNKNOWN", "PASS", "FAIL", "LOOPING"],
+            help="device health status",
+        )
 
-    devices_add.add_argument("--private", action="store_true", default=False,
-                             help="private device [default=public]")
+    devices_add.add_argument(
+        "--private",
+        action="store_true",
+        default=False,
+        help="private device [default=public]",
+    )
 
     # "dict"
     devices_dict = sub.add_parser("dict", help="device dictionary")
-    dict_sub = devices_dict.add_subparsers(dest="sub_sub_sub_command",
-                                           help="Sub commands")
+    dict_sub = devices_dict.add_subparsers(
+        dest="sub_sub_sub_command", help="Sub commands"
+    )
     dict_sub.required = True
-    dict_get = dict_sub.add_parser("get",
-                                   help="get the device dictionary")
+    dict_get = dict_sub.add_parser("get", help="get the device dictionary")
     dict_get.add_argument("hostname", help="hostname of the device")
-    dict_get.add_argument("field", nargs="?", default=None,
-                          help="only show the given sub-fields")
-    dict_get.add_argument("--context", default=None,
-                          help="job context for template rendering")
-    dict_get.add_argument("--render", action="store_true", default=False,
-                          help="render the dictionary into a configuration")
+    dict_get.add_argument(
+        "field", nargs="?", default=None, help="only show the given sub-fields"
+    )
+    dict_get.add_argument(
+        "--context", default=None, help="job context for template rendering"
+    )
+    dict_get.add_argument(
+        "--render",
+        action="store_true",
+        default=False,
+        help="render the dictionary into a configuration",
+    )
 
-    dict_set = dict_sub.add_parser("set",
-                                   help="set the device dictionary")
+    dict_set = dict_sub.add_parser("set", help="set the device dictionary")
     dict_set.add_argument("hostname", help="hostname of the device")
-    dict_set.add_argument("config", type=argparse.FileType('r'),
-                          help="device dictionary file")
+    dict_set.add_argument(
+        "config", type=argparse.FileType("r"), help="device dictionary file"
+    )
 
     # "list"
     devices_list = sub.add_parser("list", help="list available devices")
-    devices_list.add_argument("--all", "-a", action="store_true",
-                              default=False,
-                              help="list every devices, inluding retired")
+    devices_list.add_argument(
+        "--all",
+        "-a",
+        action="store_true",
+        default=False,
+        help="list every devices, inluding retired",
+    )
     out_format = devices_list.add_mutually_exclusive_group()
-    out_format.add_argument("--json", dest="output_format", default=None,
-                            action="store_const", const="json",
-                            help="print as json")
-    out_format.add_argument("--yaml", dest="output_format", default=None,
-                            action="store_const", const="yaml",
-                            help="print as yaml")
+    out_format.add_argument(
+        "--json",
+        dest="output_format",
+        default=None,
+        action="store_const",
+        const="json",
+        help="print as json",
+    )
+    out_format.add_argument(
+        "--yaml",
+        dest="output_format",
+        default=None,
+        action="store_const",
+        const="yaml",
+        help="print as yaml",
+    )
 
     # "maintenance"
     if version >= (2018, 1):
-        devices_maintenance = sub.add_parser("maintenance",
-                                             help="maintenance the device")
+        devices_maintenance = sub.add_parser(
+            "maintenance", help="maintenance the device"
+        )
         devices_maintenance.add_argument("hostname", help="device hostname")
-        devices_maintenance.add_argument("--force", default=False,
-                                         action="store_true",
-                                         help="force device maintenance by canceling running job")
-        devices_maintenance.add_argument("--no-wait", dest="wait",
-                                         default=True, action="store_false",
-                                         help="do not wait for the device to be idle")
+        devices_maintenance.add_argument(
+            "--force",
+            default=False,
+            action="store_true",
+            help="force device maintenance by canceling running job",
+        )
+        devices_maintenance.add_argument(
+            "--no-wait",
+            dest="wait",
+            default=True,
+            action="store_false",
+            help="do not wait for the device to be idle",
+        )
 
     # "show"
     devices_show = sub.add_parser("show", help="show device details")
     devices_show.add_argument("hostname", help="device hostname")
     out_format = devices_show.add_mutually_exclusive_group()
-    out_format.add_argument("--json", dest="output_format", default=None,
-                            action="store_const", const="json",
-                            help="print as json")
-    out_format.add_argument("--yaml", dest="output_format",
-                            action="store_const", const="yaml",
-                            default=None, help="print as yaml")
+    out_format.add_argument(
+        "--json",
+        dest="output_format",
+        default=None,
+        action="store_const",
+        const="json",
+        help="print as json",
+    )
+    out_format.add_argument(
+        "--yaml",
+        dest="output_format",
+        action="store_const",
+        const="yaml",
+        default=None,
+        help="print as yaml",
+    )
 
     # "tags"
     devices_tags = sub.add_parser("tags", help="manage tags for the given device")
-    tags_sub = devices_tags.add_subparsers(dest="sub_sub_sub_command",
-                                           help="Sub commands")
+    tags_sub = devices_tags.add_subparsers(
+        dest="sub_sub_sub_command", help="Sub commands"
+    )
     tags_sub.required = True
     tags_add = tags_sub.add_parser("add", help="add a tag")
     tags_add.add_argument("hostname", help="hostname of the device")
@@ -128,44 +178,62 @@ def configure_parser(parser, version):
     tags_list = tags_sub.add_parser("list", help="list tags for the device")
     tags_list.add_argument("hostname", help="hostname of the device")
     out_format = tags_list.add_mutually_exclusive_group()
-    out_format.add_argument("--json", dest="output_format", default=None,
-                            action="store_const", const="json",
-                            help="print as json")
-    out_format.add_argument("--yaml", dest="output_format",
-                            action="store_const", const="yaml",
-                            help="print as yaml")
+    out_format.add_argument(
+        "--json",
+        dest="output_format",
+        default=None,
+        action="store_const",
+        const="json",
+        help="print as json",
+    )
+    out_format.add_argument(
+        "--yaml",
+        dest="output_format",
+        action="store_const",
+        const="yaml",
+        help="print as yaml",
+    )
 
     # "update"
     devices_update = sub.add_parser("update", help="update device properties")
-    devices_update.add_argument("hostname",
-                                help="hostname of the device")
-    devices_update.add_argument("--worker", default=None,
-                                help="worker hostname")
-    devices_update.add_argument("--description", default=None,
-                                help="device description")
+    devices_update.add_argument("hostname", help="hostname of the device")
+    devices_update.add_argument("--worker", default=None, help="worker hostname")
+    devices_update.add_argument(
+        "--description", default=None, help="device description"
+    )
 
     owner = devices_update.add_mutually_exclusive_group()
     owner.add_argument("--user", default=None, help="device owner")
     owner.add_argument("--group", default=None, help="device group owner")
 
     if version >= (2018, 1):
-        devices_update.add_argument("--health", default=None,
-                                    choices=["GOOD", "UNKNOWN", "LOOPING", "BAD", "MAINTENANCE", "RETIRED"],
-                                    help="device health")
+        devices_update.add_argument(
+            "--health",
+            default=None,
+            choices=["GOOD", "UNKNOWN", "LOOPING", "BAD", "MAINTENANCE", "RETIRED"],
+            help="device health",
+        )
     else:
-        devices_update.add_argument("--status", default=None,
-                                    choices=["OFFLINE", "IDLE", "RUNNING",
-                                             "OFFLINING", "RETIRED", "RESERVED"],
-                                    help="device status")
-        devices_update.add_argument("--health", default=None,
-                                    choices=["UNKNOWN", "PASS", "FAIL", "LOOPING"],
-                                    help="device health status")
+        devices_update.add_argument(
+            "--status",
+            default=None,
+            choices=["OFFLINE", "IDLE", "RUNNING", "OFFLINING", "RETIRED", "RESERVED"],
+            help="device status",
+        )
+        devices_update.add_argument(
+            "--health",
+            default=None,
+            choices=["UNKNOWN", "PASS", "FAIL", "LOOPING"],
+            help="device health status",
+        )
 
     display = devices_update.add_mutually_exclusive_group()
-    display.add_argument("--public", default=None, action="store_true",
-                         help="make the device public")
-    display.add_argument("--private", dest="public", action="store_false",
-                         help="make the device private")
+    display.add_argument(
+        "--public", default=None, action="store_true", help="make the device public"
+    )
+    display.add_argument(
+        "--private", dest="public", action="store_false", help="make the device private"
+    )
 
 
 def help_string():
@@ -174,16 +242,28 @@ def help_string():
 
 def handle_add(proxy, options, config):
     if config["version"] >= (2018, 1):
-        proxy.scheduler.devices.add(options.hostname, options.type,
-                                    options.worker, options.user,
-                                    options.group, not options.private,
-                                    options.health, options.description)
+        proxy.scheduler.devices.add(
+            options.hostname,
+            options.type,
+            options.worker,
+            options.user,
+            options.group,
+            not options.private,
+            options.health,
+            options.description,
+        )
     else:
-        proxy.scheduler.devices.add(options.hostname, options.type,
-                                    options.worker, options.user,
-                                    options.group, not options.private,
-                                    options.status, options.health,
-                                    options.description)
+        proxy.scheduler.devices.add(
+            options.hostname,
+            options.type,
+            options.worker,
+            options.user,
+            options.group,
+            not options.private,
+            options.status,
+            options.health,
+            options.description,
+        )
     return 0
 
 
@@ -209,9 +289,9 @@ def _lookups(value, fields):
 
 def handle_dict(proxy, options, _):
     if options.sub_sub_sub_command == "get":
-        config = proxy.scheduler.devices.get_dictionary(options.hostname,
-                                                        options.render,
-                                                        options.context)
+        config = proxy.scheduler.devices.get_dictionary(
+            options.hostname, options.render, options.context
+        )
         if not options.field:
             print(str(config).rstrip("\n"))
             return 0
@@ -222,6 +302,7 @@ def handle_dict(proxy, options, _):
         else:
             # Extract some variables
             import jinja2
+
             env = jinja2.Environment()
             ast = env.parse(config)
             field_name = options.field.split(".")[0]
@@ -240,8 +321,7 @@ def handle_dict(proxy, options, _):
 
     else:
         config = options.config.read()
-        ret = proxy.scheduler.devices.set_dictionary(options.hostname,
-                                                     config)
+        ret = proxy.scheduler.devices.set_dictionary(options.hostname, config)
         if not ret:
             print("Unable to set the configuration")
         return 0 if ret else 1
@@ -258,15 +338,27 @@ def handle_list(proxy, options, config):
         print("Devices:")
         for device in devices:
             if config["version"] >= (2018, 1):
-                print("* %s (%s): %s,%s" % (device["hostname"], device["type"], device["state"], device["health"]))
+                print(
+                    "* %s (%s): %s,%s"
+                    % (
+                        device["hostname"],
+                        device["type"],
+                        device["state"],
+                        device["health"],
+                    )
+                )
             else:
-                print("* %s (%s): %s" % (device["hostname"], device["type"], device["status"]))
+                print(
+                    "* %s (%s): %s"
+                    % (device["hostname"], device["type"], device["status"])
+                )
     return 0
 
 
 def handle_maintenance(proxy, options, _):
-    proxy.scheduler.devices.update(options.hostname, None, None, None, None,
-                                   "MAINTENANCE", None)
+    proxy.scheduler.devices.update(
+        options.hostname, None, None, None, None, "MAINTENANCE", None
+    )
     device = proxy.scheduler.devices.show(options.hostname)
     current_job = device["current_job"]
     if current_job is not None:
@@ -275,7 +367,10 @@ def handle_maintenance(proxy, options, _):
         if options.force:
             print("--> canceling")
             proxy.scheduler.jobs.cancel(current_job)
-        while options.wait and proxy.scheduler.jobs.show(current_job)["state"] != "Finished":
+        while (
+            options.wait
+            and proxy.scheduler.jobs.show(current_job)["state"] != "Finished"
+        ):
             print("--> waiting")
             time.sleep(5)
     return 0
@@ -329,15 +424,26 @@ def handle_tags(proxy, options, _):
 
 def handle_update(proxy, options, config):
     if config["version"] >= (2018, 1):
-        proxy.scheduler.devices.update(options.hostname, options.worker,
-                                       options.user, options.group,
-                                       options.public, options.health,
-                                       options.description)
+        proxy.scheduler.devices.update(
+            options.hostname,
+            options.worker,
+            options.user,
+            options.group,
+            options.public,
+            options.health,
+            options.description,
+        )
     else:
-        proxy.scheduler.devices.update(options.hostname, options.worker,
-                                       options.user, options.group,
-                                       options.public, options.status,
-                                       options.health, options.description)
+        proxy.scheduler.devices.update(
+            options.hostname,
+            options.worker,
+            options.user,
+            options.group,
+            options.public,
+            options.status,
+            options.health,
+            options.description,
+        )
     return 0
 
 
@@ -349,6 +455,6 @@ def handle(proxy, options, config):
         "maintenance": handle_maintenance,
         "show": handle_show,
         "tags": handle_tags,
-        "update": handle_update
+        "update": handle_update,
     }
     return handlers[options.sub_sub_command](proxy, options, config)

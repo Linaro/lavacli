@@ -30,9 +30,13 @@ def configure_parser(parser, version):
 
     # "listen"
     listen_parser = sub.add_parser("listen", help="listen to events")
-    listen_parser.add_argument("--filter", action="append", default=None,
-                               choices=["device", "event", "testjob", "worker"],
-                               help="filter by topic type")
+    listen_parser.add_argument(
+        "--filter",
+        action="append",
+        default=None,
+        choices=["device", "event", "testjob", "worker"],
+        help="filter by topic type",
+    )
 
     # "wait"
     if version >= (2018, 1):
@@ -42,35 +46,55 @@ def configure_parser(parser, version):
 
         # "wait device"
         device_parser = obj_parser.add_parser("device")
-        device_parser.add_argument("hostname", type=str,
-                                   help="hostname of the device")
-        device_parser.add_argument("--state", default=None,
-                                   choices=["IDLE", "RESERVED", "RUNNING"],
-                                   help="device state")
-        device_parser.add_argument("--health", default=None,
-                                   choices=["GOOD", "UNKNOWN", "LOOPING", "BAD", "MAINTENANCE", "RETIRED"],
-                                   help="device health")
+        device_parser.add_argument("hostname", type=str, help="hostname of the device")
+        device_parser.add_argument(
+            "--state",
+            default=None,
+            choices=["IDLE", "RESERVED", "RUNNING"],
+            help="device state",
+        )
+        device_parser.add_argument(
+            "--health",
+            default=None,
+            choices=["GOOD", "UNKNOWN", "LOOPING", "BAD", "MAINTENANCE", "RETIRED"],
+            help="device health",
+        )
 
         # "wait job"
         testjob_parser = obj_parser.add_parser("job")
         testjob_parser.add_argument("job_id", help="job id")
-        testjob_parser.add_argument("--state", default=None,
-                                    choices=["SUBMITTED", "SCHEDULING", "SCHEDULED", "RUNNING", "CANCELING", "FINISHED"],
-                                    help="job state")
-        testjob_parser.add_argument("--health", default=None,
-                                    choices=["UNKNOWN", "COMPLETE", "INCOMPLETE", "CANCELED"],
-                                    help="job health")
+        testjob_parser.add_argument(
+            "--state",
+            default=None,
+            choices=[
+                "SUBMITTED",
+                "SCHEDULING",
+                "SCHEDULED",
+                "RUNNING",
+                "CANCELING",
+                "FINISHED",
+            ],
+            help="job state",
+        )
+        testjob_parser.add_argument(
+            "--health",
+            default=None,
+            choices=["UNKNOWN", "COMPLETE", "INCOMPLETE", "CANCELED"],
+            help="job health",
+        )
 
         # "wait worker"
         worker_parser = obj_parser.add_parser("worker")
-        worker_parser.add_argument("hostname", type=str,
-                                   help="worker hostname")
-        worker_parser.add_argument("--state", default=None,
-                                   choices=["ONLINE", "OFFLINE"],
-                                   help="worker state")
-        worker_parser.add_argument("--health", default=None,
-                                   choices=["ACTIVE", "MAINTENANCE", "RETIRED"],
-                                   help="worker health")
+        worker_parser.add_argument("hostname", type=str, help="worker hostname")
+        worker_parser.add_argument(
+            "--state", default=None, choices=["ONLINE", "OFFLINE"], help="worker state"
+        )
+        worker_parser.add_argument(
+            "--health",
+            default=None,
+            choices=["ACTIVE", "MAINTENANCE", "RETIRED"],
+            help="worker health",
+        )
 
 
 def help_string():
@@ -80,12 +104,12 @@ def help_string():
 def _get_zmq_url(proxy, options, config):
     if config is None or config.get("events", {}).get("uri") is None:
         url = proxy.scheduler.get_publisher_event_socket()
-        if '*' in url:
+        if "*" in url:
             domain = urlparse(options.uri).netloc
-            if '@' in domain:
-                domain = domain.split('@')[1]
-            domain = domain.split(':')[0]
-            url = url.replace('*', domain)
+            if "@" in domain:
+                domain = domain.split("@")[1]
+            domain = domain.split(":")[0]
+            url = url.replace("*", domain)
     else:
         url = config["events"]["uri"]
 
@@ -136,26 +160,50 @@ def handle_listen(proxy, options, config):
 
         if topic_end == "device":
             if config["version"] >= (2018, 1):
-                msg = "[%s] <%s> state=%s health=%s" % (data["device"], data["device_type"], data["state"], data["health"])
+                msg = "[%s] <%s> state=%s health=%s" % (
+                    data["device"],
+                    data["device_type"],
+                    data["state"],
+                    data["health"],
+                )
             else:
-                msg = "[%s] <%s> %s" % (data["device"], data["device_type"], data["status"])
+                msg = "[%s] <%s> %s" % (
+                    data["device"],
+                    data["device_type"],
+                    data["status"],
+                )
             if "job" in data:
                 msg += " for %s" % data["job"]
         elif topic_end == "testjob":
             if config["version"] >= (2018, 1):
-                msg = "[%s] <%s> state=%s health=%s (%s)" % (data["job"], data.get("device", "??"),
-                                                             data["state"], data["health"],
-                                                             data["description"])
+                msg = "[%s] <%s> state=%s health=%s (%s)" % (
+                    data["job"],
+                    data.get("device", "??"),
+                    data["state"],
+                    data["health"],
+                    data["description"],
+                )
             else:
-                msg = "[%s] <%s> %s (%s)" % (data["job"], data.get("device", "??"),
-                                             data["status"], data["description"])
+                msg = "[%s] <%s> %s (%s)" % (
+                    data["job"],
+                    data.get("device", "??"),
+                    data["status"],
+                    data["description"],
+                )
         elif topic_end == "worker":
-            msg = "[%s] state=%s health=%s" % (data["hostname"], data["state"], data["health"])
+            msg = "[%s] state=%s health=%s" % (
+                data["hostname"],
+                data["state"],
+                data["health"],
+            )
         elif topic_end == "event":
             msg = "[%s] message=%s" % (data["job"], data["message"])
 
         if sys.stdout.isatty():
-            print("\033[1;30m%s\033[0m \033[1;37m%s\033[0m \033[32m%s\033[0m - %s" % (dt, topic, username, msg))
+            print(
+                "\033[1;30m%s\033[0m \033[1;37m%s\033[0m \033[32m%s\033[0m - %s"
+                % (dt, topic, username, msg)
+            )
         else:
             print("%s %s %s - %s" % (dt, topic, username, msg))
 
@@ -229,8 +277,5 @@ def handle_wait(proxy, options, config):
 
 
 def handle(proxy, options, config):
-    handlers = {
-        "listen": handle_listen,
-        "wait": handle_wait
-    }
+    handlers = {"listen": handle_listen, "wait": handle_wait}
     return handlers[options.sub_sub_command](proxy, options, config)

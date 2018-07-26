@@ -26,7 +26,18 @@ from lavacli import main
 
 def test_identities_add(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
-    monkeypatch.setattr(sys, "argv", ["lavacli", "identities", "add", "v.l.o", "--uri", "https://validation.linaro.org/RPC2"])
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "lavacli",
+            "identities",
+            "add",
+            "v.l.o",
+            "--uri",
+            "https://validation.linaro.org/RPC2",
+        ],
+    )
     assert main() == 0
     assert capsys.readouterr()[0] == ""
 
@@ -39,11 +50,24 @@ def test_identities_add(setup, monkeypatch, capsys, tmpdir):
 
 def test_identities_add_1(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
-    monkeypatch.setattr(sys, "argv", ["lavacli", "identities", "add", "v.l.o",
-                                      "--uri", "https://validation.linaro.org/RPC2",
-                                      "--proxy", "http://proxy:3128",
-                                      "--username", "admin",
-                                      "--token", "12345"])
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "lavacli",
+            "identities",
+            "add",
+            "v.l.o",
+            "--uri",
+            "https://validation.linaro.org/RPC2",
+            "--proxy",
+            "http://proxy:3128",
+            "--username",
+            "admin",
+            "--token",
+            "12345",
+        ],
+    )
     assert main() == 0
     assert capsys.readouterr()[0] == ""
 
@@ -51,15 +75,28 @@ def test_identities_add_1(setup, monkeypatch, capsys, tmpdir):
         data = yaml.safe_load(f_in)
         assert set(data.keys()) == set(["default", "v.l.o"])
         assert data["default"] == {"uri": "https://lava.example.com/RPC2"}
-        assert data["v.l.o"] == {"uri": "https://validation.linaro.org/RPC2",
-                                 "proxy": "http://proxy:3128",
-                                 "username": "admin",
-                                 "token": "12345"}
+        assert data["v.l.o"] == {
+            "uri": "https://validation.linaro.org/RPC2",
+            "proxy": "http://proxy:3128",
+            "username": "admin",
+            "token": "12345",
+        }
 
 
 def test_identities_add_empty_config(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
-    monkeypatch.setattr(sys, "argv", ["lavacli", "identities", "add", "v.l.o", "--uri", "https://validation.linaro.org/RPC2"])
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "lavacli",
+            "identities",
+            "add",
+            "v.l.o",
+            "--uri",
+            "https://validation.linaro.org/RPC2",
+        ],
+    )
     (tmpdir / "lavacli.yaml").remove()
     assert main() == 0
     assert capsys.readouterr()[0] == ""
@@ -74,7 +111,9 @@ def test_identities_delete(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "identities", "delete", "v.l.o"])
     with (tmpdir / "lavacli.yaml").open("w") as f_conf:
-        f_conf.write("default:\n  uri: https://lava.example.com/RPC2\nv.l.o:\n  uri: https://validation.linaro.org/RPC")
+        f_conf.write(
+            "default:\n  uri: https://lava.example.com/RPC2\nv.l.o:\n  uri: https://validation.linaro.org/RPC"
+        )
     assert main() == 0
     assert capsys.readouterr()[0] == ""
 
@@ -121,7 +160,9 @@ def test_identities_list_1(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "identities", "list"])
     with (tmpdir / "lavacli.yaml").open("w") as f_conf:
-        f_conf.write("default:\n  uri: https://lava.example.com/RPC2\nv.l.o:\n  uri: https://validation.linaro.org/RPC2")
+        f_conf.write(
+            "default:\n  uri: https://lava.example.com/RPC2\nv.l.o:\n  uri: https://validation.linaro.org/RPC2"
+        )
     assert main() == 0
     assert capsys.readouterr()[0] == "Identities:\n* default\n* v.l.o\n"
 

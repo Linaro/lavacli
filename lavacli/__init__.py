@@ -39,12 +39,11 @@ from .commands import (
     system,
     tags,
     utils,
-    workers
+    workers,
 )
 
 
 class RequestsTransport(xmlrpc.client.Transport):
-
     def __init__(self, scheme, proxy=None, timeout=20.0, verify_ssl_cert=True):
         super().__init__()
         self.scheme = scheme
@@ -58,27 +57,35 @@ class RequestsTransport(xmlrpc.client.Transport):
         self.verify_ssl_cert = verify_ssl_cert
         if not verify_ssl_cert:
             from requests.packages.urllib3.exceptions import InsecureRequestWarning
+
             requests.packages.urllib3.disable_warnings(InsecureRequestWarning)
 
     def request(self, host, handler, request_body, verbose=False):
-        headers = {"User-Agent": self.user_agent,
-                   "Content-Type": "text/xml",
-                   "Accept-Encoding": "gzip"}
+        headers = {
+            "User-Agent": self.user_agent,
+            "Content-Type": "text/xml",
+            "Accept-Encoding": "gzip",
+        }
         url = "%s://%s%s" % (self.scheme, host, handler)
         try:
             response = None
-            response = requests.post(url, data=request_body, headers=headers,
-                                     timeout=self.timeout,
-                                     verify=self.verify_ssl_cert,
-                                     proxies=self.proxies)
+            response = requests.post(
+                url,
+                data=request_body,
+                headers=headers,
+                timeout=self.timeout,
+                verify=self.verify_ssl_cert,
+                proxies=self.proxies,
+            )
             response.raise_for_status()
             return self.parse_response(response)
         except requests.RequestException as e:
             if response is None:
                 raise xmlrpc.client.ProtocolError(url, 500, str(e), "")
             else:
-                raise xmlrpc.client.ProtocolError(url, response.status_code,
-                                                  str(e), response.headers)
+                raise xmlrpc.client.ProtocolError(
+                    url, response.status_code, str(e), response.headers
+                )
 
     def parse_response(self, response):
         """
@@ -93,8 +100,7 @@ class RequestsTransport(xmlrpc.client.Transport):
 def load_config(identity):
     # Build the path to the configuration file
     config_dir = os.environ.get("XDG_CONFIG_HOME", "~/.config")
-    config_filename = os.path.expanduser(os.path.join(config_dir,
-                                                      "lavacli.yaml"))
+    config_filename = os.path.expanduser(os.path.join(config_dir, "lavacli.yaml"))
 
     try:
         with open(config_filename, "r", encoding="utf-8") as f_conf:
@@ -110,17 +116,33 @@ def common_parser():
     # --help and --version
     misc = parser_obj.add_argument_group("lavacli")
 
-    misc.add_argument("--help", "-h", action="store_true", default=False,
-                      help="show this help message and exit")
-    misc.add_argument("--version", action="store_true", default=False,
-                      help="print the version number and exit")
+    misc.add_argument(
+        "--help",
+        "-h",
+        action="store_true",
+        default=False,
+        help="show this help message and exit",
+    )
+    misc.add_argument(
+        "--version",
+        action="store_true",
+        default=False,
+        help="print the version number and exit",
+    )
 
     # identity or url
     url = parser_obj.add_argument_group("identity").add_mutually_exclusive_group()
-    url.add_argument("--uri", type=str, default=None,
-                     help="URI of the lava-server RPC endpoint")
-    url.add_argument("--identity", "-i", metavar="ID", type=str, default="default",
-                     help="identity stored in the configuration")
+    url.add_argument(
+        "--uri", type=str, default=None, help="URI of the lava-server RPC endpoint"
+    )
+    url.add_argument(
+        "--identity",
+        "-i",
+        metavar="ID",
+        type=str,
+        default="default",
+        help="identity stored in the configuration",
+    )
 
     return parser_obj
 
@@ -140,17 +162,19 @@ def parser(parser_obj, commands, version):
 
 def main():
     # List of known commands
-    commands = {"aliases": aliases,
-                "devices": devices,
-                "device-types": device_types,
-                "events": events,
-                "identities": identities,
-                "jobs": jobs,
-                "results": results,
-                "system": system,
-                "tags": tags,
-                "utils": utils,
-                "workers": workers}
+    commands = {
+        "aliases": aliases,
+        "devices": devices,
+        "device-types": device_types,
+        "events": events,
+        "identities": identities,
+        "jobs": jobs,
+        "results": results,
+        "system": system,
+        "tags": tags,
+        "utils": utils,
+        "workers": workers,
+    }
 
     # Parsing is made of two phases as arguments depends on the API version of
     # the remote server.
@@ -193,13 +217,14 @@ def main():
         try:
             # Create the Transport object
             parsed_uri = urlparse(uri)
-            transport = RequestsTransport(parsed_uri.scheme,
-                                          config.get("proxy"),
-                                          config.get("timeout", 20.0),
-                                          config.get("verify_ssl_cert", True))
+            transport = RequestsTransport(
+                parsed_uri.scheme,
+                config.get("proxy"),
+                config.get("timeout", 20.0),
+                config.get("verify_ssl_cert", True),
+            )
             # allow_none is True because the server does support it
-            proxy = xmlrpc.client.ServerProxy(uri, allow_none=True,
-                                              transport=transport)
+            proxy = xmlrpc.client.ServerProxy(uri, allow_none=True, transport=transport)
             version = proxy.system.version()
         except (OSError, xmlrpc.client.Error) as exc:
             print(exc)
@@ -228,12 +253,12 @@ def main():
         return 1
     except xmlrpc.client.Error as exc:
         if "sub_sub_command" in options:
-            print("Unable to call '%s.%s': %s" % (options.sub_command,
-                                                  options.sub_sub_command,
-                                                  str(exc)))
+            print(
+                "Unable to call '%s.%s': %s"
+                % (options.sub_command, options.sub_sub_command, str(exc))
+            )
         else:
-            print("Unable to call '%s': %s" % (options.sub_command,
-                                               str(exc)))
+            print("Unable to call '%s': %s" % (options.sub_command, str(exc)))
     except BaseException as exc:
         print("Unknown error when connecting to '%s': %s" % (options.uri, str(exc)))
 

@@ -27,13 +27,13 @@ with open("lavacli/__about__.py", encoding="utf-8") as fp:
 
 # Setup the package
 setup(
-    name='lavacli',
-    version=metadata['__version__'],
-    description=metadata['__description__'],
-    author=metadata['__author__'],
-    author_email='remi.duraffort@linaro.org',
-    license=metadata['__license__'],
-    url=metadata['__url__'],
+    name="lavacli",
+    version=metadata["__version__"],
+    description=metadata["__description__"],
+    author=metadata["__author__"],
+    author_email="remi.duraffort@linaro.org",
+    license=metadata["__license__"],
+    url=metadata["__url__"],
     python_requires=">=3.4",
     classifiers=[
         "Development Status :: 5 - Production/Stable",
@@ -49,23 +49,10 @@ setup(
         "Topic :: Software Development :: Testing",
         "Topic :: System :: Networking",
     ],
-    packages=['lavacli', 'lavacli.commands'],
-    entry_points={
-        'console_scripts': [
-            'lavacli = lavacli:main'
-        ]
-    },
-    install_requires=[
-        "jinja2",
-        "PyYAML",
-        "pyzmq",
-        "requests",
-    ],
-    setup_requires=[
-        'pytest-runner',
-    ],
-    tests_require=[
-        'pytest',
-    ],
-    zip_safe=True
+    packages=["lavacli", "lavacli.commands"],
+    entry_points={"console_scripts": ["lavacli = lavacli:main"]},
+    install_requires=["jinja2", "PyYAML", "pyzmq", "requests"],
+    setup_requires=["pytest-runner"],
+    tests_require=["pytest"],
+    zip_safe=True,
 )

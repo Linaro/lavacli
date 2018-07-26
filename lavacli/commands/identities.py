@@ -32,14 +32,12 @@ def configure_parser(parser, _):
     # "add"
     config_add = sub.add_parser("add", help="add an identity")
     config_add.add_argument("id", type=str, help="identity")
-    config_add.add_argument("--uri", type=str, required=True,
-                            help="URI of the lava-server RPC endpoint")
-    config_add.add_argument("--username", type=str, default=None,
-                            help="api username")
-    config_add.add_argument("--token", type=str, default=None,
-                            help="api token")
-    config_add.add_argument("--proxy", type=str, default=None,
-                            help="http proxy")
+    config_add.add_argument(
+        "--uri", type=str, required=True, help="URI of the lava-server RPC endpoint"
+    )
+    config_add.add_argument("--username", type=str, default=None, help="api username")
+    config_add.add_argument("--token", type=str, default=None, help="api token")
+    config_add.add_argument("--proxy", type=str, default=None, help="http proxy")
 
     # "delete"
     config_del = sub.add_parser("delete", help="delete an alias")
@@ -59,8 +57,7 @@ def help_string():
 
 def _load_configuration():
     config_dir = os.environ.get("XDG_CONFIG_HOME", "~/.config")
-    config_filename = os.path.expanduser(os.path.join(config_dir,
-                                                      "lavacli.yaml"))
+    config_filename = os.path.expanduser(os.path.join(config_dir, "lavacli.yaml"))
 
     try:
         with open(config_filename, "r", encoding="utf-8") as f_conf:
@@ -74,8 +71,7 @@ def _load_configuration():
 
 def _save_configuration(config):
     config_dir = os.environ.get("XDG_CONFIG_HOME", "~/.config")
-    config_filename = os.path.expanduser(os.path.join(config_dir,
-                                                      "lavacli.yaml"))
+    config_filename = os.path.expanduser(os.path.join(config_dir, "lavacli.yaml"))
 
     with open(config_filename, "w", encoding="utf-8") as f_conf:
         f_conf.write(yaml.safe_dump(config, default_flow_style=False).rstrip("\n"))
@@ -118,7 +114,7 @@ def handle_show(_, options):
     config = _load_configuration()
     try:
         conf_str = yaml.safe_dump(config[options.id], default_flow_style=False)
-        print(conf_str.rstrip('\n'))
+        print(conf_str.rstrip("\n"))
         return 0
     except KeyError:
         print("Unknown identity '%s'" % options.id)

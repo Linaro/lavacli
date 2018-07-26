@@ -29,20 +29,21 @@ def configure_parser(parser, _):
 
     # "logs"
     logs = sub.add_parser("logs", help="log helpers")
-    logs_sub = logs.add_subparsers(dest="sub_sub_sub_command",
-                                   help="Sub commands")
+    logs_sub = logs.add_subparsers(dest="sub_sub_sub_command", help="Sub commands")
     logs_sub.required = True
 
     # "logs.print"
-    logs_print = logs_sub.add_parser("print",
-                                     help="print log file")
-    logs_print.add_argument("filename",
-                            type=argparse.FileType('r'),
-                            help="log file")
-    logs_print.add_argument("--filters", default=None, type=str,
-                            help="comma seperated list of levels to show")
-    logs_print.add_argument("--raw", default=False, action="store_true",
-                            help="print raw logs")
+    logs_print = logs_sub.add_parser("print", help="print log file")
+    logs_print.add_argument("filename", type=argparse.FileType("r"), help="log file")
+    logs_print.add_argument(
+        "--filters",
+        default=None,
+        type=str,
+        help="comma seperated list of levels to show",
+    )
+    logs_print.add_argument(
+        "--raw", default=False, action="store_true", help="print raw logs"
+    )
 
 
 def help_string():
@@ -59,7 +60,5 @@ def handle_logs(_, options):
 
 
 def handle(proxy, options, _):
-    handlers = {
-        "logs": handle_logs,
-    }
+    handlers = {"logs": handle_logs}
     return handlers[options.sub_sub_command](proxy, options)

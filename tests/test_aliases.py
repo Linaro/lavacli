@@ -27,10 +27,14 @@ from lavacli import main
 def test_aliases_add(setup, monkeypatch, capsys):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "aliases", "add", "new_alias"])
-    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
-                                                            {"request": "scheduler.aliases.add",
-                                                             "args": ("new_alias", ),
-                                                             "ret": None}])
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            {"request": "system.version", "args": (), "ret": version},
+            {"request": "scheduler.aliases.add", "args": ("new_alias",), "ret": None},
+        ],
+    )
     assert main() == 0
     assert capsys.readouterr()[0] == ""
 
@@ -38,10 +42,18 @@ def test_aliases_add(setup, monkeypatch, capsys):
 def test_aliases_delete(setup, monkeypatch, capsys):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "aliases", "delete", "new_alias"])
-    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
-                                                            {"request": "scheduler.aliases.delete",
-                                                             "args": ("new_alias", ),
-                                                             "ret": None}])
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            {"request": "system.version", "args": (), "ret": version},
+            {
+                "request": "scheduler.aliases.delete",
+                "args": ("new_alias",),
+                "ret": None,
+            },
+        ],
+    )
     assert main() == 0
     assert capsys.readouterr()[0] == ""
 
@@ -49,10 +61,14 @@ def test_aliases_delete(setup, monkeypatch, capsys):
 def test_aliases_list_empty(setup, monkeypatch, capsys):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "aliases", "list"])
-    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
-                                                            {"request": "scheduler.aliases.list",
-                                                             "args": (),
-                                                             "ret": []}])
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            {"request": "system.version", "args": (), "ret": version},
+            {"request": "scheduler.aliases.list", "args": (), "ret": []},
+        ],
+    )
     assert main() == 0
     assert capsys.readouterr()[0] == "Aliases:\n"
 
@@ -60,10 +76,18 @@ def test_aliases_list_empty(setup, monkeypatch, capsys):
 def test_aliases_list(setup, monkeypatch, capsys):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "aliases", "list"])
-    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
-                                                            {"request": "scheduler.aliases.list",
-                                                             "args": (),
-                                                             "ret": ["first-alias", "second-alias"]}])
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            {"request": "system.version", "args": (), "ret": version},
+            {
+                "request": "scheduler.aliases.list",
+                "args": (),
+                "ret": ["first-alias", "second-alias"],
+            },
+        ],
+    )
     assert main() == 0
     assert capsys.readouterr()[0] == "Aliases:\n* first-alias\n* second-alias\n"
 
@@ -71,10 +95,18 @@ def test_aliases_list(setup, monkeypatch, capsys):
 def test_aliases_list_json(setup, monkeypatch, capsys):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "aliases", "list", "--json"])
-    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
-                                                            {"request": "scheduler.aliases.list",
-                                                             "args": (),
-                                                             "ret": ["first-alias", "second-alias"]}])
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            {"request": "system.version", "args": (), "ret": version},
+            {
+                "request": "scheduler.aliases.list",
+                "args": (),
+                "ret": ["first-alias", "second-alias"],
+            },
+        ],
+    )
     assert main() == 0
     assert capsys.readouterr()[0] == '["first-alias", "second-alias"]\n'
 
@@ -82,10 +114,18 @@ def test_aliases_list_json(setup, monkeypatch, capsys):
 def test_aliases_list_yaml(setup, monkeypatch, capsys):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "aliases", "list", "--yaml"])
-    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
-                                                            {"request": "scheduler.aliases.list",
-                                                             "args": (),
-                                                             "ret": ["first-alias", "second-alias"]}])
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            {"request": "system.version", "args": (), "ret": version},
+            {
+                "request": "scheduler.aliases.list",
+                "args": (),
+                "ret": ["first-alias", "second-alias"],
+            },
+        ],
+    )
     assert main() == 0
     assert capsys.readouterr()[0] == "[first-alias, second-alias]\n"
 
@@ -93,31 +133,65 @@ def test_aliases_list_yaml(setup, monkeypatch, capsys):
 def test_aliases_show(setup, monkeypatch, capsys):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "aliases", "show", "my_alias"])
-    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
-                                                            {"request": "scheduler.aliases.show",
-                                                             "args": ("my_alias", ),
-                                                             "ret": {"name": "my_alias", "device_types": ["qemu", "kvm"]}}])
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            {"request": "system.version", "args": (), "ret": version},
+            {
+                "request": "scheduler.aliases.show",
+                "args": ("my_alias",),
+                "ret": {"name": "my_alias", "device_types": ["qemu", "kvm"]},
+            },
+        ],
+    )
     assert main() == 0
-    assert capsys.readouterr()[0] == "name        : my_alias\ndevice-types:\n* qemu\n* kvm\n"
+    assert (
+        capsys.readouterr()[0]
+        == "name        : my_alias\ndevice-types:\n* qemu\n* kvm\n"
+    )
 
 
 def test_aliases_show_json(setup, monkeypatch, capsys):
     version = "2018.4"
-    monkeypatch.setattr(sys, "argv", ["lavacli", "aliases", "show", "my_alias", "--json"])
-    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
-                                                            {"request": "scheduler.aliases.show",
-                                                             "args": ("my_alias", ),
-                                                             "ret": {"name": "my_alias", "device_types": ["qemu", "kvm"]}}])
+    monkeypatch.setattr(
+        sys, "argv", ["lavacli", "aliases", "show", "my_alias", "--json"]
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            {"request": "system.version", "args": (), "ret": version},
+            {
+                "request": "scheduler.aliases.show",
+                "args": ("my_alias",),
+                "ret": {"name": "my_alias", "device_types": ["qemu", "kvm"]},
+            },
+        ],
+    )
     assert main() == 0
-    assert json.loads(capsys.readouterr()[0]) == {"name": "my_alias", "device_types": ["qemu", "kvm"]}
+    assert json.loads(capsys.readouterr()[0]) == {
+        "name": "my_alias",
+        "device_types": ["qemu", "kvm"],
+    }
 
 
 def test_aliases_show_yaml(setup, monkeypatch, capsys):
     version = "2018.4"
-    monkeypatch.setattr(sys, "argv", ["lavacli", "aliases", "show", "my_alias", "--yaml"])
-    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [{"request": "system.version", "args": (), "ret": version},
-                                                            {"request": "scheduler.aliases.show",
-                                                             "args": ("my_alias", ),
-                                                             "ret": {"name": "my_alias", "device_types": ["qemu", "kvm"]}}])
+    monkeypatch.setattr(
+        sys, "argv", ["lavacli", "aliases", "show", "my_alias", "--yaml"]
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            {"request": "system.version", "args": (), "ret": version},
+            {
+                "request": "scheduler.aliases.show",
+                "args": ("my_alias",),
+                "ret": {"name": "my_alias", "device_types": ["qemu", "kvm"]},
+            },
+        ],
+    )
     assert main() == 0
     assert capsys.readouterr()[0] == "device_types: [qemu, kvm]\nname: my_alias\n"

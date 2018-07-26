@@ -17,23 +17,22 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
-__all__ = ["__author__", "__description__", "__license__", "__url__",
-           "__version__"]
+__all__ = ["__author__", "__description__", "__license__", "__url__", "__version__"]
 
 
 def git_describe():
     import subprocess
+
     try:
         # git describe?
-        out = subprocess.check_output(["git", "describe"],
-                                      stderr=subprocess.STDOUT)
+        out = subprocess.check_output(["git", "describe"], stderr=subprocess.STDOUT)
         return out.decode("utf-8").rstrip("\n")
     except Exception:
         return "git"
 
 
 __author__ = "Rémi Duraffort"
-__description__ = 'LAVA XML-RPC command line interface'
-__license__ = 'AGPLv3+'
-__url__ = 'https://git.linaro.org/lava/lavacli.git'
+__description__ = "LAVA XML-RPC command line interface"
+__license__ = "AGPLv3+"
+__url__ = "https://git.linaro.org/lava/lavacli.git"
 __version__ = git_describe()

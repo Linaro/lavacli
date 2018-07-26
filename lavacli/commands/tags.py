@@ -28,8 +28,7 @@ def configure_parser(parser, _):
     # "add"
     tags_add = sub.add_parser("add", help="add a tag")
     tags_add.add_argument("tag", help="tag name")
-    tags_add.add_argument("--description", default=None,
-                          help="tag description")
+    tags_add.add_argument("--description", default=None, help="tag description")
 
     # "delete"
     tags_delete = sub.add_parser("delete", help="delete a tag")
@@ -38,23 +37,41 @@ def configure_parser(parser, _):
     # "list"
     tags_list = sub.add_parser("list", help="list tags")
     out_format = tags_list.add_mutually_exclusive_group()
-    out_format.add_argument("--json", dest="output_format", default=None,
-                            action="store_const", const="json",
-                            help="print as json")
-    out_format.add_argument("--yaml", dest="output_format",
-                            action="store_const", const="yaml",
-                            help="print as yaml")
+    out_format.add_argument(
+        "--json",
+        dest="output_format",
+        default=None,
+        action="store_const",
+        const="json",
+        help="print as json",
+    )
+    out_format.add_argument(
+        "--yaml",
+        dest="output_format",
+        action="store_const",
+        const="yaml",
+        help="print as yaml",
+    )
 
     # "show"
     tags_show = sub.add_parser("show", help="show tag details")
     tags_show.add_argument("tag", help="tag name")
     out_format = tags_show.add_mutually_exclusive_group()
-    out_format.add_argument("--json", dest="output_format", default=None,
-                            action="store_const", const="json",
-                            help="print as json")
-    out_format.add_argument("--yaml", dest="output_format",
-                            action="store_const", const="yaml",
-                            help="print as yaml")
+    out_format.add_argument(
+        "--json",
+        dest="output_format",
+        default=None,
+        action="store_const",
+        const="json",
+        help="print as json",
+    )
+    out_format.add_argument(
+        "--yaml",
+        dest="output_format",
+        action="store_const",
+        const="yaml",
+        help="print as yaml",
+    )
 
 
 def help_string():
@@ -107,6 +124,6 @@ def handle(proxy, options, _):
         "add": handle_add,
         "delete": handle_delete,
         "list": handle_list,
-        "show": handle_show
+        "show": handle_show,
     }
     return handlers[options.sub_sub_command](proxy, options)

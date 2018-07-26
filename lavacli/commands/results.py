@@ -27,12 +27,22 @@ def configure_parser(parser, _):
     parser.add_argument("test_suite", nargs="?", default=None, help="test suite")
     parser.add_argument("test_case", nargs="?", default=None, help="test case")
     out_format = parser.add_mutually_exclusive_group()
-    out_format.add_argument("--json", dest="output_format", default=None,
-                            action="store_const", const="json",
-                            help="print as json")
-    out_format.add_argument("--yaml", dest="output_format", default=None,
-                            action="store_const", const="yaml",
-                            help="print as yaml")
+    out_format.add_argument(
+        "--json",
+        dest="output_format",
+        default=None,
+        action="store_const",
+        const="json",
+        help="print as json",
+    )
+    out_format.add_argument(
+        "--yaml",
+        dest="output_format",
+        default=None,
+        action="store_const",
+        const="yaml",
+        help="print as yaml",
+    )
 
 
 def help_string():
@@ -41,12 +51,13 @@ def help_string():
 
 def handle(proxy, options, _):
     if options.test_case is not None:
-        data = proxy.results.get_testcase_results_yaml(options.job_id,
-                                                       options.test_suite,
-                                                       options.test_case)
+        data = proxy.results.get_testcase_results_yaml(
+            options.job_id, options.test_suite, options.test_case
+        )
     elif options.test_suite is not None:
-        data = proxy.results.get_testsuite_results_yaml(options.job_id,
-                                                        options.test_suite)
+        data = proxy.results.get_testsuite_results_yaml(
+            options.job_id, options.test_suite
+        )
     else:
         data = proxy.results.get_testjob_results_yaml(options.job_id)
 
@@ -75,9 +86,13 @@ def handle(proxy, options, _):
                 if not sys.stdout.isatty():
                     print("* %s.%s [%s]" % (res["suite"], res["name"], res["result"]))
                 elif res["result"] == "pass":
-                    print("* %s.%s [\033[1;32mpass\033[0m]" % (res["suite"], res["name"]))
+                    print(
+                        "* %s.%s [\033[1;32mpass\033[0m]" % (res["suite"], res["name"])
+                    )
                 elif res["result"] == "fail":
-                    print("* %s.%s [\033[1;31mfail\033[0m]" % (res["suite"], res["name"]))
+                    print(
+                        "* %s.%s [\033[1;31mfail\033[0m]" % (res["suite"], res["name"])
+                    )
                 else:
                     print("* %s.%s [%s]" % (res["suite"], res["name"], res["result"]))
     return 0

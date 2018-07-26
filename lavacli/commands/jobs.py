@@ -42,8 +42,9 @@ def configure_parser(parser, version):
         # "config"
         jobs_config = sub.add_parser("config", help="job configuration")
         jobs_config.add_argument("job_id", help="job id")
-        jobs_config.add_argument("--dest", default=".",
-                                 help="save files into this directory")
+        jobs_config.add_argument(
+            "--dest", default=".", help="save files into this directory"
+        )
 
     # "definition"
     jobs_definition = sub.add_parser("definition", help="job definition")
@@ -52,102 +53,196 @@ def configure_parser(parser, version):
     # "list"
     jobs_list = sub.add_parser("list", help="list jobs")
     if version >= (2018, 4):
-        jobs_list.add_argument("--state", type=str, default=None,
-                               choices=["SUBMITTED", "SCHEDULING", "SCHEDULED", "RUNNING", "CANCELING", "FINISHED"],
-                               help="filter jobs by state")
-        jobs_list.add_argument("--health", type=str, default=None,
-                               choices=["UNKNOWN", "COMPLETE", "INCOMPLETE", "CANCELED"],
-                               help="filter jobs by health")
-    jobs_list.add_argument("--start", type=int, default=0,
-                           help="skip the N first jobs [default=0]")
-    jobs_list.add_argument("--limit", type=int, default=25,
-                           help="limit to N jobs [default=25]")
+        jobs_list.add_argument(
+            "--state",
+            type=str,
+            default=None,
+            choices=[
+                "SUBMITTED",
+                "SCHEDULING",
+                "SCHEDULED",
+                "RUNNING",
+                "CANCELING",
+                "FINISHED",
+            ],
+            help="filter jobs by state",
+        )
+        jobs_list.add_argument(
+            "--health",
+            type=str,
+            default=None,
+            choices=["UNKNOWN", "COMPLETE", "INCOMPLETE", "CANCELED"],
+            help="filter jobs by health",
+        )
+    jobs_list.add_argument(
+        "--start", type=int, default=0, help="skip the N first jobs [default=0]"
+    )
+    jobs_list.add_argument(
+        "--limit", type=int, default=25, help="limit to N jobs [default=25]"
+    )
     out_format = jobs_list.add_mutually_exclusive_group()
-    out_format.add_argument("--json", dest="output_format", default=None,
-                            action="store_const", const="json",
-                            help="print as json")
-    out_format.add_argument("--yaml", dest="output_format", default=None,
-                            action="store_const", const="yaml",
-                            help="print as yaml")
+    out_format.add_argument(
+        "--json",
+        dest="output_format",
+        default=None,
+        action="store_const",
+        const="json",
+        help="print as json",
+    )
+    out_format.add_argument(
+        "--yaml",
+        dest="output_format",
+        default=None,
+        action="store_const",
+        const="yaml",
+        help="print as yaml",
+    )
 
     # "logs"
     jobs_logs = sub.add_parser("logs", help="get logs")
     jobs_logs.add_argument("job_id", help="job id")
-    jobs_logs.add_argument("--no-follow", default=False, action="store_true",
-                           help="do not keep polling until the end of the job")
-    jobs_logs.add_argument("--filters", default=None, type=str,
-                           help="comma seperated list of levels to show")
-    jobs_logs.add_argument("--polling", default=5, type=int,
-                           help="polling interval in seconds [default=5s]")
-    jobs_logs.add_argument("--raw", default=False, action="store_true",
-                           help="print raw logs")
-    jobs_logs.add_argument("--start", default=0, type=int,
-                           help="start at the given line")
-    jobs_logs.add_argument("--end", default=None, type=int,
-                           help="end at the given line")
+    jobs_logs.add_argument(
+        "--no-follow",
+        default=False,
+        action="store_true",
+        help="do not keep polling until the end of the job",
+    )
+    jobs_logs.add_argument(
+        "--filters",
+        default=None,
+        type=str,
+        help="comma seperated list of levels to show",
+    )
+    jobs_logs.add_argument(
+        "--polling",
+        default=5,
+        type=int,
+        help="polling interval in seconds [default=5s]",
+    )
+    jobs_logs.add_argument(
+        "--raw", default=False, action="store_true", help="print raw logs"
+    )
+    jobs_logs.add_argument(
+        "--start", default=0, type=int, help="start at the given line"
+    )
+    jobs_logs.add_argument(
+        "--end", default=None, type=int, help="end at the given line"
+    )
 
     # "resubmit"
     jobs_resubmit = sub.add_parser("resubmit", help="resubmit a job")
     jobs_resubmit.add_argument("job_id", help="job id")
-    jobs_resubmit.add_argument("--url", action="store_true",
-                               dest="print_url", default=False,
-                               help="Print the full url")
-    jobs_resubmit.add_argument("--filters", default=None, type=str,
-                               help="comma seperated list of levels to show")
-    jobs_resubmit.add_argument("--follow", default=True, dest="no_follow",
-                               action="store_false",
-                               help="resubmit and poll for the logs")
-    jobs_resubmit.add_argument("--polling", default=5, type=int,
-                               help="polling interval in seconds [default=5s]")
-    jobs_resubmit.add_argument("--raw", default=False, action="store_true",
-                               help="print raw logs")
-    jobs_resubmit.add_argument("--start", default=0, type=int,
-                               help="start at the given line")
-    jobs_resubmit.add_argument("--end", default=None, type=int,
-                               help="end at the given line")
+    jobs_resubmit.add_argument(
+        "--url",
+        action="store_true",
+        dest="print_url",
+        default=False,
+        help="Print the full url",
+    )
+    jobs_resubmit.add_argument(
+        "--filters",
+        default=None,
+        type=str,
+        help="comma seperated list of levels to show",
+    )
+    jobs_resubmit.add_argument(
+        "--follow",
+        default=True,
+        dest="no_follow",
+        action="store_false",
+        help="resubmit and poll for the logs",
+    )
+    jobs_resubmit.add_argument(
+        "--polling",
+        default=5,
+        type=int,
+        help="polling interval in seconds [default=5s]",
+    )
+    jobs_resubmit.add_argument(
+        "--raw", default=False, action="store_true", help="print raw logs"
+    )
+    jobs_resubmit.add_argument(
+        "--start", default=0, type=int, help="start at the given line"
+    )
+    jobs_resubmit.add_argument(
+        "--end", default=None, type=int, help="end at the given line"
+    )
 
     # "run"
     jobs_run = sub.add_parser("run", help="run the job")
-    jobs_run.add_argument("definition", type=argparse.FileType('r'),
-                          help="job definition")
-    jobs_run.add_argument("--filters", default=None, type=str,
-                          help="comma seperated list of levels to show")
-    jobs_run.add_argument("--no-follow", default=False, action="store_true",
-                          help="do not keep polling until the end of the job")
-    jobs_run.add_argument("--polling", default=5, type=int,
-                          help="polling interval in seconds [default=5s]")
-    jobs_run.add_argument("--raw", default=False, action="store_true",
-                          help="print raw logs")
-    jobs_run.add_argument("--start", default=0, type=int,
-                          help="start at the given line")
-    jobs_run.add_argument("--end", default=None, type=int,
-                          help="end at the given line")
+    jobs_run.add_argument(
+        "definition", type=argparse.FileType("r"), help="job definition"
+    )
+    jobs_run.add_argument(
+        "--filters",
+        default=None,
+        type=str,
+        help="comma seperated list of levels to show",
+    )
+    jobs_run.add_argument(
+        "--no-follow",
+        default=False,
+        action="store_true",
+        help="do not keep polling until the end of the job",
+    )
+    jobs_run.add_argument(
+        "--polling",
+        default=5,
+        type=int,
+        help="polling interval in seconds [default=5s]",
+    )
+    jobs_run.add_argument(
+        "--raw", default=False, action="store_true", help="print raw logs"
+    )
+    jobs_run.add_argument(
+        "--start", default=0, type=int, help="start at the given line"
+    )
+    jobs_run.add_argument("--end", default=None, type=int, help="end at the given line")
 
     # "show"
     jobs_show = sub.add_parser("show", help="job details")
     jobs_show.add_argument("job_id", help="job id")
     out_format = jobs_show.add_mutually_exclusive_group()
-    out_format.add_argument("--json", dest="output_format", default=None,
-                            action="store_const", const="json",
-                            help="print as json")
-    out_format.add_argument("--yaml", dest="output_format",
-                            action="store_const", const="yaml",
-                            default=None, help="print as yaml")
+    out_format.add_argument(
+        "--json",
+        dest="output_format",
+        default=None,
+        action="store_const",
+        const="json",
+        help="print as json",
+    )
+    out_format.add_argument(
+        "--yaml",
+        dest="output_format",
+        action="store_const",
+        const="yaml",
+        default=None,
+        help="print as yaml",
+    )
 
     # "submit"
     jobs_submit = sub.add_parser("submit", help="submit a new job")
-    jobs_submit.add_argument("definition", nargs="+", type=argparse.FileType('r'),
-                             help="job definition")
-    jobs_submit.add_argument("--url", action="store_true",
-                             dest="print_url", default=False,
-                             help="Print the full url")
+    jobs_submit.add_argument(
+        "definition", nargs="+", type=argparse.FileType("r"), help="job definition"
+    )
+    jobs_submit.add_argument(
+        "--url",
+        action="store_true",
+        dest="print_url",
+        default=False,
+        help="Print the full url",
+    )
 
     if version >= (2018, 1):
         # "wait"
         jobs_wait = sub.add_parser("wait", help="wait for the job to finish")
         jobs_wait.add_argument("job_id", help="job id")
-        jobs_wait.add_argument("--polling", default=5, type=int,
-                               help="polling interval in seconds [default=5s]")
+        jobs_wait.add_argument(
+            "--polling",
+            default=5,
+            type=int,
+            help="polling interval in seconds [default=5s]",
+        )
 
 
 def help_string():
@@ -193,8 +288,9 @@ def handle_definition(proxy, options, _):
 
 def handle_list(proxy, options, config):
     if config["version"] >= (2018, 4):
-        jobs = proxy.scheduler.jobs.list(options.state, options.health,
-                                         options.start, options.limit)
+        jobs = proxy.scheduler.jobs.list(
+            options.state, options.health, options.start, options.limit
+        )
     else:
         jobs = proxy.scheduler.jobs.list(options.start, options.limit)
     if options.output_format == "json":
@@ -202,63 +298,89 @@ def handle_list(proxy, options, config):
     elif options.output_format == "yaml":
         print(yaml.dump(jobs).rstrip("\n"))
     else:
-        print("Jobs (from %s to %s):" % (1 + options.start, options.start + options.limit))
+        print(
+            "Jobs (from %s to %s):" % (1 + options.start, options.start + options.limit)
+        )
         for job in jobs:
             if config["version"] >= (2018, 1):
-                print("* %s: %s,%s [%s] (%s) - %s" % (job["id"], job["state"],
-                                                      job["health"], job["submitter"],
-                                                      job["description"], job["device_type"]))
+                print(
+                    "* %s: %s,%s [%s] (%s) - %s"
+                    % (
+                        job["id"],
+                        job["state"],
+                        job["health"],
+                        job["submitter"],
+                        job["description"],
+                        job["device_type"],
+                    )
+                )
             else:
-                print("* %s: %s [%s] (%s) - %s" % (job["id"], job["status"],
-                                                   job["submitter"], job["description"],
-                                                   job["device_type"]))
+                print(
+                    "* %s: %s [%s] (%s) - %s"
+                    % (
+                        job["id"],
+                        job["status"],
+                        job["submitter"],
+                        job["description"],
+                        job["device_type"],
+                    )
+                )
     return 0
 
 
 if sys.stdout.isatty():
-    COLORS = {"exception": "\033[1;31m",
-              "error": "\033[1;31m",
-              "warning": "\033[1;33m",
-              "info": "\033[1;37m",
-              "debug": "",
-              "target": "\033[32m",
-              "input": "\033[0;35m",
-              "feedback": "\033[0;33m",
-              "results": "\033[1;34m",
-              "dt": "\033[1;30m",
-              "end": "\033[0m"}
+    COLORS = {
+        "exception": "\033[1;31m",
+        "error": "\033[1;31m",
+        "warning": "\033[1;33m",
+        "info": "\033[1;37m",
+        "debug": "",
+        "target": "\033[32m",
+        "input": "\033[0;35m",
+        "feedback": "\033[0;33m",
+        "results": "\033[1;34m",
+        "dt": "\033[1;30m",
+        "end": "\033[0m",
+    }
 else:
-    COLORS = {"exception": "",
-              "error": "",
-              "warning": "",
-              "info": "",
-              "debug": "",
-              "target": "",
-              "input": "",
-              "feedback": "",
-              "results": "",
-              "dt": "",
-              "end": ""}
+    COLORS = {
+        "exception": "",
+        "error": "",
+        "warning": "",
+        "info": "",
+        "debug": "",
+        "target": "",
+        "input": "",
+        "feedback": "",
+        "results": "",
+        "dt": "",
+        "end": "",
+    }
 
 
 def print_logs(logs, raw, filters):
-    filters = [] if filters is None else filters.split(',')
+    filters = [] if filters is None else filters.split(",")
     if raw:
         for line in logs:
             if filters and not line["lvl"] in filters:
                 continue
-            print_u("- " + yaml.dump(line, default_flow_style=True,
-                                     default_style='"',
-                                     width=10 ** 6,
-                                     Dumper=yaml.CDumper)[:-1])
+            print_u(
+                "- "
+                + yaml.dump(
+                    line,
+                    default_flow_style=True,
+                    default_style='"',
+                    width=10 ** 6,
+                    Dumper=yaml.CDumper,
+                )[:-1]
+            )
     else:
         for line in logs:
             timestamp = line["dt"].split(".")[0]
             level = line["lvl"]
             if filters and level not in filters:
                 continue
-            if isinstance(line["msg"], dict) and \
-               "sending" in line["msg"].keys():
+            if isinstance(line["msg"], dict) and "sending" in line["msg"].keys():
                 level = "input"
                 msg = str(line["msg"]["sending"])
             elif isinstance(line["msg"], bytes):
@@ -267,8 +389,15 @@ def print_logs(logs, raw, filters):
                 msg = str(line["msg"])
             msg = msg.rstrip("\n")
 
-            print_u(COLORS["dt"] + timestamp + COLORS["end"] + " " +
-                    COLORS[level] + msg + COLORS["end"])
+            print_u(
+                COLORS["dt"]
+                + timestamp
+                + COLORS["end"]
+                + " "
+                + COLORS[level]
+                + msg
+                + COLORS["end"]
+            )
 
 
 def _download_logs(proxy, version, job_id, start, end):
@@ -281,7 +410,7 @@ def _download_logs(proxy, version, job_id, start, end):
         if end is not None and len(logs) >= end - start:
             if end < start:
                 end = start
-            logs = logs[:end - start]
+            logs = logs[: end - start]
     return (finished, logs)
 
 
@@ -289,13 +418,18 @@ def handle_logs(proxy, options, config):
     # Loop
     lines = options.start
     while True:
-        (finished, logs) = _download_logs(proxy, config["version"],
-                                          options.job_id, lines, options.end)
+        (finished, logs) = _download_logs(
+            proxy, config["version"], options.job_id, lines, options.end
+        )
         if logs:
             print_logs(logs, options.raw, options.filters)
             lines += len(logs)
         # Loop only if the job is not finished
-        if finished or options.no_follow or (options.end is not None and lines >= options.end):
+        if (
+            finished
+            or options.no_follow
+            or (options.end is not None and lines >= options.end)
+        ):
             break
 
         # Wait some time
@@ -305,10 +439,18 @@ def handle_logs(proxy, options, config):
     if finished:
         details = proxy.scheduler.jobs.show(options.job_id)
         if details.get("failure_comment"):
-            print_logs([{"dt": datetime.datetime.utcnow().isoformat(),
-                         "lvl": "info",
-                         "msg": "[lavacli] Failure comment: %s" % details["failure_comment"]}],
-                       options.raw, options.filters)
+            print_logs(
+                [
+                    {
+                        "dt": datetime.datetime.utcnow().isoformat(),
+                        "lvl": "info",
+                        "msg": "[lavacli] Failure comment: %s"
+                        % details["failure_comment"],
+                    }
+                ],
+                options.raw,
+                options.filters,
+            )
     return 0
 
 
@@ -329,19 +471,33 @@ def handle_resubmit(proxy, options, config):
             print(prefix + str(job_id))
 
     else:
-        print_logs([{"dt": datetime.datetime.utcnow().isoformat(),
-                     "lvl": "info",
-                     "msg": "[lavacli] Job %s submitted" % job_id}],
-                   options.raw, options.filters)
+        print_logs(
+            [
+                {
+                    "dt": datetime.datetime.utcnow().isoformat(),
+                    "lvl": "info",
+                    "msg": "[lavacli] Job %s submitted" % job_id,
+                }
+            ],
+            options.raw,
+            options.filters,
+        )
 
         # Add the job_id to options for handle_logs
         # For multinode, print something and loop on all jobs
         if isinstance(job_id, list):
             for job in job_id:
-                print_logs([{"dt": datetime.datetime.utcnow().isoformat(),
-                             "lvl": "info",
-                             "msg": "[lavacli] Seeing %s logs" % job}],
-                           options.raw, options.filters)
+                print_logs(
+                    [
+                        {
+                            "dt": datetime.datetime.utcnow().isoformat(),
+                            "lvl": "info",
+                            "msg": "[lavacli] Seeing %s logs" % job,
+                        }
+                    ],
+                    options.raw,
+                    options.filters,
+                )
                 options.job_id = job
                 handle_logs(proxy, options, config)
         else:
@@ -352,19 +508,33 @@ def handle_resubmit(proxy, options, config):
 
 def handle_run(proxy, options, config):
     job_id = proxy.scheduler.jobs.submit(options.definition.read())
-    print_logs([{"dt": datetime.datetime.utcnow().isoformat(),
-                 "lvl": "info",
-                 "msg": "[lavacli] Job %s submitted" % job_id}],
-               options.raw, options.filters)
+    print_logs(
+        [
+            {
+                "dt": datetime.datetime.utcnow().isoformat(),
+                "lvl": "info",
+                "msg": "[lavacli] Job %s submitted" % job_id,
+            }
+        ],
+        options.raw,
+        options.filters,
+    )
 
     # Add the job_id to options for handle_logs
     # For multinode, print something and loop on all jobs
     if isinstance(job_id, list):
         for job in job_id:
-            print_logs([{"dt": datetime.datetime.utcnow().isoformat(),
-                         "lvl": "info",
-                         "msg": "[lavacli] Seeing %s logs" % job}],
-                       options.raw, options.filters)
+            print_logs(
+                [
+                    {
+                        "dt": datetime.datetime.utcnow().isoformat(),
+                        "lvl": "info",
+                        "msg": "[lavacli] Seeing %s logs" % job,
+                    }
+                ],
+                options.raw,
+                options.filters,
+            )
             options.job_id = job
             handle_logs(proxy, options, config)
     else:

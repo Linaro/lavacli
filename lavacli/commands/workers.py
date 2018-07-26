@@ -29,81 +29,120 @@ def configure_parser(parser, version):
 
     # "add"
     workers_add = sub.add_parser("add", help="add a worker")
-    workers_add.add_argument("hostname", type=str,
-                             help="worker hostname")
-    workers_add.add_argument("--description", type=str, default=None,
-                             help="worker description")
-    workers_add.add_argument("--disabled", action="store_true",
-                             default=False, help="create a disabled worker")
+    workers_add.add_argument("hostname", type=str, help="worker hostname")
+    workers_add.add_argument(
+        "--description", type=str, default=None, help="worker description"
+    )
+    workers_add.add_argument(
+        "--disabled",
+        action="store_true",
+        default=False,
+        help="create a disabled worker",
+    )
 
     # "config"
     workers_config = sub.add_parser("config", help="worker configuration")
-    config_sub = workers_config.add_subparsers(dest="sub_sub_sub_command",
-                                               help="Sub commands")
+    config_sub = workers_config.add_subparsers(
+        dest="sub_sub_sub_command", help="Sub commands"
+    )
     config_sub.required = True
-    config_get = config_sub.add_parser("get",
-                                       help="get the worker configuration")
-    config_get.add_argument("hostname", type=str,
-                            help="worker hostname")
+    config_get = config_sub.add_parser("get", help="get the worker configuration")
+    config_get.add_argument("hostname", type=str, help="worker hostname")
 
-    config_set = config_sub.add_parser("set",
-                                       help="set the worker configuration")
-    config_set.add_argument("hostname", type=str,
-                            help="worker hostname")
-    config_set.add_argument("config", type=argparse.FileType('r'),
-                            help="configuration file")
+    config_set = config_sub.add_parser("set", help="set the worker configuration")
+    config_set.add_argument("hostname", type=str, help="worker hostname")
+    config_set.add_argument(
+        "config", type=argparse.FileType("r"), help="configuration file"
+    )
 
     # "list"
     workers_list = sub.add_parser("list", help="list workers")
     out_format = workers_list.add_mutually_exclusive_group()
-    out_format.add_argument("--json", dest="output_format", default=None,
-                            action="store_const", const="json",
-                            help="print as json")
-    out_format.add_argument("--yaml", dest="output_format",
-                            action="store_const", const="yaml",
-                            default=None, help="print as yaml")
+    out_format.add_argument(
+        "--json",
+        dest="output_format",
+        default=None,
+        action="store_const",
+        const="json",
+        help="print as json",
+    )
+    out_format.add_argument(
+        "--yaml",
+        dest="output_format",
+        action="store_const",
+        const="yaml",
+        default=None,
+        help="print as yaml",
+    )
 
     # "maintenance"
-    workers_maintenance = sub.add_parser("maintenance",
-                                         help="maintenance the worker")
-    workers_maintenance.add_argument("hostname", type=str,
-                                     help="worker hostname")
-    workers_maintenance.add_argument("--force", default=False,
-                                     action="store_true",
-                                     help="force worker maintenance by canceling running jobs")
-    workers_maintenance.add_argument("--no-wait", dest="wait",
-                                     default=True, action="store_false",
-                                     help="do not wait for the devices to be idle")
+    workers_maintenance = sub.add_parser("maintenance", help="maintenance the worker")
+    workers_maintenance.add_argument("hostname", type=str, help="worker hostname")
+    workers_maintenance.add_argument(
+        "--force",
+        default=False,
+        action="store_true",
+        help="force worker maintenance by canceling running jobs",
+    )
+    workers_maintenance.add_argument(
+        "--no-wait",
+        dest="wait",
+        default=True,
+        action="store_false",
+        help="do not wait for the devices to be idle",
+    )
 
     # "show"
     workers_show = sub.add_parser("show", help="show worker details")
     workers_show.add_argument("hostname", help="worker hostname")
     out_format = workers_show.add_mutually_exclusive_group()
-    out_format.add_argument("--json", dest="output_format", default=None,
-                            action="store_const", const="json",
-                            help="print as json")
-    out_format.add_argument("--yaml", dest="output_format",
-                            action="store_const", const="yaml",
-                            default=None, help="print as yaml")
+    out_format.add_argument(
+        "--json",
+        dest="output_format",
+        default=None,
+        action="store_const",
+        const="json",
+        help="print as json",
+    )
+    out_format.add_argument(
+        "--yaml",
+        dest="output_format",
+        action="store_const",
+        const="yaml",
+        default=None,
+        help="print as yaml",
+    )
 
     # "update"
     update_parser = sub.add_parser("update", help="update worker properties")
-    update_parser.add_argument("hostname", type=str,
-                               help="worker hostname")
-    update_parser.add_argument("--description", type=str, default=None,
-                               help="worker description")
+    update_parser.add_argument("hostname", type=str, help="worker hostname")
+    update_parser.add_argument(
+        "--description", type=str, default=None, help="worker description"
+    )
     if version >= (2017, 12):
-        update_parser.add_argument("--health", type=str, default=None,
-                                   choices=["ACTIVE", "MAINTENANCE", "RETIRED"],
-                                   help="worker health")
+        update_parser.add_argument(
+            "--health",
+            type=str,
+            default=None,
+            choices=["ACTIVE", "MAINTENANCE", "RETIRED"],
+            help="worker health",
+        )
     else:
         display = update_parser.add_mutually_exclusive_group()
-        display.add_argument("--disable", action="store_false",
-                             default=None, dest="display",
-                             help="disable the worker")
-        display.add_argument("--enable", action="store_true",
-                             default=None, dest="display",
-                             help="enable the worker")
+        display.add_argument(
+            "--disable",
+            action="store_false",
+            default=None,
+            dest="display",
+            help="disable the worker",
+        )
+        display.add_argument(
+            "--enable",
+            action="store_true",
+            default=None,
+            dest="display",
+            help="enable the worker",
+        )
 
 
 def help_string():
@@ -111,9 +150,7 @@ def help_string():
 
 
 def handle_add(proxy, options, _):
-    proxy.scheduler.workers.add(options.hostname,
-                                options.description,
-                                options.disabled)
+    proxy.scheduler.workers.add(options.hostname, options.description, options.disabled)
     return 0
 
 
@@ -123,8 +160,7 @@ def handle_config(proxy, options, _):
         print(str(config).rstrip("\n"))
     else:
         config = options.config.read()
-        ret = proxy.scheduler.workers.set_config(options.hostname,
-                                                 config)
+        ret = proxy.scheduler.workers.set_config(options.hostname, config)
         if not ret:
             print("Unable to store worker configuration")
             return 1
@@ -159,7 +195,10 @@ def handle_maintenance(proxy, options, _):
                 if options.force:
                     print("--> canceling")
                     proxy.scheduler.jobs.cancel(current_job)
-                while options.wait and proxy.scheduler.jobs.show(current_job)["state"] != "Finished":
+                while (
+                    options.wait
+                    and proxy.scheduler.jobs.show(current_job)["state"] != "Finished"
+                ):
                     print("--> waiting")
                     time.sleep(5)
     return 0
@@ -196,13 +235,13 @@ def handle_show(proxy, options, config):
 
 def handle_update(proxy, options, config):
     if config["version"] >= (2017, 12):
-        proxy.scheduler.workers.update(options.hostname,
-                                       options.description,
-                                       options.health)
+        proxy.scheduler.workers.update(
+            options.hostname, options.description, options.health
+        )
     else:
-        proxy.scheduler.workers.update(options.hostname,
-                                       options.description,
-                                       not options.display)
+        proxy.scheduler.workers.update(
+            options.hostname, options.description, not options.display
+        )
     return 0
 
 
@@ -213,6 +252,6 @@ def handle(proxy, options, config):
         "list": handle_list,
         "maintenance": handle_maintenance,
         "show": handle_show,
-        "update": handle_update
+        "update": handle_update,
     }
     return handlers[options.sub_sub_command](proxy, options, config)
