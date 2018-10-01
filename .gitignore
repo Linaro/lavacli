@@ -13,3 +13,4 @@ _build/
 .eggs
 *.e4p
 .eric6project/
+.pytest_cache/
