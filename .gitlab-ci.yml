@@ -1,12 +1,43 @@
 stages:
-- short
-- full
-- analysis
-- packaging
+- test
+- analyze
+- build
 
-# quicktest
+########
+# Test #
+########
+.test: &test
+  stage: test
+  before_script:
+  - apt-get update -qq
+  - apt-get install --no-install-recommends -y python3 python3-jinja2 python3-pytest python3-requests python3-yaml python3-zmq
+  script:
+  - py.test-3 -v tests
+
+test-debian-8:
+  <<: *test
+  image: debian:8
+test-debian-9:
+  <<: *test
+  image: debian:9
+test-debian-10:
+  <<: *test
+  image: debian:buster
+test-ubuntu-17.10:
+  <<: *test
+  image: ubuntu:17.10
+test-ubuntu-18.04:
+  <<: *test
+  image: ubuntu:18.04
+test-ubuntu-18.10:
+  <<: *test
+  image: ubuntu:18.10
+
+###########
+# Analyze #
+###########
 codestyle:
-  stage: short
+  stage: analyze
   image: debian:9
   before_script:
   - apt-get update -qq
@@ -15,7 +46,7 @@ codestyle:
   - pycodestyle --ignore=E501,W503 .
 
 black:
-  stage: short
+  stage: analyze
   image: debian:buster
   before_script:
   - apt-get update -qq
@@ -24,49 +55,8 @@ black:
   script:
   - LC_ALL=C.UTF-8 LANG=C.UTF-8 black --check .
 
-test-debian-9:
-  stage: short
-  image: debian:9
-  before_script: &before_script_debian
-  - apt-get update -qq
-  - apt-get install --no-install-recommends -y python3 python3-jinja2 python3-pytest python3-requests python3-yaml python3-zmq
-  script: &script_debian
-  - py.test-3 -v tests
-
-# Full test suite
-test-debian-8:
-  stage: full
-  image: debian:8
-  before_script: *before_script_debian
-  script: *script_debian
-
-test-debian-10:
-  stage: full
-  image: debian:buster
-  before_script: *before_script_debian
-  script: *script_debian
-
-test-ubuntu-17.10:
-  stage: full
-  image: ubuntu:17.10
-  before_script: *before_script_debian
-  script: *script_debian
-
-test-ubuntu-18.04:
-  stage: full
-  image: ubuntu:18.04
-  before_script: *before_script_debian
-  script: *script_debian
-
-test-ubuntu-18.10:
-  stage: full
-  image: ubuntu:18.10
-  before_script: *before_script_debian
-  script: *script_debian
-
-# coverage
 coverage:
-  stage: analysis
+  stage: analyze
   image: debian:buster
   before_script:
   - apt-get update -qq
@@ -82,7 +72,7 @@ coverage:
 sast:
   tags:
   - dind
-  stage: analysis
+  stage: analyze
   image: docker:stable
   variables:
     DOCKER_DRIVER: overlay2
@@ -99,22 +89,11 @@ sast:
   artifacts:
     paths: [gl-sast-report.json]
 
-# prospector check
-prospector:
-  stage: analysis
-  image: debian:buster
-  before_script:
-  - apt-get update -qq
-  - apt-get install --no-install-recommends -y python3-pip python3-setuptools
-  - pip3 install prospector
-  script:
-  - prospector -o json lavacli > gl-prospector.json || true
-  artifacts:
-    paths: [gl-prospector.json]
-
-# Build the package and the doc
+#########
+# Build #
+#########
 sdist:
-  stage: packaging
+  stage: build
   image: debian:9
   before_script:
   - apt-get update -qq
@@ -123,7 +102,7 @@ sdist:
   - python3 setup.py sdist
 
 doc:
-  stage: packaging
+  stage: build
   image: debian:9
   before_script:
   - apt-get update -qq
