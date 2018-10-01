@@ -35,8 +35,8 @@ def test_tags_add(setup, monkeypatch, capsys):
             {"request": "scheduler.tags.add", "args": ("hdd", None), "ret": None},
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == ""
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == ""  # nosec
 
 
 def test_tags_delete(setup, monkeypatch, capsys):
@@ -50,8 +50,8 @@ def test_tags_delete(setup, monkeypatch, capsys):
             {"request": "scheduler.tags.delete", "args": ("hdd",), "ret": None},
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == ""
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == ""  # nosec
 
 
 def test_tags_list(setup, monkeypatch, capsys):
@@ -72,8 +72,8 @@ def test_tags_list(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """Tags:
 * hdd (drive attached)
@@ -100,8 +100,8 @@ def test_tags_list_json(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert json.loads(capsys.readouterr()[0]) == [
+    assert main() == 0  # nosec
+    assert json.loads(capsys.readouterr()[0]) == [  # nosec
         {"name": "hdd", "description": "drive attached"},
         {"name": "tag1", "description": None},
     ]
@@ -125,8 +125,8 @@ def test_tags_list_yaml(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """- {description: drive attached, name: hdd}
 - {description: null, name: tag1}
@@ -153,8 +153,8 @@ def test_tags_show(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """name       : hdd
 description: drive attached
@@ -184,8 +184,8 @@ def test_tags_show_json(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert json.loads(capsys.readouterr()[0]) == {
+    assert main() == 0  # nosec
+    assert json.loads(capsys.readouterr()[0]) == {  # nosec
         "name": "hdd",
         "description": "drive attached",
         "devices": ["aemu01", "bbb-01"],
@@ -211,8 +211,8 @@ def test_tags_show_yaml(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """description: drive attached
 devices: [aemu01, bbb-01]

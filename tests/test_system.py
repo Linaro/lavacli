@@ -49,8 +49,8 @@ def test_system_active(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """Activate workers:
 * worker01
@@ -71,8 +71,8 @@ def test_system_api(setup, monkeypatch, capsys):
         ],
     )
 
-    assert main() == 0
-    assert capsys.readouterr()[0] == "2\n"
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "2\n"  # nosec
 
 
 def test_system_export(setup, monkeypatch, capsys, tmpdir):
@@ -255,10 +255,10 @@ def test_system_export(setup, monkeypatch, capsys, tmpdir):
             },
         ],
     )
-    assert main() == 0
+    assert main() == 0  # nosec
     lines = capsys.readouterr()[0].split("\n")
-    assert lines[0] == "Export to %s" % str(tmpdir / "export")
-    assert (
+    assert lines[0] == "Export to %s" % str(tmpdir / "export")  # nosec
+    assert (  # nosec
         "\n".join(lines[1:])
         == """Listing aliases
 * alias01
@@ -283,7 +283,7 @@ def test_system_maintenance(setup, monkeypatch, capsys):
     last_ping = xmlrpc.client.DateTime("20180128T01:01:01")
 
     def sleep(duration):
-        assert duration == 5
+        assert duration == 5  # nosec
 
     monkeypatch.setattr(time, "sleep", sleep)
     monkeypatch.setattr(sys, "argv", ["lavacli", "system", "maintenance"])
@@ -402,8 +402,8 @@ def test_system_maintenance(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """Maintenance workers:
 * worker01
@@ -423,7 +423,7 @@ def test_system_maintenance_exclude(setup, monkeypatch, capsys):
     last_ping = xmlrpc.client.DateTime("20180128T01:01:01")
 
     def sleep(duration):
-        assert duration == 5
+        assert duration == 5  # nosec
 
     monkeypatch.setattr(time, "sleep", sleep)
     monkeypatch.setattr(
@@ -530,8 +530,8 @@ def test_system_maintenance_exclude(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """Maintenance workers:
 * worker01 [SKIP]
@@ -548,7 +548,7 @@ def test_system_maintenance_force(setup, monkeypatch, capsys):
     last_ping = xmlrpc.client.DateTime("20180128T01:01:01")
 
     def sleep(duration):
-        assert duration == 5
+        assert duration == 5  # nosec
 
     monkeypatch.setattr(time, "sleep", sleep)
     monkeypatch.setattr(sys, "argv", ["lavacli", "system", "maintenance", "--force"])
@@ -648,8 +648,8 @@ def test_system_maintenance_force(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """Maintenance workers:
 * worker01
@@ -684,8 +684,8 @@ def test_system_methods_list(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == "scheduler.job_details\nscheduler.job_health\nscheduler.job_list_status\n"
     )
@@ -722,9 +722,9 @@ lava-server version string""",
         ],
     )
 
-    assert main() == 0
+    assert main() == 0  # nosec
 
-    assert (
+    assert (  # nosec
         capsys.readouterr()[0]
         == """Name
 ----
@@ -762,9 +762,9 @@ def test_system_methods_signature(setup, monkeypatch, capsys):
         ],
     )
 
-    assert main() == 0
+    assert main() == 0  # nosec
 
-    assert capsys.readouterr()[0] == "undef\n"
+    assert capsys.readouterr()[0] == "undef\n"  # nosec
 
 
 def test_system_version(setup, monkeypatch, capsys):
@@ -779,8 +779,8 @@ def test_system_version(setup, monkeypatch, capsys):
         ],
     )
 
-    assert main() == 0
-    assert capsys.readouterr()[0] == "2018.4\n"
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "2018.4\n"  # nosec
 
 
 def test_system_whoami(setup, monkeypatch, capsys):
@@ -795,8 +795,8 @@ def test_system_whoami(setup, monkeypatch, capsys):
         ],
     )
 
-    assert main() == 0
-    assert capsys.readouterr()[0] == "lava-admin\n"
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "lava-admin\n"  # nosec
 
 
 def test_system_whoami_anonymous(setup, monkeypatch, capsys):
@@ -811,5 +811,5 @@ def test_system_whoami_anonymous(setup, monkeypatch, capsys):
         ],
     )
 
-    assert main() == 0
-    assert capsys.readouterr()[0] == "<AnonymousUser>\n"
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "<AnonymousUser>\n"  # nosec

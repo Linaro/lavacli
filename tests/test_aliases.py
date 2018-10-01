@@ -35,8 +35,8 @@ def test_aliases_add(setup, monkeypatch, capsys):
             {"request": "scheduler.aliases.add", "args": ("new_alias",), "ret": None},
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == ""
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == ""  # nosec
 
 
 def test_aliases_delete(setup, monkeypatch, capsys):
@@ -54,8 +54,8 @@ def test_aliases_delete(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == ""
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == ""  # nosec
 
 
 def test_aliases_list_empty(setup, monkeypatch, capsys):
@@ -69,8 +69,8 @@ def test_aliases_list_empty(setup, monkeypatch, capsys):
             {"request": "scheduler.aliases.list", "args": (), "ret": []},
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "Aliases:\n"
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "Aliases:\n"  # nosec
 
 
 def test_aliases_list(setup, monkeypatch, capsys):
@@ -88,8 +88,10 @@ def test_aliases_list(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "Aliases:\n* first-alias\n* second-alias\n"
+    assert main() == 0  # nosec
+    assert (  # nosec
+        capsys.readouterr()[0] == "Aliases:\n* first-alias\n* second-alias\n"
+    )
 
 
 def test_aliases_list_json(setup, monkeypatch, capsys):
@@ -107,8 +109,8 @@ def test_aliases_list_json(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == '["first-alias", "second-alias"]\n'
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == '["first-alias", "second-alias"]\n'  # nosec
 
 
 def test_aliases_list_yaml(setup, monkeypatch, capsys):
@@ -126,8 +128,8 @@ def test_aliases_list_yaml(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "[first-alias, second-alias]\n"
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "[first-alias, second-alias]\n"  # nosec
 
 
 def test_aliases_show(setup, monkeypatch, capsys):
@@ -145,8 +147,8 @@ def test_aliases_show(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == "name        : my_alias\ndevice-types:\n* qemu\n* kvm\n"
     )
@@ -169,8 +171,8 @@ def test_aliases_show_json(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert json.loads(capsys.readouterr()[0]) == {
+    assert main() == 0  # nosec
+    assert json.loads(capsys.readouterr()[0]) == {  # nosec
         "name": "my_alias",
         "device_types": ["qemu", "kvm"],
     }
@@ -193,5 +195,7 @@ def test_aliases_show_yaml(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "device_types: [qemu, kvm]\nname: my_alias\n"
+    assert main() == 0  # nosec
+    assert (  # nosec
+        capsys.readouterr()[0] == "device_types: [qemu, kvm]\nname: my_alias\n"
+    )

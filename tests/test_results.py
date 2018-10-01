@@ -45,8 +45,8 @@ def test_results_job(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """Results:
 * lava.validate [pass]
@@ -77,8 +77,8 @@ def test_results_job_isatty(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """Results:
 * lava.validate [\033[1;32mpass\033[0m]
@@ -108,8 +108,8 @@ def test_results_job_json(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert json.loads(capsys.readouterr()[0]) == [
+    assert main() == 0  # nosec
+    assert json.loads(capsys.readouterr()[0]) == [  # nosec
         {"name": "validate", "result": "pass", "suite": "lava"},
         {"name": "job", "result": "fail", "suite": "lava"},
     ]
@@ -135,8 +135,8 @@ def test_results_job_yaml(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """- {name: validate, result: pass, suite: lava}
 - {name: job, result: fail, suite: lava}
@@ -164,8 +164,8 @@ def test_results_suite(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """Results:
 * lava.validate [pass]
@@ -194,8 +194,8 @@ def test_results_suite_json(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert json.loads(capsys.readouterr()[0]) == [
+    assert main() == 0  # nosec
+    assert json.loads(capsys.readouterr()[0]) == [  # nosec
         {"name": "validate", "result": "pass", "suite": "lava"},
         {"name": "job", "result": "fail", "suite": "lava"},
     ]
@@ -221,8 +221,8 @@ def test_results_suite_yaml(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """- {name: validate, result: pass, suite: lava}
 - {name: job, result: fail, suite: lava}
@@ -247,8 +247,8 @@ def test_results_case(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "pass\n"
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "pass\n"  # nosec
 
 
 def test_results_case_isatty_pass(setup, monkeypatch, capsys):
@@ -269,8 +269,8 @@ def test_results_case_isatty_pass(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "\033[1;32mpass\033[0m\n"
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "\033[1;32mpass\033[0m\n"  # nosec
 
 
 def test_results_case_isatty_fail(setup, monkeypatch, capsys):
@@ -291,8 +291,8 @@ def test_results_case_isatty_fail(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "\033[1;31mfail\033[0m\n"
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "\033[1;31mfail\033[0m\n"  # nosec
 
 
 def test_results_case_isatty_skip(setup, monkeypatch, capsys):
@@ -313,8 +313,8 @@ def test_results_case_isatty_skip(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "skip\n"
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "skip\n"  # nosec
 
 
 def test_results_case_1(setup, monkeypatch, capsys):
@@ -337,8 +337,8 @@ def test_results_case_1(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "pass\nfail\n"
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "pass\nfail\n"  # nosec
 
 
 def test_results_case_json(setup, monkeypatch, capsys):
@@ -360,8 +360,8 @@ def test_results_case_json(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert json.loads(capsys.readouterr()[0]) == [
+    assert main() == 0  # nosec
+    assert json.loads(capsys.readouterr()[0]) == [  # nosec
         {"name": "validate", "result": "pass", "suite": "lava"}
     ]
 
@@ -385,5 +385,7 @@ def test_results_case_yaml(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "- {name: validate, result: pass, suite: lava}\n"
+    assert main() == 0  # nosec
+    assert (  # nosec
+        capsys.readouterr()[0] == "- {name: validate, result: pass, suite: lava}\n"
+    )

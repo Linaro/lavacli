@@ -38,14 +38,14 @@ def test_identities_add(setup, monkeypatch, capsys, tmpdir):
             "https://validation.linaro.org/RPC2",
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == ""
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == ""  # nosec
 
     with (tmpdir / "lavacli.yaml").open() as f_in:
         data = yaml.safe_load(f_in)
-        assert set(data.keys()) == set(["default", "v.l.o"])
-        assert data["default"] == {"uri": "https://lava.example.com/RPC2"}
-        assert data["v.l.o"] == {"uri": "https://validation.linaro.org/RPC2"}
+        assert set(data.keys()) == set(["default", "v.l.o"])  # nosec
+        assert data["default"] == {"uri": "https://lava.example.com/RPC2"}  # nosec
+        assert data["v.l.o"] == {"uri": "https://validation.linaro.org/RPC2"}  # nosec
 
 
 def test_identities_add_1(setup, monkeypatch, capsys, tmpdir):
@@ -68,14 +68,14 @@ def test_identities_add_1(setup, monkeypatch, capsys, tmpdir):
             "12345",
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == ""
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == ""  # nosec
 
     with (tmpdir / "lavacli.yaml").open() as f_in:
         data = yaml.safe_load(f_in)
-        assert set(data.keys()) == set(["default", "v.l.o"])
-        assert data["default"] == {"uri": "https://lava.example.com/RPC2"}
-        assert data["v.l.o"] == {
+        assert set(data.keys()) == set(["default", "v.l.o"])  # nosec
+        assert data["default"] == {"uri": "https://lava.example.com/RPC2"}  # nosec
+        assert data["v.l.o"] == {  # nosec
             "uri": "https://validation.linaro.org/RPC2",
             "proxy": "http://proxy:3128",
             "username": "admin",
@@ -98,13 +98,13 @@ def test_identities_add_empty_config(setup, monkeypatch, capsys, tmpdir):
         ],
     )
     (tmpdir / "lavacli.yaml").remove()
-    assert main() == 0
-    assert capsys.readouterr()[0] == ""
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == ""  # nosec
 
     with (tmpdir / "lavacli.yaml").open() as f_in:
         data = yaml.safe_load(f_in)
-        assert set(data.keys()) == set(["v.l.o"])
-        assert data["v.l.o"] == {"uri": "https://validation.linaro.org/RPC2"}
+        assert set(data.keys()) == set(["v.l.o"])  # nosec
+        assert data["v.l.o"] == {"uri": "https://validation.linaro.org/RPC2"}  # nosec
 
 
 def test_identities_delete(setup, monkeypatch, capsys, tmpdir):
@@ -114,46 +114,46 @@ def test_identities_delete(setup, monkeypatch, capsys, tmpdir):
         f_conf.write(
             "default:\n  uri: https://lava.example.com/RPC2\nv.l.o:\n  uri: https://validation.linaro.org/RPC"
         )
-    assert main() == 0
-    assert capsys.readouterr()[0] == ""
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == ""  # nosec
 
     with (tmpdir / "lavacli.yaml").open() as f_in:
         data = yaml.safe_load(f_in)
-        assert list(data.keys()) == ["default"]
-        assert data["default"] == {"uri": "https://lava.example.com/RPC2"}
+        assert list(data.keys()) == ["default"]  # nosec
+        assert data["default"] == {"uri": "https://lava.example.com/RPC2"}  # nosec
 
 
 def test_identities_delete_empty_config(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "identities", "delete", "v.l.o"])
     (tmpdir / "lavacli.yaml").remove()
-    assert main() == 1
-    assert capsys.readouterr()[0] == "Unknown identity 'v.l.o'\n"
-    assert not (tmpdir / "lavacli.yaml").exists()
+    assert main() == 1  # nosec
+    assert capsys.readouterr()[0] == "Unknown identity 'v.l.o'\n"  # nosec
+    assert not (tmpdir / "lavacli.yaml").exists()  # nosec
 
 
 def test_identities_delete_missing_key(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "identities", "delete", "v.l.o"])
-    assert main() == 1
-    assert capsys.readouterr()[0] == "Unknown identity 'v.l.o'\n"
+    assert main() == 1  # nosec
+    assert capsys.readouterr()[0] == "Unknown identity 'v.l.o'\n"  # nosec
 
     with (tmpdir / "lavacli.yaml").open() as f_in:
         data = yaml.safe_load(f_in)
-        assert list(data.keys()) == ["default"]
-        assert data["default"] == {"uri": "https://lava.example.com/RPC2"}
+        assert list(data.keys()) == ["default"]  # nosec
+        assert data["default"] == {"uri": "https://lava.example.com/RPC2"}  # nosec
 
 
 def test_identities_list(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "identities", "list"])
-    assert main() == 0
-    assert capsys.readouterr()[0] == "Identities:\n* default\n"
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "Identities:\n* default\n"  # nosec
 
     with (tmpdir / "lavacli.yaml").open() as f_in:
         data = yaml.safe_load(f_in)
-        assert list(data.keys()) == ["default"]
-        assert data["default"] == {"uri": "https://lava.example.com/RPC2"}
+        assert list(data.keys()) == ["default"]  # nosec
+        assert data["default"] == {"uri": "https://lava.example.com/RPC2"}  # nosec
 
 
 def test_identities_list_1(setup, monkeypatch, capsys, tmpdir):
@@ -163,45 +163,45 @@ def test_identities_list_1(setup, monkeypatch, capsys, tmpdir):
         f_conf.write(
             "default:\n  uri: https://lava.example.com/RPC2\nv.l.o:\n  uri: https://validation.linaro.org/RPC2"
         )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "Identities:\n* default\n* v.l.o\n"
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "Identities:\n* default\n* v.l.o\n"  # nosec
 
     with (tmpdir / "lavacli.yaml").open() as f_in:
         data = yaml.safe_load(f_in)
-        assert set(data.keys()) == set(["default", "v.l.o"])
-        assert data["default"] == {"uri": "https://lava.example.com/RPC2"}
-        assert data["v.l.o"] == {"uri": "https://validation.linaro.org/RPC2"}
+        assert set(data.keys()) == set(["default", "v.l.o"])  # nosec
+        assert data["default"] == {"uri": "https://lava.example.com/RPC2"}  # nosec
+        assert data["v.l.o"] == {"uri": "https://validation.linaro.org/RPC2"}  # nosec
 
 
 def test_identities_list_2(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "identities", "list"])
     (tmpdir / "lavacli.yaml").remove()
-    assert main() == 0
-    assert capsys.readouterr()[0] == "Identities:\n"
-    assert not (tmpdir / "lavacli.yaml").exists()
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "Identities:\n"  # nosec
+    assert not (tmpdir / "lavacli.yaml").exists()  # nosec
 
 
 def test_identities_show(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "identities", "show", "default"])
-    assert main() == 0
-    assert capsys.readouterr()[0] == "uri: https://lava.example.com/RPC2\n"
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "uri: https://lava.example.com/RPC2\n"  # nosec
 
 
 def test_identities_show_missing(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "identities", "show", "missing"])
-    assert main() == 1
-    assert capsys.readouterr()[0] == "Unknown identity 'missing'\n"
+    assert main() == 1  # nosec
+    assert capsys.readouterr()[0] == "Unknown identity 'missing'\n"  # nosec
 
 
 def test_identities_show_no_config(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "identities", "show", "default"])
     (tmpdir / "lavacli.yaml").remove()
-    assert main() == 1
-    assert capsys.readouterr()[0] == "Unknown identity 'default'\n"
+    assert main() == 1  # nosec
+    assert capsys.readouterr()[0] == "Unknown identity 'default'\n"  # nosec
 
 
 def test_identities_show_invalid_config(setup, monkeypatch, capsys, tmpdir):
@@ -209,5 +209,5 @@ def test_identities_show_invalid_config(setup, monkeypatch, capsys, tmpdir):
     monkeypatch.setattr(sys, "argv", ["lavacli", "identities", "show", "default"])
     with (tmpdir / "lavacli.yaml").open("w") as f_conf:
         f_conf.write("hello")
-    assert main() == 1
-    assert capsys.readouterr()[0] == "Invalid configuration file\n"
+    assert main() == 1  # nosec
+    assert capsys.readouterr()[0] == "Invalid configuration file\n"  # nosec

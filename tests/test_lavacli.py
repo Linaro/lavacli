@@ -17,7 +17,6 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
-import subprocess
 import sys
 import xmlrpc.client
 
@@ -29,24 +28,24 @@ def test_lavacli_version(setup, monkeypatch, capsys):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "--version"])
 
-    assert main() == 0
-    assert capsys.readouterr()[0] == "lavacli %s\n" % __version__
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "lavacli %s\n" % __version__  # nosec
 
 
 def test_lavacli_missing_arguments(setup, monkeypatch, capsys):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "--help"])
-    assert main() == 0
+    assert main() == 0  # nosec
     help_out = capsys.readouterr()[0]
 
     monkeypatch.setattr(sys, "argv", ["lavacli"])
-    assert main() == 1
-    assert capsys.readouterr()[0] == help_out
+    assert main() == 1  # nosec
+    assert capsys.readouterr()[0] == help_out  # nosec
 
 
 def test_lavacli_wrong_identity(setup, monkeypatch, capsys):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "-i", "bla", "devices" "list"])
 
-    assert main() == 1
-    assert capsys.readouterr()[0] == "Unknown identity 'bla'\n"
+    assert main() == 1  # nosec
+    assert capsys.readouterr()[0] == "Unknown identity 'bla'\n"  # nosec

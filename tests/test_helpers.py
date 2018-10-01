@@ -21,12 +21,12 @@ from lavacli.utils import parse_version, VERSION_LATEST
 
 
 def test_parse_version():
-    assert parse_version("2018.5.post1-2~bpo9+1.1debian9.1") == (2018, 5)
-    assert parse_version("2018.5.post1-1+stretch") == (2018, 5)
-    assert parse_version("2018.4-1-1") == (2018, 4)
-    assert parse_version("2018.4.post2-1+stretch") == (2018, 4)
+    assert parse_version("2018.5.post1-2~bpo9+1.1debian9.1") == (2018, 5)  # nosec
+    assert parse_version("2018.5.post1-1+stretch") == (2018, 5)  # nosec
+    assert parse_version("2018.4-1-1") == (2018, 4)  # nosec
+    assert parse_version("2018.4.post2-1+stretch") == (2018, 4)  # nosec
 
 
 def test_parse_version_errors():
-    assert parse_version(1) == VERSION_LATEST
-    assert parse_version("201812") == VERSION_LATEST
+    assert parse_version(1) == VERSION_LATEST  # nosec
+    assert parse_version("201812") == VERSION_LATEST  # nosec

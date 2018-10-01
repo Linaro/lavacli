@@ -37,8 +37,8 @@ def test_jobs_cancel(setup, monkeypatch, capsys):
             {"request": "scheduler.jobs.cancel", "args": ("1234",), "ret": None},
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == ""
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == ""  # nosec
 
 
 def test_jobs_config(setup, monkeypatch, capsys, tmpdir):
@@ -58,18 +58,18 @@ def test_jobs_config(setup, monkeypatch, capsys, tmpdir):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == ""
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == ""  # nosec
     with (tmpdir / "definition.yaml").open() as f_in:
-        assert f_in.read() == "definition"
+        assert f_in.read() == "definition"  # nosec
     with (tmpdir / "device.yaml").open() as f_in:
-        assert f_in.read() == "device"
+        assert f_in.read() == "device"  # nosec
     with (tmpdir / "dispatcher.yaml").open() as f_in:
-        assert f_in.read() == "dispatcher"
+        assert f_in.read() == "dispatcher"  # nosec
     with (tmpdir / "env.yaml").open() as f_in:
-        assert f_in.read() == "env"
+        assert f_in.read() == "env"  # nosec
     with (tmpdir / "env.dut.yaml").open() as f_in:
-        assert f_in.read() == "env.dut"
+        assert f_in.read() == "env.dut"  # nosec
 
 
 def test_jobs_definition(setup, monkeypatch, capsys):
@@ -87,8 +87,8 @@ def test_jobs_definition(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "definition\n"
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "definition\n"  # nosec
 
 
 def test_jobs_list_before_2018_1(setup, monkeypatch, capsys):
@@ -135,8 +135,8 @@ def test_jobs_list_before_2018_1(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """Jobs (from 1 to 25):
 * 16: Complete [lava] (hello) - bbb
@@ -194,8 +194,8 @@ def test_jobs_list_before_2018_4(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """Jobs (from 1 to 25):
 * 16: Runished,Complete [lava] (hello) - bbb
@@ -253,8 +253,8 @@ def test_jobs_list(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """Jobs (from 1 to 25):
 * 16: Rinished,Complete [lava] (hello) - bbb
@@ -312,8 +312,8 @@ def test_jobs_list_json(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert json.loads(capsys.readouterr()[0]) == [
+    assert main() == 0  # nosec
+    assert json.loads(capsys.readouterr()[0]) == [  # nosec
         {
             "id": "16",
             "description": "hello",
@@ -397,8 +397,8 @@ def test_jobs_list_yaml(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """- {description: hello, device_type: bbb, health: Complete, id: '16', state: Rinished,
   submitter: lava}
@@ -427,8 +427,8 @@ def test_jobs_list_filtering(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "Jobs (from 1 to 25):\n"
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "Jobs (from 1 to 25):\n"  # nosec
 
 
 def test_jobs_list_filtering2(setup, monkeypatch, capsys):
@@ -460,8 +460,8 @@ def test_jobs_list_filtering2(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "Jobs (from 46 to 101):\n"
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "Jobs (from 46 to 101):\n"  # nosec
 
 
 # TODO: test with 2018.6 and also --start/--end
@@ -470,7 +470,7 @@ def test_jobs_logs(setup, monkeypatch, capsys):
     now = xmlrpc.client.DateTime("20180128T01:01:01")
 
     def sleep(duration):
-        assert duration == 5
+        assert duration == 5  # nosec
 
     monkeypatch.setattr(time, "sleep", sleep)
     monkeypatch.setattr(sys, "argv", ["lavacli", "jobs", "logs", "1234"])
@@ -519,20 +519,19 @@ def test_jobs_logs(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
+    assert main() == 0  # nosec
     lines = capsys.readouterr()[0].split("\n")
-    assert (
+    assert (  # nosec
         lines[0]
         == "2018-04-23T12:07:02 lava-dispatcher, installed at version: 2018.4-1"
     )
-    assert lines[1][:20] == "2018-04-23T12:07:02 "
-    print(lines[1][20:])
-    assert yaml.safe_load(lines[1][20:]) == {
+    assert lines[1][:20] == "2018-04-23T12:07:02 "  # nosec
+    assert yaml.safe_load(lines[1][20:]) == {  # nosec
         "case": "validate",
         "definition": "lava",
         "result": "pass",
     }
-    assert (
+    assert (  # nosec
         lines[2]
         == "2018-04-23T12:07:02 start: 1.1 download-retry (timeout 00:02:00) [common]"
     )
@@ -543,7 +542,7 @@ def test_jobs_logs_failure_comment_and_polling(setup, monkeypatch, capsys):
     now = xmlrpc.client.DateTime("20180128T01:01:01")
 
     def sleep(duration):
-        assert duration == 10
+        assert duration == 10  # nosec
 
     monkeypatch.setattr(time, "sleep", sleep)
     monkeypatch.setattr(
@@ -594,23 +593,25 @@ def test_jobs_logs_failure_comment_and_polling(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
+    assert main() == 0  # nosec
     lines = capsys.readouterr()[0].split("\n")
-    assert (
+    assert (  # nosec
         lines[0]
         == "2018-04-23T12:07:02 lava-dispatcher, installed at version: 2018.4-1"
     )
-    assert lines[1][:20] == "2018-04-23T12:07:02 "
-    assert yaml.safe_load(lines[1][20:]) == {
+    assert lines[1][:20] == "2018-04-23T12:07:02 "  # nosec
+    assert yaml.safe_load(lines[1][20:]) == {  # nosec
         "case": "validate",
         "definition": "lava",
         "result": "pass",
     }
-    assert (
+    assert (  # nosec
         lines[2]
         == "2018-04-23T12:07:02 start: 1.1 download-retry (timeout 00:02:00) [common]"
     )
-    assert lines[3].endswith("lavacli] Failure comment: A small issue was found")
+    assert lines[3].endswith(  # nosec
+        "lavacli] Failure comment: A small issue was found"
+    )
 
 
 def test_jobs_logs_filtering(setup, monkeypatch, capsys):
@@ -618,7 +619,7 @@ def test_jobs_logs_filtering(setup, monkeypatch, capsys):
     now = xmlrpc.client.DateTime("20180128T01:01:01")
 
     def sleep(duration):
-        assert duration == 5
+        assert duration == 5  # nosec
 
     monkeypatch.setattr(time, "sleep", sleep)
     monkeypatch.setattr(
@@ -669,8 +670,8 @@ def test_jobs_logs_filtering(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """2018-04-23T12:07:02 lava-dispatcher, installed at version: 2018.4-1
 2018-04-23T12:07:02 start: 1.1 download-retry (timeout 00:02:00) [common]
@@ -683,7 +684,7 @@ def test_jobs_logs_raw(setup, monkeypatch, capsys):
     now = xmlrpc.client.DateTime("20180128T01:01:01")
 
     def sleep(duration):
-        assert duration == 5
+        assert duration == 5  # nosec
 
     monkeypatch.setattr(time, "sleep", sleep)
     monkeypatch.setattr(sys, "argv", ["lavacli", "jobs", "logs", "1234", "--raw"])
@@ -732,8 +733,8 @@ def test_jobs_logs_raw(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """- {"dt": "2018-04-23T12:07:02.569264", "lvl": "info", "msg": "lava-dispatcher, installed at version: 2018.4-1"}
 - {"dt": "2018-04-23T12:07:02.572789", "lvl": "results", "msg": {"case": "validate", "definition": "lava", "result": "pass"}}
@@ -747,7 +748,7 @@ def test_jobs_logs_raw_filter(setup, monkeypatch, capsys):
     now = xmlrpc.client.DateTime("20180128T01:01:01")
 
     def sleep(duration):
-        assert duration == 5
+        assert duration == 5  # nosec
 
     monkeypatch.setattr(time, "sleep", sleep)
     monkeypatch.setattr(
@@ -800,8 +801,8 @@ def test_jobs_logs_raw_filter(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """- {"dt": "2018-04-23T12:07:02.572789", "lvl": "results", "msg": {"case": "validate", "definition": "lava", "result": "pass"}}
 - {"dt": "2018-04-23T12:07:02.573414", "lvl": "debug", "msg": "start: 1.1 download-retry (timeout 00:02:00) [common]"}
@@ -820,8 +821,8 @@ def test_jobs_resubmit(setup, monkeypatch, capsys):
             {"request": "scheduler.jobs.resubmit", "args": ("1234",), "ret": 1234},
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "1234\n"
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "1234\n"  # nosec
 
 
 def test_jobs_resubmit_url(setup, monkeypatch, capsys):
@@ -847,8 +848,10 @@ def test_jobs_resubmit_url(setup, monkeypatch, capsys):
             {"request": "scheduler.jobs.resubmit", "args": ("1234",), "ret": 1234},
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "https://localhost:8000/scheduler/job/1234\n"
+    assert main() == 0  # nosec
+    assert (  # nosec
+        capsys.readouterr()[0] == "https://localhost:8000/scheduler/job/1234\n"
+    )
 
 
 def test_jobs_resubmit_mutlinode(setup, monkeypatch, capsys):
@@ -866,8 +869,8 @@ def test_jobs_resubmit_mutlinode(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "1234\n1235\n"
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "1234\n1235\n"  # nosec
 
 
 def test_jobs_resubmit_mutlinode_url(setup, monkeypatch, capsys):
@@ -897,8 +900,8 @@ def test_jobs_resubmit_mutlinode_url(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == "https://example.com/scheduler/job/1234\nhttps://example.com/scheduler/job/1345\n"
     )
@@ -909,7 +912,7 @@ def test_jobs_resubmit_follow(setup, monkeypatch, capsys):
     now = xmlrpc.client.DateTime("20180128T01:01:01")
 
     def sleep(duration):
-        assert duration == 5
+        assert duration == 5  # nosec
 
     monkeypatch.setattr(time, "sleep", sleep)
     monkeypatch.setattr(
@@ -963,14 +966,14 @@ def test_jobs_resubmit_follow(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
+    assert main() == 0  # nosec
     lines = capsys.readouterr()[0].split("\n")
-    assert lines[0].endswith("[lavacli] Job 1234 submitted")
-    assert (
+    assert lines[0].endswith("[lavacli] Job 1234 submitted")  # nosec
+    assert (  # nosec
         lines[1]
         == "2018-04-23T12:07:02 lava-dispatcher, installed at version: 2018.4-1"
     )
-    assert (
+    assert (  # nosec
         lines[2]
         == "2018-04-23T12:07:02 start: 1.1 download-retry (timeout 00:02:00) [common]"
     )
@@ -981,7 +984,7 @@ def test_jobs_run(setup, monkeypatch, capsys, tmpdir):
     now = xmlrpc.client.DateTime("20180128T01:01:01")
 
     def sleep(duration):
-        assert duration == 5
+        assert duration == 5  # nosec
 
     with (tmpdir / "job.yaml").open("w") as f_out:
         f_out.write("job definition")
@@ -1039,20 +1042,20 @@ def test_jobs_run(setup, monkeypatch, capsys, tmpdir):
             },
         ],
     )
-    assert main() == 0
+    assert main() == 0  # nosec
     lines = capsys.readouterr()[0].split("\n")
-    assert lines[0].endswith("[lavacli] Job 4567 submitted")
-    assert (
+    assert lines[0].endswith("[lavacli] Job 4567 submitted")  # nosec
+    assert (  # nosec
         lines[1]
         == "2018-04-23T12:07:02 lava-dispatcher, installed at version: 2018.4-1"
     )
-    assert lines[2][:20] == "2018-04-23T12:07:02 "
-    assert yaml.safe_load(lines[2][20:]) == {
+    assert lines[2][:20] == "2018-04-23T12:07:02 "  # nosec
+    assert yaml.safe_load(lines[2][20:]) == {  # nosec
         "case": "validate",
         "definition": "lava",
         "result": "pass",
     }
-    assert (
+    assert (  # nosec
         lines[3]
         == "2018-04-23T12:07:02 start: 1.1 download-retry (timeout 00:02:00) [common]"
     )
@@ -1089,8 +1092,8 @@ def test_jobs_show_before_2018_1(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """id          : 789
 description : desc
@@ -1141,8 +1144,8 @@ def test_jobs_show(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """id          : 789
 description : desc
@@ -1194,8 +1197,8 @@ def test_jobs_show_failure_comment(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """id          : 789
 description : desc
@@ -1248,8 +1251,8 @@ def test_jobs_show_json(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert json.loads(capsys.readouterr()[0]) == {
+    assert main() == 0  # nosec
+    assert json.loads(capsys.readouterr()[0]) == {  # nosec
         "id": "789",
         "description": "desc",
         "device": "qemu01",
@@ -1300,8 +1303,8 @@ def test_jobs_show_yaml(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """description: desc
 device: qemu01
@@ -1341,8 +1344,8 @@ def test_jobs_submit(setup, monkeypatch, capsys, tmpdir):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "5689\n"
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "5689\n"  # nosec
 
 
 def test_jobs_submit_url(setup, monkeypatch, capsys, tmpdir):
@@ -1374,8 +1377,10 @@ def test_jobs_submit_url(setup, monkeypatch, capsys, tmpdir):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "https://localhost:8000/scheduler/job/5689\n"
+    assert main() == 0  # nosec
+    assert (  # nosec
+        capsys.readouterr()[0] == "https://localhost:8000/scheduler/job/5689\n"
+    )
 
 
 def test_jobs_submit_url_identity_default(setup, monkeypatch, capsys, tmpdir):
@@ -1397,8 +1402,10 @@ def test_jobs_submit_url_identity_default(setup, monkeypatch, capsys, tmpdir):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "https://lava.example.com/scheduler/job/5689\n"
+    assert main() == 0  # nosec
+    assert (  # nosec
+        capsys.readouterr()[0] == "https://lava.example.com/scheduler/job/5689\n"
+    )
 
 
 def test_jobs_submit_url_identity_admin(setup, monkeypatch, capsys, tmpdir):
@@ -1431,8 +1438,10 @@ def test_jobs_submit_url_identity_admin(setup, monkeypatch, capsys, tmpdir):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "https://localhost:8001/scheduler/job/5689\n"
+    assert main() == 0  # nosec
+    assert (  # nosec
+        capsys.readouterr()[0] == "https://localhost:8001/scheduler/job/5689\n"
+    )
 
 
 def test_jobs_submit_multiple(setup, monkeypatch, capsys, tmpdir):
@@ -1477,8 +1486,8 @@ def test_jobs_submit_multiple(setup, monkeypatch, capsys, tmpdir):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "5689\n5690\n5691\n5692\n"
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "5689\n5690\n5691\n5692\n"  # nosec
 
 
 def test_jobs_submit_multinode(setup, monkeypatch, capsys, tmpdir):
@@ -1500,8 +1509,8 @@ def test_jobs_submit_multinode(setup, monkeypatch, capsys, tmpdir):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "5689\n5698\n"
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "5689\n5698\n"  # nosec
 
 
 def test_jobs_submit_multinode_url(setup, monkeypatch, capsys, tmpdir):
@@ -1533,8 +1542,8 @@ def test_jobs_submit_multinode_url(setup, monkeypatch, capsys, tmpdir):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == "https://localhost:8000/scheduler/job/5689\nhttps://localhost:8000/scheduler/job/5698\n"
     )
@@ -1545,7 +1554,7 @@ def test_jobs_wait(setup, monkeypatch, capsys):
     now = xmlrpc.client.DateTime("20180128T01:01:01")
 
     def sleep(duration):
-        assert duration == 5
+        assert duration == 5  # nosec
 
     monkeypatch.setattr(time, "sleep", sleep)
     monkeypatch.setattr(sys, "argv", ["lavacli", "jobs", "wait", "1234"])
@@ -1641,5 +1650,5 @@ def test_jobs_wait(setup, monkeypatch, capsys):
         ],
     )
 
-    assert main() == 0
-    assert capsys.readouterr()[0] == "Submitted\nRunning.\n"
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "Submitted\nRunning.\n"  # nosec

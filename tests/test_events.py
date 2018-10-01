@@ -30,11 +30,11 @@ class DummySocket(object):
     url = "tcp://lava.example.com:5500"
 
     def setsockopt(self, key, value):
-        assert key == zmq.SUBSCRIBE
-        assert value == b""
+        assert key == zmq.SUBSCRIBE  # nosec
+        assert value == b""  # nosec
 
     def connect(self, url):
-        assert url == self.url
+        assert url == self.url  # nosec
 
     def recv_multipart(self):
         return self.data.pop(0)
@@ -42,7 +42,7 @@ class DummySocket(object):
 
 class DummyContext(object):
     def socket(self, sock_type):
-        assert sock_type == zmq.SUB
+        assert sock_type == zmq.SUB  # nosec
         return DummySocket()
 
 
@@ -126,8 +126,8 @@ def test_events_listen(setup, monkeypatch, capsys, tmpdir):
             },
         ],
     )
-    assert main() == 1
-    assert (
+    assert main() == 1  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """Listening to tcp://lava.example.com:5500
 \033[1;30m2018-01-29\033[0m \033[1;37mv.l.o.device\033[0m \033[32mlava-health\033[0m - [bbb-01] <bbb> state=Idle health=Good
@@ -196,8 +196,8 @@ def test_events_listen_before_2018_1(setup, monkeypatch, capsys, tmpdir):
             },
         ],
     )
-    assert main() == 1
-    assert (
+    assert main() == 1  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """Listening to tcp://lava.example.com:5500
 \033[1;30m2018-01-29\033[0m \033[1;37mv.l.o.device\033[0m \033[32mlava-health\033[0m - [bbb-01] <bbb> Idle
@@ -237,8 +237,8 @@ def test_events_listen_config(setup, monkeypatch, capsys, tmpdir):
             },
         ],
     )
-    assert main() == 1
-    assert (
+    assert main() == 1  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """Listening to tcp://localhost:5501
 Unknown error when connecting to 'https://admin:12345@localhost:456/RPC2': pop from empty list
@@ -261,8 +261,8 @@ def test_events_listen_config_2(setup, monkeypatch, capsys, tmpdir):
         "data",
         [{"request": "system.version", "args": (), "ret": version}],
     )
-    assert main() == 1
-    assert (
+    assert main() == 1  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """Listening to tcp://localhost:789
 Unknown error when connecting to 'https://admin:12345@localhost:456/RPC2': pop from empty list
@@ -352,8 +352,8 @@ def test_events_listen_filter(setup, monkeypatch, capsys, tmpdir):
             },
         ],
     )
-    assert main() == 1
-    assert (
+    assert main() == 1  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """Listening to tcp://lava.example.com:5500
 \033[1;30m2018-01-29\033[0m \033[1;37mv.l.o.device\033[0m \033[32mlava-health\033[0m - [bbb-01] <bbb> state=Idle health=Good
@@ -448,8 +448,8 @@ def test_events_listen_filter_2(setup, monkeypatch, capsys, tmpdir):
             },
         ],
     )
-    assert main() == 1
-    assert (
+    assert main() == 1  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """Listening to tcp://lava.example.com:5500
 \033[1;30m2018-01-29\033[0m \033[1;37mv.l.o.device\033[0m \033[32mlava-health\033[0m - [bbb-01] <bbb> state=Idle health=Good
@@ -523,9 +523,11 @@ def test_events_wait_device(setup, monkeypatch, capsys, tmpdir):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "Listening to tcp://lava.example.com:5500\n"
-    assert DummySocket.data == []
+    assert main() == 0  # nosec
+    assert (  # nosec
+        capsys.readouterr()[0] == "Listening to tcp://lava.example.com:5500\n"
+    )
+    assert DummySocket.data == []  # nosec
 
 
 def test_events_wait_device_state(setup, monkeypatch, capsys, tmpdir):
@@ -594,9 +596,11 @@ def test_events_wait_device_state(setup, monkeypatch, capsys, tmpdir):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "Listening to tcp://lava.example.com:5500\n"
-    assert DummySocket.data == []
+    assert main() == 0  # nosec
+    assert (  # nosec
+        capsys.readouterr()[0] == "Listening to tcp://lava.example.com:5500\n"
+    )
+    assert DummySocket.data == []  # nosec
 
 
 def test_events_wait_device_health(setup, monkeypatch, capsys, tmpdir):
@@ -649,9 +653,11 @@ def test_events_wait_device_health(setup, monkeypatch, capsys, tmpdir):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "Listening to tcp://lava.example.com:5500\n"
-    assert DummySocket.data == []
+    assert main() == 0  # nosec
+    assert (  # nosec
+        capsys.readouterr()[0] == "Listening to tcp://lava.example.com:5500\n"
+    )
+    assert DummySocket.data == []  # nosec
 
 
 def test_events_wait_job(setup, monkeypatch, capsys, tmpdir):
@@ -716,9 +722,11 @@ def test_events_wait_job(setup, monkeypatch, capsys, tmpdir):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "Listening to tcp://lava.example.com:5500\n"
-    assert DummySocket.data == []
+    assert main() == 0  # nosec
+    assert (  # nosec
+        capsys.readouterr()[0] == "Listening to tcp://lava.example.com:5500\n"
+    )
+    assert DummySocket.data == []  # nosec
 
 
 def test_events_wait_worker(setup, monkeypatch, capsys, tmpdir):
@@ -803,9 +811,11 @@ def test_events_wait_worker(setup, monkeypatch, capsys, tmpdir):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "Listening to tcp://lava.example.com:5500\n"
-    assert DummySocket.data == []
+    assert main() == 0  # nosec
+    assert (  # nosec
+        capsys.readouterr()[0] == "Listening to tcp://lava.example.com:5500\n"
+    )
+    assert DummySocket.data == []  # nosec
 
 
 def test_events_wait_worker_invalid_message(setup, monkeypatch, capsys, tmpdir):
@@ -876,9 +886,9 @@ def test_events_wait_worker_invalid_message(setup, monkeypatch, capsys, tmpdir):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == "Listening to tcp://lava.example.com:5500\nInvalid message: strange\n"
     )
-    assert DummySocket.data == []
+    assert DummySocket.data == []  # nosec

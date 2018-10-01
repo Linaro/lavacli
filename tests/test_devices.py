@@ -64,8 +64,8 @@ def test_devices_add_before_2018_1(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == ""
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == ""  # nosec
 
 
 def test_devices_add_1_before_2018_1(setup, monkeypatch, capsys):
@@ -110,8 +110,8 @@ def test_devices_add_1_before_2018_1(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == ""
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == ""  # nosec
 
 
 def test_devices_add_2_before_2018_1(setup, monkeypatch, capsys):
@@ -154,8 +154,8 @@ def test_devices_add_2_before_2018_1(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == ""
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == ""  # nosec
 
 
 def test_devices_add_after_2018_1(setup, monkeypatch, capsys):
@@ -186,8 +186,8 @@ def test_devices_add_after_2018_1(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == ""
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == ""  # nosec
 
 
 def test_devices_add_1_after_2018_1(setup, monkeypatch, capsys):
@@ -220,8 +220,8 @@ def test_devices_add_1_after_2018_1(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == ""
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == ""  # nosec
 
 
 def test_devices_add_2_after_2018_1(setup, monkeypatch, capsys):
@@ -254,8 +254,8 @@ def test_devices_add_2_after_2018_1(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == ""
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == ""  # nosec
 
 
 def test_devices_dict_get(setup, monkeypatch, capsys):
@@ -273,8 +273,8 @@ def test_devices_dict_get(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "yaml_dict\n"
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "yaml_dict\n"  # nosec
 
 
 def test_devices_dict_get_render_field(setup, monkeypatch, capsys):
@@ -296,8 +296,8 @@ def test_devices_dict_get_render_field(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "as usual\n"
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "as usual\n"  # nosec
 
 
 def test_devices_dict_get_render_field_out_of_range(setup, monkeypatch, capsys):
@@ -319,8 +319,8 @@ def test_devices_dict_get_render_field_out_of_range(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 1
-    assert capsys.readouterr()[0] == "list index out of range (2 vs 2)\n"
+    assert main() == 1  # nosec
+    assert capsys.readouterr()[0] == "list index out of range (2 vs 2)\n"  # nosec
 
 
 def test_devices_dict_get_render_field_missing(setup, monkeypatch, capsys):
@@ -342,8 +342,10 @@ def test_devices_dict_get_render_field_missing(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 1
-    assert capsys.readouterr()[0] == "Unknow key 'worl' for '{'world': 'as usual'}'\n"
+    assert main() == 1  # nosec
+    assert (  # nosec
+        capsys.readouterr()[0] == "Unknow key 'worl' for '{'world': 'as usual'}'\n"
+    )
 
 
 def test_devices_dict_get_render_field_missing_1(setup, monkeypatch, capsys):
@@ -365,8 +367,10 @@ def test_devices_dict_get_render_field_missing_1(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 1
-    assert capsys.readouterr()[0] == "Unable to lookup inside 'as usual' for '0'\n"
+    assert main() == 1  # nosec
+    assert (  # nosec
+        capsys.readouterr()[0] == "Unable to lookup inside 'as usual' for '0'\n"
+    )
 
 
 def test_devices_dict_get_render_field_missing_2(setup, monkeypatch, capsys):
@@ -396,8 +400,8 @@ def test_devices_dict_get_render_field_missing_2(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 1
-    assert (
+    assert main() == 1  # nosec
+    assert (  # nosec
         capsys.readouterr()[0] == "Unable to lookup inside 'as usual' for 'missing'\n"
     )
 
@@ -419,8 +423,8 @@ def test_devices_dict_get_jinja2_field(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "bla\n"
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "bla\n"  # nosec
 
 
 def test_devices_dict_get_jinja2_field_2(setup, monkeypatch, capsys):
@@ -440,8 +444,8 @@ def test_devices_dict_get_jinja2_field_2(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "something\n"
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "something\n"  # nosec
 
 
 def test_devices_dict_get_jinja2_field_missing(setup, monkeypatch, capsys):
@@ -461,8 +465,8 @@ def test_devices_dict_get_jinja2_field_missing(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 1
-    assert capsys.readouterr()[0] == "Unknow field 'world'\n"
+    assert main() == 1  # nosec
+    assert capsys.readouterr()[0] == "Unknow field 'world'\n"  # nosec
 
 
 def test_devices_dict_set(setup, monkeypatch, capsys, tmpdir):
@@ -486,8 +490,8 @@ def test_devices_dict_set(setup, monkeypatch, capsys, tmpdir):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == ""
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == ""  # nosec
 
 
 def test_devices_dict_set_error(setup, monkeypatch, capsys, tmpdir):
@@ -511,8 +515,8 @@ def test_devices_dict_set_error(setup, monkeypatch, capsys, tmpdir):
             },
         ],
     )
-    assert main() == 1
-    assert capsys.readouterr()[0] == "Unable to set the configuration\n"
+    assert main() == 1  # nosec
+    assert capsys.readouterr()[0] == "Unable to set the configuration\n"  # nosec
 
 
 def test_devices_list(setup, monkeypatch, capsys):
@@ -555,8 +559,8 @@ def test_devices_list(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """Devices:
 * qemu01 (qemu): Idle,Good
@@ -606,8 +610,8 @@ def test_devices_list_json(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert json.loads(capsys.readouterr()[0]) == [
+    assert main() == 0  # nosec
+    assert json.loads(capsys.readouterr()[0]) == [  # nosec
         {
             "hostname": "qemu01",
             "type": "qemu",
@@ -675,8 +679,8 @@ def test_devices_list_yaml(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """- {current_job: null, health: Good, hostname: qemu01, pipeline: true, state: Idle,
   type: qemu}
@@ -725,8 +729,8 @@ def test_devices_list_before_2018_1(setup, monkeypatch, capsys, tmpdir):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """Devices:
 * qemu01 (qemu): Idle
@@ -741,7 +745,7 @@ def test_devices_maintenance(setup, monkeypatch, capsys):
     last_ping = xmlrpc.client.DateTime("20180128T01:01:01")
 
     def sleep(duration):
-        assert duration == 5
+        assert duration == 5  # nosec
 
     monkeypatch.setattr(time, "sleep", sleep)
     monkeypatch.setattr(sys, "argv", ["lavacli", "devices", "maintenance", "qemu01"])
@@ -819,8 +823,8 @@ def test_devices_maintenance(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "-> waiting for job 1234\n--> waiting\n"
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "-> waiting for job 1234\n--> waiting\n"  # nosec
 
 
 def test_devices_maintenance_force(setup, monkeypatch, capsys):
@@ -883,8 +887,8 @@ def test_devices_maintenance_force(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "-> waiting for job 1234\n--> canceling\n"
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "-> waiting for job 1234\n--> canceling\n"  # nosec
 
 
 def test_devices_maintenance_without_current_job(setup, monkeypatch, capsys):
@@ -925,8 +929,8 @@ def test_devices_maintenance_without_current_job(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == ""
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == ""  # nosec
 
 
 def test_devices_show(setup, monkeypatch, capsys):
@@ -959,8 +963,8 @@ def test_devices_show(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """name        : qemu01
 device-type : qemu
@@ -1010,8 +1014,8 @@ def test_devices_show_json(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert json.loads(capsys.readouterr()[0]) == {
+    assert main() == 0  # nosec
+    assert json.loads(capsys.readouterr()[0]) == {  # nosec
         "hostname": "qemu01",
         "device_type": "qemu",
         "health": "Good",
@@ -1059,8 +1063,8 @@ def test_devices_show_yaml(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """current_job: null
 description: null
@@ -1109,8 +1113,8 @@ def test_devices_show_before_2018_1(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """name        : qemu01
 device-type : qemu
@@ -1146,8 +1150,8 @@ def test_devices_tags_add(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == ""
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == ""  # nosec
 
 
 def test_devices_tags_delete(setup, monkeypatch, capsys):
@@ -1167,8 +1171,8 @@ def test_devices_tags_delete(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == ""
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == ""  # nosec
 
 
 def test_devices_tags_list(setup, monkeypatch, capsys):
@@ -1186,8 +1190,8 @@ def test_devices_tags_list(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "Tags:\n* hdd\n* virt\n"
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "Tags:\n* hdd\n* virt\n"  # nosec
 
 
 def test_devices_tags_list_json(setup, monkeypatch, capsys):
@@ -1207,8 +1211,8 @@ def test_devices_tags_list_json(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == '["hdd", "virt"]\n'
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == '["hdd", "virt"]\n'  # nosec
 
 
 def test_devices_tags_list_yaml(setup, monkeypatch, capsys):
@@ -1228,8 +1232,8 @@ def test_devices_tags_list_yaml(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "[hdd, virt]\n"
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "[hdd, virt]\n"  # nosec
 
 
 def test_devices_update(setup, monkeypatch, capsys):
@@ -1260,8 +1264,8 @@ def test_devices_update(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == ""
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == ""  # nosec
 
 
 def test_devices_update_before_2018_1(setup, monkeypatch, capsys):
@@ -1303,5 +1307,5 @@ def test_devices_update_before_2018_1(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == ""
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == ""  # nosec

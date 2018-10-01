@@ -41,8 +41,8 @@ def test_workers_add(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == ""
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == ""  # nosec
 
 
 def test_workers_add_1(setup, monkeypatch, capsys):
@@ -72,8 +72,8 @@ def test_workers_add_1(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == ""
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == ""  # nosec
 
 
 def test_workers_config_get(setup, monkeypatch, capsys):
@@ -93,8 +93,8 @@ def test_workers_config_get(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "config content\n"
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "config content\n"  # nosec
 
 
 def test_workers_config_set(setup, monkeypatch, capsys, tmpdir):
@@ -125,8 +125,8 @@ def test_workers_config_set(setup, monkeypatch, capsys, tmpdir):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == ""
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == ""  # nosec
 
 
 def test_workers_config_set_error(setup, monkeypatch, capsys, tmpdir):
@@ -157,8 +157,8 @@ def test_workers_config_set_error(setup, monkeypatch, capsys, tmpdir):
             },
         ],
     )
-    assert main() == 1
-    assert capsys.readouterr()[0] == "Unable to store worker configuration\n"
+    assert main() == 1  # nosec
+    assert capsys.readouterr()[0] == "Unable to store worker configuration\n"  # nosec
 
 
 def test_workers_list(setup, monkeypatch, capsys):
@@ -176,8 +176,8 @@ def test_workers_list(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """Workers:
 * worker01
@@ -201,8 +201,8 @@ def test_workers_list_json(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == '["worker01", "worker02"]\n'
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == '["worker01", "worker02"]\n'  # nosec
 
 
 def test_workers_list_yaml(setup, monkeypatch, capsys):
@@ -220,8 +220,8 @@ def test_workers_list_yaml(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "[worker01, worker02]\n"
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "[worker01, worker02]\n"  # nosec
 
 
 def test_workers_maintenance(setup, monkeypatch, capsys):
@@ -229,7 +229,7 @@ def test_workers_maintenance(setup, monkeypatch, capsys):
     last_ping = xmlrpc.client.DateTime("20180128T01:01:01")
 
     def sleep(duration):
-        assert duration == 5
+        assert duration == 5  # nosec
 
     monkeypatch.setattr(time, "sleep", sleep)
     monkeypatch.setattr(sys, "argv", ["lavacli", "workers", "maintenance", "worker01"])
@@ -329,8 +329,8 @@ def test_workers_maintenance(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "-> waiting for job 1234\n--> waiting\n"
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "-> waiting for job 1234\n--> waiting\n"  # nosec
 
 
 def test_workers_maintenance_nowait(setup, monkeypatch, capsys):
@@ -338,7 +338,7 @@ def test_workers_maintenance_nowait(setup, monkeypatch, capsys):
     last_ping = xmlrpc.client.DateTime("20180128T01:01:01")
 
     def sleep(duration):
-        assert duration == 5
+        assert duration == 5  # nosec
 
     monkeypatch.setattr(time, "sleep", sleep)
     monkeypatch.setattr(
@@ -356,8 +356,8 @@ def test_workers_maintenance_nowait(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == ""
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == ""  # nosec
 
 
 def test_workers_maintenance_force(setup, monkeypatch, capsys):
@@ -434,8 +434,8 @@ def test_workers_maintenance_force(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "-> waiting for job 1234\n--> canceling\n"
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "-> waiting for job 1234\n--> canceling\n"  # nosec
 
 
 def test_workers_show_before_2017_12(setup, monkeypatch, capsys):
@@ -461,8 +461,8 @@ def test_workers_show_before_2017_12(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """hostname    : worker01
 description : None
@@ -496,8 +496,8 @@ def test_workers_show_before_2018_1(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """hostname    : worker01
 description : None
@@ -531,8 +531,8 @@ def test_workers_show(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """hostname    : worker01
 description : None
@@ -569,8 +569,8 @@ def test_workers_show_json(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert json.loads(capsys.readouterr()[0]) == {
+    assert main() == 0  # nosec
+    assert json.loads(capsys.readouterr()[0]) == {  # nosec
         "hostname": "worker01",
         "description": None,
         "state": "Idle",
@@ -605,8 +605,8 @@ def test_workers_show_yaml(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """description: null
 devices: [qemu01, bbb-01]
@@ -635,8 +635,8 @@ def test_workers_update_before_2017_12(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == ""
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == ""  # nosec
 
 
 def test_workers_update(setup, monkeypatch, capsys):
@@ -667,5 +667,5 @@ def test_workers_update(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == ""
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == ""  # nosec

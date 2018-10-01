@@ -41,8 +41,8 @@ def test_dt_add(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == ""
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == ""  # nosec
 
 
 def test_dt_add_1(setup, monkeypatch, capsys):
@@ -77,8 +77,8 @@ def test_dt_add_1(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == ""
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == ""  # nosec
 
 
 def test_dt_aliases_add(setup, monkeypatch, capsys):
@@ -98,8 +98,8 @@ def test_dt_aliases_add(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == ""
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == ""  # nosec
 
 
 def test_dt_aliases_delete(setup, monkeypatch, capsys):
@@ -119,8 +119,8 @@ def test_dt_aliases_delete(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == ""
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == ""  # nosec
 
 
 def test_dt_aliases_list(setup, monkeypatch, capsys):
@@ -140,8 +140,10 @@ def test_dt_aliases_list(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "Aliases:\n* first alias\n* second alias\n"
+    assert main() == 0  # nosec
+    assert (  # nosec
+        capsys.readouterr()[0] == "Aliases:\n* first alias\n* second alias\n"
+    )
 
 
 def test_dt_aliases_list_json(setup, monkeypatch, capsys):
@@ -161,8 +163,8 @@ def test_dt_aliases_list_json(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == '["first alias", "second alias"]\n'
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == '["first alias", "second alias"]\n'  # nosec
 
 
 def test_dt_aliases_list_yaml(setup, monkeypatch, capsys):
@@ -182,8 +184,8 @@ def test_dt_aliases_list_yaml(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "[first alias, second alias]\n"
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "[first alias, second alias]\n"  # nosec
 
 
 def test_dt_aliases_list_empty(setup, monkeypatch, capsys):
@@ -203,8 +205,8 @@ def test_dt_aliases_list_empty(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "Aliases:\n"
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "Aliases:\n"  # nosec
 
 
 def test_dt_hc_get_before_2018_4(setup, monkeypatch, capsys):
@@ -222,7 +224,7 @@ def test_dt_hc_get_before_2018_4(setup, monkeypatch, capsys):
     )
     with pytest.raises(SystemExit):
         main()
-    assert (
+    assert (  # nosec
         capsys.readouterr()[1]
         == """usage: lavacli device-types [-h] {add,aliases,list,show,template,update} ...
 lavacli device-types: error: argument sub_sub_command: invalid choice: 'health-check' (choose from 'add', 'aliases', 'list', 'show', 'template', 'update')
@@ -245,7 +247,7 @@ def test_dt_hc_set_before_2018_4(setup, monkeypatch, capsys):
     )
     with pytest.raises(SystemExit):
         main()
-    assert (
+    assert (  # nosec
         capsys.readouterr()[1]
         == """usage: lavacli device-types [-h] {add,aliases,list,show,template,update} ...
 lavacli device-types: error: argument sub_sub_command: invalid choice: 'health-check' (choose from 'add', 'aliases', 'list', 'show', 'template', 'update')
@@ -270,8 +272,8 @@ def test_dt_hc_get_after_2018_4(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "definition.yaml\n"
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "definition.yaml\n"  # nosec
 
 
 def test_dt_hc_set_after_2018_4(setup, monkeypatch, capsys, tmpdir):
@@ -302,8 +304,8 @@ def test_dt_hc_set_after_2018_4(setup, monkeypatch, capsys, tmpdir):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == ""
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == ""  # nosec
 
 
 def test_dt_list(setup, monkeypatch, capsys):
@@ -324,8 +326,8 @@ def test_dt_list(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "Device-Types:\n* bbb (0)\n* qemu (3)\n"
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "Device-Types:\n* bbb (0)\n* qemu (3)\n"  # nosec
 
 
 def test_dt_list_all(setup, monkeypatch, capsys):
@@ -346,8 +348,8 @@ def test_dt_list_all(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "Device-Types:\n* bbb (0)\n* qemu (3)\n"
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "Device-Types:\n* bbb (0)\n* qemu (3)\n"  # nosec
 
 
 def test_dt_list_json(setup, monkeypatch, capsys):
@@ -368,8 +370,8 @@ def test_dt_list_json(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert json.loads(capsys.readouterr()[0]) == [
+    assert main() == 0  # nosec
+    assert json.loads(capsys.readouterr()[0]) == [  # nosec
         {"name": "bbb", "devices": 0, "installed": True, "template": True},
         {"name": "qemu", "devices": 3, "installed": True, "template": True},
     ]
@@ -393,8 +395,8 @@ def test_dt_list_yaml(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """- {devices: 0, installed: true, name: bbb, template: true}
 - {devices: 3, installed: true, name: qemu, template: true}
@@ -425,8 +427,8 @@ def test_dt_show(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """name            : qemu
 description     : None
@@ -464,8 +466,8 @@ def test_dt_show_json(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert json.loads(capsys.readouterr()[0]) == {
+    assert main() == 0  # nosec
+    assert json.loads(capsys.readouterr()[0]) == {  # nosec
         "name": "qemu",
         "description": None,
         "display": True,
@@ -501,8 +503,8 @@ def test_dt_show_yaml(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert (
+    assert main() == 0  # nosec
+    assert (  # nosec
         capsys.readouterr()[0]
         == """aliases: [kvm]
 description: null
@@ -532,8 +534,8 @@ def test_dt_template_get(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == "template content\n"
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == "template content\n"  # nosec
 
 
 def test_dt_template_set(setup, monkeypatch, capsys, tmpdir):
@@ -564,8 +566,8 @@ def test_dt_template_set(setup, monkeypatch, capsys, tmpdir):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == ""
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == ""  # nosec
 
 
 def test_dt_update(setup, monkeypatch, capsys):
@@ -587,8 +589,8 @@ def test_dt_update(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == ""
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == ""  # nosec
 
 
 def test_dt_update_1(setup, monkeypatch, capsys):
@@ -608,8 +610,8 @@ def test_dt_update_1(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == ""
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == ""  # nosec
 
 
 def test_dt_update_2(setup, monkeypatch, capsys):
@@ -639,8 +641,8 @@ def test_dt_update_2(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == ""
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == ""  # nosec
 
 
 def test_dt_update_3(setup, monkeypatch, capsys):
@@ -670,5 +672,5 @@ def test_dt_update_3(setup, monkeypatch, capsys):
             },
         ],
     )
-    assert main() == 0
-    assert capsys.readouterr()[0] == ""
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == ""  # nosec
