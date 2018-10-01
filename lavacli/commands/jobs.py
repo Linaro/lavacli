@@ -74,6 +74,18 @@ def configure_parser(parser, version):
             choices=["UNKNOWN", "COMPLETE", "INCOMPLETE", "CANCELED"],
             help="filter jobs by health",
         )
+    if version >= (2018, 7):
+        jobs_list.add_argument(
+            "--since",
+            type=int,
+            help="Filter by jobs which completed in the last N minutes.",
+        )
+        jobs_list.add_argument(
+            "--verbose",
+            dest="verbose",
+            action="store_true",
+            help="If verbose is True, add extra keys, including error_type.",
+        )
     jobs_list.add_argument(
         "--start", type=int, default=0, help="skip the N first jobs [default=0]"
     )
@@ -287,9 +299,18 @@ def handle_definition(proxy, options, _):
 
 
 def handle_list(proxy, options, config):
-    if config["version"] >= (2018, 4):
+    if config["version"] >= (2018, 4) and config["version"] < (2018, 7):
         jobs = proxy.scheduler.jobs.list(
             options.state, options.health, options.start, options.limit
+        )
+    elif config["version"] >= (2018, 7):
+        jobs = proxy.scheduler.jobs.list(
+            options.state,
+            options.health,
+            options.start,
+            options.limit,
+            options.since,
+            options.verbose,
         )
     else:
         jobs = proxy.scheduler.jobs.list(options.start, options.limit)
@@ -303,17 +324,36 @@ def handle_list(proxy, options, config):
         )
         for job in jobs:
             if config["version"] >= (2018, 1):
-                print(
-                    "* %s: %s,%s [%s] (%s) - %s"
-                    % (
-                        job["id"],
-                        job["state"],
-                        job["health"],
-                        job["submitter"],
-                        job["description"],
-                        job["device_type"],
+                verbose = False if not "verbose" in vars(options) else options.verbose
+                if not verbose:
+                    print(
+                        "* %s: %s,%s [%s] (%s) - %s"
+                        % (
+                            job["id"],
+                            job["state"],
+                            job["health"],
+                            job["submitter"],
+                            job["description"],
+                            job["device_type"],
+                        )
                     )
-                )
+                else:
+                    print(
+                        "* %s: %s,%s [%s] (%s) - %s %s <%s> <%s> %s: %s"
+                        % (
+                            job["id"],
+                            job["state"],
+                            job["health"],
+                            job["submitter"],
+                            job["description"],
+                            job["device_type"],
+                            job["actual_device"],
+                            job["start_time"],
+                            job["end_time"],
+                            job["error_type"],
+                            job["error_msg"],
+                        )
+                    )
             else:
                 print(
                     "* %s: %s [%s] (%s) - %s"
