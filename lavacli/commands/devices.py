@@ -303,7 +303,7 @@ def handle_dict(proxy, options, _):
             # Extract some variables
             import jinja2
 
-            env = jinja2.Environment()
+            env = jinja2.Environment(autoescape=False)  # nosec
             ast = env.parse(config)
             field_name = options.field.split(".")[0]
 
