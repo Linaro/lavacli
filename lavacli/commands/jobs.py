@@ -74,7 +74,7 @@ def configure_parser(parser, version):
             choices=["UNKNOWN", "COMPLETE", "INCOMPLETE", "CANCELED"],
             help="filter jobs by health",
         )
-    if version >= (2018, 7):
+    if version >= (2018, 10):
         jobs_list.add_argument(
             "--since",
             type=int,
@@ -299,11 +299,7 @@ def handle_definition(proxy, options, _):
 
 
 def handle_list(proxy, options, config):
-    if config["version"] >= (2018, 4) and config["version"] < (2018, 7):
-        jobs = proxy.scheduler.jobs.list(
-            options.state, options.health, options.start, options.limit
-        )
-    elif config["version"] >= (2018, 7):
+    if config["version"] >= (2018, 10):
         jobs = proxy.scheduler.jobs.list(
             options.state,
             options.health,
@@ -312,8 +308,13 @@ def handle_list(proxy, options, config):
             options.since,
             options.verbose,
         )
+    elif config["version"] >= (2018, 4):
+        jobs = proxy.scheduler.jobs.list(
+            options.state, options.health, options.start, options.limit
+        )
     else:
         jobs = proxy.scheduler.jobs.list(options.start, options.limit)
+
     if options.output_format == "json":
         print(json.dumps(jobs))
     elif options.output_format == "yaml":
@@ -323,21 +324,8 @@ def handle_list(proxy, options, config):
             "Jobs (from %s to %s):" % (1 + options.start, options.start + options.limit)
         )
         for job in jobs:
-            if config["version"] >= (2018, 1):
-                verbose = False if not "verbose" in vars(options) else options.verbose
-                if not verbose:
-                    print(
-                        "* %s: %s,%s [%s] (%s) - %s"
-                        % (
-                            job["id"],
-                            job["state"],
-                            job["health"],
-                            job["submitter"],
-                            job["description"],
-                            job["device_type"],
-                        )
-                    )
-                else:
+            if config["version"] >= (2018, 10) and options.verbose:
+                if job["error_type"]:
                     print(
                         "* %s: %s,%s [%s] (%s) - %s %s <%s> <%s> %s: %s"
                         % (
@@ -354,6 +342,34 @@ def handle_list(proxy, options, config):
                             job["error_msg"],
                         )
                     )
+                else:
+                    print(
+                        "* %s: %s,%s [%s] (%s) - %s %s <%s> <%s>"
+                        % (
+                            job["id"],
+                            job["state"],
+                            job["health"],
+                            job["submitter"],
+                            job["description"],
+                            job["device_type"],
+                            job["actual_device"],
+                            job["start_time"],
+                            job["end_time"],
+                        )
+                    )
+
+            elif config["version"] >= (2018, 1):
+                print(
+                    "* %s: %s,%s [%s] (%s) - %s"
+                    % (
+                        job["id"],
+                        job["state"],
+                        job["health"],
+                        job["submitter"],
+                        job["description"],
+                        job["device_type"],
+                    )
+                )
             else:
                 print(
                     "* %s: %s [%s] (%s) - %s"
