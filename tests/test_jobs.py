@@ -205,7 +205,7 @@ def test_jobs_list_before_2018_4(setup, monkeypatch, capsys):
     )
 
 
-def test_jobs_list(setup, monkeypatch, capsys):
+def test_jobs_list_before_2018_10(setup, monkeypatch, capsys):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "jobs", "list"])
     monkeypatch.setattr(
@@ -264,8 +264,102 @@ def test_jobs_list(setup, monkeypatch, capsys):
     )
 
 
+def test_jobs_list(setup, monkeypatch, capsys):
+    version = "2018.10"
+    monkeypatch.setattr(sys, "argv", ["lavacli", "jobs", "list"])
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            {"request": "system.version", "args": (), "ret": version},
+            {
+                "request": "scheduler.jobs.list",
+                "args": (None, None, 0, 25, 0, False),
+                "ret": [
+                    {
+                        "id": "16",
+                        "description": "hello",
+                        "device_type": "bbb",
+                        "health": "Complete",
+                        "state": "Rinished",
+                        "submitter": "lava",
+                    },
+                    {
+                        "id": "12",
+                        "description": "something",
+                        "device_type": "",
+                        "health": "Unknown",
+                        "state": "Running",
+                        "submitter": "admin",
+                    },
+                ],
+            },
+        ],
+    )
+    assert main() == 0  # nosec
+    assert (  # nosec
+        capsys.readouterr()[0]
+        == """Jobs (from 1 to 25):
+* 16: Rinished,Complete [lava] (hello) - bbb
+* 12: Running,Unknown [admin] (something) - \n"""
+    )
+
+
+def test_jobs_list_since_verbose(setup, monkeypatch, capsys):
+    version = "2018.10"
+    monkeypatch.setattr(
+        sys, "argv", ["lavacli", "jobs", "list", "--verbose", "--since", "5"]
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            {"request": "system.version", "args": (), "ret": version},
+            {
+                "request": "scheduler.jobs.list",
+                "args": (None, None, 0, 25, 5, True),
+                "ret": [
+                    {
+                        "id": "16",
+                        "description": "hello",
+                        "device_type": "bbb",
+                        "health": "Complete",
+                        "state": "Rinished",
+                        "submitter": "lava",
+                        "actual_device": "bbb-01",
+                        "start_time": "12",
+                        "end_time": "13",
+                        "error_msg": None,
+                        "error_type": None,
+                    },
+                    {
+                        "id": "12",
+                        "description": "something",
+                        "device_type": "docker",
+                        "health": "Unknown",
+                        "state": "Running",
+                        "submitter": "admin",
+                        "actual_device": "docker-01",
+                        "start_time": "45",
+                        "end_time": "46",
+                        "error_msg": "job error",
+                        "error_type": "something is wrong",
+                    },
+                ],
+            },
+        ],
+    )
+    assert main() == 0  # nosec
+    assert (  # nosec
+        capsys.readouterr()[0]
+        == """Jobs (from 1 to 25):
+* 16: Rinished,Complete [lava] (hello) - bbb bbb-01 <12> <13>
+* 12: Running,Unknown [admin] (something) - docker docker-01 <45> <46> something is wrong: job error\n"""
+    )
+
+
 def test_jobs_list_json(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2018.10"
     monkeypatch.setattr(sys, "argv", ["lavacli", "jobs", "list", "--json"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -274,7 +368,7 @@ def test_jobs_list_json(setup, monkeypatch, capsys):
             {"request": "system.version", "args": (), "ret": version},
             {
                 "request": "scheduler.jobs.list",
-                "args": (None, None, 0, 25),
+                "args": (None, None, 0, 25, 0, False),
                 "ret": [
                     {
                         "id": "16",
@@ -350,7 +444,7 @@ def test_jobs_list_json(setup, monkeypatch, capsys):
 
 
 def test_jobs_list_yaml(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2018.10"
     monkeypatch.setattr(sys, "argv", ["lavacli", "jobs", "list", "--yaml"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -359,7 +453,7 @@ def test_jobs_list_yaml(setup, monkeypatch, capsys):
             {"request": "system.version", "args": (), "ret": version},
             {
                 "request": "scheduler.jobs.list",
-                "args": (None, None, 0, 25),
+                "args": (None, None, 0, 25, 0, False),
                 "ret": [
                     {
                         "id": "16",
@@ -413,7 +507,7 @@ def test_jobs_list_yaml(setup, monkeypatch, capsys):
 
 
 def test_jobs_list_filtering(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2018.10"
     monkeypatch.setattr(sys, "argv", ["lavacli", "jobs", "list", "--state", "RUNNING"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -422,7 +516,7 @@ def test_jobs_list_filtering(setup, monkeypatch, capsys):
             {"request": "system.version", "args": (), "ret": version},
             {
                 "request": "scheduler.jobs.list",
-                "args": ("RUNNING", None, 0, 25),
+                "args": ("RUNNING", None, 0, 25, 0, False),
                 "ret": [],
             },
         ],

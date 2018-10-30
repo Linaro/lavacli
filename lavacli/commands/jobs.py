@@ -78,6 +78,7 @@ def configure_parser(parser, version):
         jobs_list.add_argument(
             "--since",
             type=int,
+            default=0,
             help="Filter by jobs which completed in the last N minutes.",
         )
         jobs_list.add_argument(
