@@ -75,6 +75,7 @@ coverage:
 # static analysis with bandit
 sast:
   tags:
+  - amd64
   - dind
   stage: analyze
   image: docker:stable
