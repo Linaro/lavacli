@@ -161,6 +161,7 @@ Some utilities are available with:
 .. code-block:: shell
 
     lavacli utils logs print <output.yaml>
+    lavacli utils templates render <output.yaml>
 
 Printing logs
 *************
