@@ -971,11 +971,20 @@ def test_jobs_queue_json(setup, monkeypatch, capsys):
         ],
     )
     assert main() == 0  # nosec
-    assert (  # nosec
-        capsys.readouterr()[0]
-        == """[{"id": 12, "description": null, "requested_device_type": "qemu", "submitter": "lava-health"}, {"id": 14, "description": "qemu health", "requested_device_type": "qemu", "submitter": "lava-health"}]
-"""
-    )
+    assert json.loads(capsys.readouterr()[0]) == [  # nosec
+        {
+            "id": 12,
+            "description": None,
+            "requested_device_type": "qemu",
+            "submitter": "lava-health",
+        },
+        {
+            "id": 14,
+            "description": "qemu health",
+            "requested_device_type": "qemu",
+            "submitter": "lava-health",
+        },
+    ]
 
 
 def test_jobs_queue_yaml(setup, monkeypatch, capsys):
