@@ -25,6 +25,7 @@ def test_parse_version():
     assert parse_version("2018.5.post1-1+stretch") == (2018, 5)  # nosec
     assert parse_version("2018.4-1-1") == (2018, 4)  # nosec
     assert parse_version("2018.4.post2-1+stretch") == (2018, 4)  # nosec
+    assert parse_version("2019.01.post2-1+stretch") == (2019, 1)  # nosec
 
 
 def test_parse_version_errors():
