@@ -34,5 +34,5 @@ def git_describe():
 __author__ = "Rémi Duraffort"
 __description__ = "LAVA XML-RPC command line interface"
 __license__ = "AGPLv3+"
-__url__ = "https://git.lavasoftware.org/lava/lavacli.git"
-__version__ = "0.9.4"
+__url__ = "https://git.lavasoftware.org/lava/lavacli"
+__version__ = git_describe()
