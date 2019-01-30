@@ -90,6 +90,7 @@ LAVA jobs can be managed by:
     lavacli jobs definition <job_id>
     lavacli jobs list
     lavacli jobs logs <job_id>
+    lavacli jobs queue <device-type>
     lavacli jobs resubmit <job_id>
     lavacli jobs run <definition.yaml>
     lavacli jobs show <job_id>
