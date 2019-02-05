@@ -27,6 +27,7 @@ import time
 from urllib.parse import urlparse
 import yaml
 
+from lavacli.utils import loader
 from lavacli.utils import print_u
 
 
@@ -490,10 +491,10 @@ def print_logs(logs, raw, filters):
 def _download_logs(proxy, version, job_id, start, end):
     if version >= (2018, 6):
         (finished, data) = proxy.scheduler.jobs.logs(job_id, start, end)
-        logs = yaml.load(str(data), Loader=yaml.CLoader)
+        logs = yaml.load(str(data), Loader=loader())
     else:
         (finished, data) = proxy.scheduler.jobs.logs(job_id, start)
-        logs = yaml.load(str(data), Loader=yaml.CLoader)
+        logs = yaml.load(str(data), Loader=loader())
         if end is not None and len(logs) >= end - start:
             if end < start:
                 end = start
