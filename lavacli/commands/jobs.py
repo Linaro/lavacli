@@ -25,6 +25,7 @@ import pathlib
 import sys
 import time
 from urllib.parse import urlparse
+import xmlrpc.client
 import yaml
 
 from lavacli.utils import loader
@@ -702,20 +703,23 @@ def handle_show(proxy, options, config):
 
 
 def handle_submit(proxy, options, _):
+    prefix = ""
+    if options.print_url:
+        parsed = urlparse(options.uri)
+        host = parsed.netloc.split("@")[-1]
+        prefix = "%s://%s/scheduler/job/" % (parsed.scheme, host)
+
     for definition in options.definition:
-        job_id = proxy.scheduler.jobs.submit(definition.read())
+        try:
+            job_id = proxy.scheduler.jobs.submit(definition.read())
+            if isinstance(job_id, list):
+                for job in job_id:
+                    print(prefix + str(job))
+            else:
+                print(prefix + str(job_id))
+        except xmlrpc.client.Error as exc:
+            print("Unable to submit %s" % definition.name)
 
-        prefix = ""
-        if options.print_url:
-            parsed = urlparse(options.uri)
-            host = parsed.netloc.split("@")[-1]
-            prefix = "%s://%s/scheduler/job/" % (parsed.scheme, host)
-
-        if isinstance(job_id, list):
-            for job in job_id:
-                print(prefix + str(job))
-        else:
-            print(prefix + str(job_id))
     return 0
 
 
