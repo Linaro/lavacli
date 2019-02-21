@@ -277,6 +277,16 @@ def configure_parser(parser, version):
         help="Print the full url",
     )
 
+    if version >= (2019, 2):
+        # "validate"
+        jobs_validate = sub.add_parser("validate", help="validate the job definition")
+        jobs_validate.add_argument(
+            "definition", type=argparse.FileType("r"), help="job definition"
+        )
+        jobs_validate.add_argument(
+            "--strict", action="store_true", default=False, help="check in strict mode"
+        )
+
     if version >= (2018, 1):
         # "wait"
         jobs_wait = sub.add_parser("wait", help="wait for the job to finish")
@@ -709,6 +719,15 @@ def handle_submit(proxy, options, _):
     return 0
 
 
+def handle_validate(proxy, options, _):
+    ret = proxy.scheduler.jobs.validate(options.definition.read(), options.strict)
+    if not ret:
+        return 0
+    print("key: %s" % ".".join(ret["path"]))
+    print("msg: %s" % ret["msg"])
+    return 1
+
+
 def handle_wait(proxy, options, _):
     job = proxy.scheduler.jobs.show(options.job_id)
     old_state = ""
@@ -740,6 +759,7 @@ def handle(proxy, options, config):
         "run": handle_run,
         "show": handle_show,
         "submit": handle_submit,
+        "validate": handle_validate,
         "wait": handle_wait,
     }
     return handlers[options.sub_sub_command](proxy, options, config)
