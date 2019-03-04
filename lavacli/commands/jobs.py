@@ -278,7 +278,7 @@ def configure_parser(parser, version):
         help="Print the full url",
     )
 
-    if version >= (2019, 2):
+    if version >= (2019, 3):
         # "validate"
         jobs_validate = sub.add_parser("validate", help="validate the job definition")
         jobs_validate.add_argument(
