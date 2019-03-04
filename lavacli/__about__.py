@@ -26,7 +26,7 @@ def git_describe():
     try:
         # git describe?
         out = subprocess.check_output(["git", "describe"], stderr=subprocess.STDOUT)
-        return out.decode("utf-8").rstrip("\n")
+        return out.decode("utf-8").rstrip("\n")[1:]
     except Exception:
         return "git"
 

@@ -48,7 +48,7 @@ class RequestsTransport(xmlrpc.client.Transport):
         super().__init__()
         self.scheme = scheme
         # Set the user agent
-        self.user_agent = "lavacli %s" % __version__
+        self.user_agent = "lavacli v%s" % __version__
         if proxy is None:
             self.proxies = {}
         else:
