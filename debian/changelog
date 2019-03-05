@@ -1,0 +1,54 @@
+lavacli (0.9.4-1) unstable; urgency=medium
+
+  * New upstream release
+    "utils templates render" to render jinja2 templates
+    "jobs queue" to show the current queue for some device-types
+    (needs lava 2019.01)
+
+ -- Neil Williams <codehelp@debian.org>  Wed, 30 Jan 2019 12:06:40 +0000
+
+lavacli (0.9.3-1) unstable; urgency=medium
+
+  * New upstream release 
+    * a future proof versionning support
+    * use black code format
+    * allow to use --verbose and --since for job listing
+  * Update homepage
+  * Update standards version (no changes)
+
+ -- Neil Williams <codehelp@debian.org>  Tue, 06 Nov 2018 08:41:22 +0000
+
+lavacli (0.9.2-2) unstable; urgency=medium
+
+  * Remove build-dep on python3-all (Closes: #911550)
+
+ -- Neil Williams <codehelp@debian.org>  Thu, 25 Oct 2018 13:50:23 +0100
+
+lavacli (0.9.2-1) unstable; urgency=medium
+
+  * 0.9.2-1 New upstream release.
+  * Add autopkgtest.
+  * Update X-Python-Version.
+  * Add pytest dependencies for running tests.
+
+ -- Senthil Kumaran S (stylesen) <stylesen@gmail.com>  Tue, 22 May 2018 14:04:24 +0530
+
+lavacli (0.8-1) unstable; urgency=medium
+
+  * 0.8-1 New upstream release
+  * Add rules to package manpages
+
+ -- Neil Williams <codehelp@debian.org>  Wed, 18 Apr 2018 09:39:14 +0100
+
+lavacli (0.7-1~bpo9+1) stretch-backports; urgency=medium
+
+  * Rebuild for stretch-backports.
+
+ -- Senthil Kumaran S (stylesen) <stylesen@gmail.com>  Thu, 22 Mar 2018 08:00:52 +0530
+
+lavacli (0.7-1) unstable; urgency=medium
+
+  * Initial release. (Closes: #887476: ITP: lavacli -- LAVA XML-RPC
+    command line interface)
+
+ -- Senthil Kumaran S (stylesen) <stylesen@gmail.com>  Thu, 08 Feb 2018 11:42:30 +0530
