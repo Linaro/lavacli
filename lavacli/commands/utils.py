@@ -60,11 +60,7 @@ def configure_parser(parser, _):
         "filename", type=argparse.FileType("r"), help="template"
     )
     templates_render.add_argument(
-        "--path",
-        type=str,
-        default=["/etc/lava-server/dispatcher-config/device-types"],
-        action="append",
-        help="templates lookup path",
+        "--path", type=str, action="append", help="templates lookup path"
     )
 
 
@@ -83,6 +79,12 @@ def handle_logs(_, options):
 
 def handle_templates(_, options):
     assert options.sub_sub_sub_command == "render"
+    # Set the default value here
+    # If we give it to argparse, then it's always present even when --path is
+    # passed.
+    if options.path is None:
+        options.path = ["/etc/lava-server/dispatcher-config/device-types"]
+
     env = jinja2.Environment(
         autoescape=False, loader=jinja2.FileSystemLoader(options.path)
     )
