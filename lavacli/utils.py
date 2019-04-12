@@ -18,6 +18,7 @@
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
 import re
+import xmlrpc.client
 import yaml
 
 
@@ -48,3 +49,9 @@ def loader():
     except AttributeError:
         # TODO log a warning on stderr
         return yaml.Loader
+
+
+def exc2str(exc):
+    if isinstance(exc, xmlrpc.client.ProtocolError):
+        return exc.errmsg
+    return str(exc)

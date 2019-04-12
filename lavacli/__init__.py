@@ -26,7 +26,7 @@ import xmlrpc.client
 import yaml
 
 from .__about__ import __version__
-from .utils import parse_version, VERSION_LATEST
+from .utils import parse_version, VERSION_LATEST, exc2str
 
 from .commands import (
     aliases,
@@ -227,7 +227,7 @@ def main():
             proxy = xmlrpc.client.ServerProxy(uri, allow_none=True, transport=transport)
             version = proxy.system.version()
         except (OSError, xmlrpc.client.Error) as exc:
-            print("Unable to connect: %s" % exc.errmsg)
+            print("Unable to connect: %s" % exc2str(exc))
             return 1
 
         # Parse version
