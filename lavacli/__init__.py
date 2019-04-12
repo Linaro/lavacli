@@ -227,7 +227,7 @@ def main():
             proxy = xmlrpc.client.ServerProxy(uri, allow_none=True, transport=transport)
             version = proxy.system.version()
         except (OSError, xmlrpc.client.Error) as exc:
-            print(exc)
+            print("Unable to connect: %s" % exc.errmsg)
             return 1
 
         # Parse version
@@ -255,11 +255,11 @@ def main():
         if "sub_sub_command" in options:
             print(
                 "Unable to call '%s.%s': %s"
-                % (options.sub_command, options.sub_sub_command, str(exc))
+                % (options.sub_command, options.sub_sub_command, str(exc.errmsg))
             )
         else:
-            print("Unable to call '%s': %s" % (options.sub_command, str(exc)))
+            print("Unable to call '%s': %s" % (options.sub_command, str(exc.errmsg)))
     except BaseException as exc:
-        print("Unknown error when connecting to '%s': %s" % (options.uri, str(exc)))
+        print("Unknown error: %s" % str(exc))
 
     return 1

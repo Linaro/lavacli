@@ -136,7 +136,7 @@ def test_events_listen(setup, monkeypatch, capsys, tmpdir):
 Invalid message: invalid message
 \033[1;30m2018-01-31\033[0m \033[1;37mv.l.o.worker\033[0m \033[32madmin\033[0m - [worker-01] state=Active health=Maintenance
 \033[1;30m2018-01-31\033[0m \033[1;37mv.l.o.event\033[0m \033[32mlavaserver\033[0m - [1245] message=hello from the job
-Unknown error when connecting to 'https://lava.example.com/RPC2': pop from empty list
+Unknown error: pop from empty list
 """
     )
 
@@ -204,7 +204,7 @@ def test_events_listen_before_2018_1(setup, monkeypatch, capsys, tmpdir):
 \033[1;30m2018-01-29\033[0m \033[1;37mv.l.o.device\033[0m \033[32mlava-health\033[0m - [bbb-01] <bbb> Running for 1234
 \033[1;30m2018-01-30\033[0m \033[1;37mv.l.o.testjob\033[0m \033[32mlava-health\033[0m - [1234] <bbb-01> Running (a nice job)
 Invalid message: invalid message
-Unknown error when connecting to 'https://lava.example.com/RPC2': pop from empty list
+Unknown error: pop from empty list
 """
     )
 
@@ -241,7 +241,7 @@ def test_events_listen_config(setup, monkeypatch, capsys, tmpdir):
     assert (  # nosec
         capsys.readouterr()[0]
         == """Listening to tcp://localhost:5501
-Unknown error when connecting to 'https://admin:12345@localhost:456/RPC2': pop from empty list
+Unknown error: pop from empty list
 """
     )
 
@@ -265,7 +265,7 @@ def test_events_listen_config_2(setup, monkeypatch, capsys, tmpdir):
     assert (  # nosec
         capsys.readouterr()[0]
         == """Listening to tcp://localhost:789
-Unknown error when connecting to 'https://admin:12345@localhost:456/RPC2': pop from empty list
+Unknown error: pop from empty list
 """
     )
 
@@ -359,7 +359,7 @@ def test_events_listen_filter(setup, monkeypatch, capsys, tmpdir):
 \033[1;30m2018-01-29\033[0m \033[1;37mv.l.o.device\033[0m \033[32mlava-health\033[0m - [bbb-01] <bbb> state=Idle health=Good
 \033[1;30m2018-01-29\033[0m \033[1;37mv.l.o.device\033[0m \033[32mlava-health\033[0m - [bbb-01] <bbb> state=Running health=Good for 1234
 Invalid message: invalid message
-Unknown error when connecting to 'https://lava.example.com/RPC2': pop from empty list
+Unknown error: pop from empty list
 """
     )
 
@@ -456,7 +456,7 @@ def test_events_listen_filter_2(setup, monkeypatch, capsys, tmpdir):
 \033[1;30m2018-01-29\033[0m \033[1;37mv.l.o.device\033[0m \033[32mlava-health\033[0m - [bbb-01] <bbb> state=Running health=Good for 1234
 Invalid message: invalid message
 \033[1;30m2018-01-31\033[0m \033[1;37mv.l.o.worker\033[0m \033[32madmin\033[0m - [worker-01] state=Active health=Maintenance
-Unknown error when connecting to 'https://lava.example.com/RPC2': pop from empty list
+Unknown error: pop from empty list
 """
     )
 
