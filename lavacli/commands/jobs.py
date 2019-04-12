@@ -28,8 +28,7 @@ from urllib.parse import urlparse
 import xmlrpc.client
 import yaml
 
-from lavacli.utils import loader
-from lavacli.utils import print_u
+from lavacli.utils import loader, print_u, exc2str
 
 
 def configure_parser(parser, version):
@@ -38,7 +37,7 @@ def configure_parser(parser, version):
 
     # "cancel"
     jobs_cancel = sub.add_parser("cancel", help="cancel a job")
-    jobs_cancel.add_argument("job_id", help="job id")
+    jobs_cancel.add_argument("job_id", nargs="+", help="job id")
 
     if version >= (2018, 4):
         # "config"
@@ -305,7 +304,11 @@ def help_string():
 
 
 def handle_cancel(proxy, options, _):
-    proxy.scheduler.jobs.cancel(options.job_id)
+    for job_id in options.job_id:
+        try:
+            proxy.scheduler.jobs.cancel(job_id)
+        except xmlrpc.client.Error as exc:
+            print("Unable to cancel job %s: %s" % (job_id, exc2str(exc)))
     return 0
 
 
