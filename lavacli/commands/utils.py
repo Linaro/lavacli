@@ -62,6 +62,9 @@ def configure_parser(parser, _):
     templates_render.add_argument(
         "--path", type=str, action="append", help="templates lookup path"
     )
+    templates_render.add_argument(
+        "--context", type=str, action="append", default=[], help="context variables"
+    )
 
 
 def help_string():
@@ -90,8 +93,16 @@ def handle_templates(_, options):
     )
     data = options.filename.read()
     template = env.from_string(data)
+
+    # Build the context
     try:
-        print(template.render())
+        context = {k.split("=")[0]: k.split("=")[1] for k in options.context}
+    except Exception:
+        print("Invalid context variable")
+        print("Should be of the form key=value")
+        return 1
+    try:
+        print(template.render(**context))
         return 0
     except jinja2.TemplateNotFound:
         print("Unable to find the templates")
