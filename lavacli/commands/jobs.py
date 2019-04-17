@@ -721,7 +721,7 @@ def handle_submit(proxy, options, _):
             else:
                 print(prefix + str(job_id))
         except xmlrpc.client.Error as exc:
-            print("Unable to submit %s" % definition.name)
+            print("Unable to submit %s: %s" % (definition.name, exc2str(exc)))
 
     return 0
 
