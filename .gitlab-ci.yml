@@ -8,6 +8,7 @@ stages:
 ########
 .test: &test
   stage: test
+  tags: [amd64]
   before_script:
   - apt-get update -qq
   - apt-get install --no-install-recommends -y python3 python3-jinja2 python3-pytest python3-requests python3-yaml python3-zmq
@@ -43,6 +44,7 @@ test-ubuntu-18.10:
 codestyle:
   stage: analyze
   image: debian:9
+  tags: [amd64]
   before_script:
   - apt-get update -qq
   - apt-get install --no-install-recommends -y pycodestyle
@@ -52,6 +54,7 @@ codestyle:
 black:
   stage: analyze
   image: debian:buster
+  tags: [amd64]
   before_script:
   - apt-get update -qq
   - apt-get install --no-install-recommends -y python3-pip python3-setuptools
@@ -62,6 +65,7 @@ black:
 coverage:
   stage: analyze
   image: debian:buster
+  tags: [amd64]
   before_script:
   - apt-get update -qq
   - apt-get install --no-install-recommends -y python3 python3-jinja2 python3-pytest python3-pytest-cov python3-requests python3-yaml python3-zmq
@@ -76,9 +80,7 @@ coverage:
 include:
   template: SAST.gitlab-ci.yml
 sast:
-  tags:
-  - amd64
-  - dind
+  tags: [amd64-dind]
   stage: analyze
   variables:
     DOCKER_DRIVER: overlay2
@@ -90,6 +92,7 @@ sast:
 sdist:
   stage: build
   image: debian:9
+  tags: [amd64]
   before_script:
   - apt-get update -qq
   - apt-get install --no-install-recommends -y python3 python3-pytest-runner python3-setuptools
@@ -99,6 +102,7 @@ sdist:
 doc:
   stage: build
   image: debian:9
+  tags: [amd64]
   before_script:
   - apt-get update -qq
   - apt-get install --no-install-recommends -y make python3 python3-pytest-runner python3-setuptools python3-sphinx
