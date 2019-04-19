@@ -65,6 +65,9 @@ def configure_parser(parser, _):
     templates_render.add_argument(
         "--context", type=str, action="append", default=[], help="context variables"
     )
+    templates_render.add_argument(
+        "--trim", action="store_true", default=False, help="trim blocks"
+    )
 
 
 def help_string():
@@ -89,7 +92,9 @@ def handle_templates(_, options):
         options.path = ["/etc/lava-server/dispatcher-config/device-types"]
 
     env = jinja2.Environment(
-        autoescape=False, loader=jinja2.FileSystemLoader(options.path)
+        autoescape=False,
+        trim_blocks=options.trim,
+        loader=jinja2.FileSystemLoader(options.path),
     )
     data = options.filename.read()
     template = env.from_string(data)
