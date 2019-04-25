@@ -43,12 +43,12 @@ def parse_version(version):
     return (int(res["major"]), int(res["minor"]))
 
 
-def loader():
+def loader(safe=True):
     try:
-        return yaml.CLoader
+        return yaml.CSafeLoader if safe else yaml.CLoader
     except AttributeError:
         # TODO log a warning on stderr
-        return yaml.Loader
+        return yaml.SafeLoader if safe else yaml.Loader
 
 
 def exc2str(exc):

@@ -505,10 +505,10 @@ def print_logs(logs, raw, filters):
 def _download_logs(proxy, version, job_id, start, end):
     if version >= (2018, 6):
         (finished, data) = proxy.scheduler.jobs.logs(job_id, start, end)
-        logs = yaml.load(str(data), Loader=loader())
+        logs = yaml.load(str(data), Loader=loader(False))
     else:
         (finished, data) = proxy.scheduler.jobs.logs(job_id, start)
-        logs = yaml.load(str(data), Loader=loader())
+        logs = yaml.load(str(data), Loader=loader(False))
         if end is not None and len(logs) >= end - start:
             if end < start:
                 end = start
