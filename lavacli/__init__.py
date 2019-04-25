@@ -26,7 +26,7 @@ import xmlrpc.client
 import yaml
 
 from .__about__ import __version__
-from .utils import parse_version, VERSION_LATEST, exc2str
+from .utils import loader, parse_version, VERSION_LATEST, exc2str
 
 from .commands import (
     aliases,
@@ -104,7 +104,7 @@ def load_config(identity):
 
     try:
         with open(config_filename, "r", encoding="utf-8") as f_conf:
-            config = yaml.safe_load(f_conf.read())
+            config = yaml.load(f_conf.read(), Loader=loader())
         return config[identity]
     except (FileNotFoundError, KeyError, TypeError):
         return {}

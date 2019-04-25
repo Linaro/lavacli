@@ -21,6 +21,7 @@ import argparse
 import jinja2
 import yaml
 
+from lavacli.utils import loader
 from . import jobs
 
 
@@ -76,7 +77,7 @@ def help_string():
 
 def handle_logs(_, options):
     try:
-        logs = yaml.load(options.filename.read(), Loader=yaml.CLoader)
+        logs = yaml.load(options.filename.read(), Loader=loader(False))
     except yaml.YAMLError:
         print("Invalid yaml file")
     else:
