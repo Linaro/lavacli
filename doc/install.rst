@@ -28,7 +28,7 @@ It's also possible to use lavacli directly from the sources:
 
 .. code-block:: shell
 
-    git clone https://git.linaro.org/lava/lavacli.git
+    git clone https://git.lavasoftware.org/lava/lavacli.git
     cd lavacli
     virtualenv -p python3 venv
     source venv/bin/activate
