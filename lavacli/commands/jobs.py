@@ -297,6 +297,12 @@ def configure_parser(parser, version):
             type=int,
             help="polling interval in seconds [default=5s]",
         )
+        jobs_wait.add_argument(
+            "--timeout",
+            default=0,
+            type=int,
+            help="Maximum time to wait in seconds, 0 to disable [default=0s]",
+        )
 
 
 def help_string():
@@ -738,6 +744,7 @@ def handle_validate(proxy, options, _):
 def handle_wait(proxy, options, _):
     job = proxy.scheduler.jobs.show(options.job_id)
     old_state = ""
+    time_elapsed = 0
     while job["state"] != "Finished":
         if old_state != job["state"]:
             if old_state:
@@ -749,6 +756,11 @@ def handle_wait(proxy, options, _):
         old_state = job["state"]
         time.sleep(options.polling)
         job = proxy.scheduler.jobs.show(options.job_id)
+        if options.timeout > 0:
+            time_elapsed = time_elapsed + options.polling
+            if time_elapsed > options.timeout:
+                print("timeout!")
+                return 1
     if old_state != job["state"] and old_state:
         sys.stdout.write("\n")
     return 0
