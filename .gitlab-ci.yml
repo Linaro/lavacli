@@ -28,15 +28,15 @@ test-debian-9:
 test-debian-10:
   <<: *test
   image: debian:buster
-test-ubuntu-17.10:
-  <<: *test
-  image: ubuntu:17.10
 test-ubuntu-18.04:
   <<: *test
   image: ubuntu:18.04
 test-ubuntu-18.10:
   <<: *test
   image: ubuntu:18.10
+test-ubuntu-19.04:
+  <<: *test
+  image: ubuntu:19.04
 
 ###########
 # Analyze #
