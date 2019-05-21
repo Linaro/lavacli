@@ -252,13 +252,14 @@ def main():
         print(exc)
         return 1
     except xmlrpc.client.Error as exc:
+        msg = exc.errmsg if hasattr(exc, "errmsg") else str(exc)
         if "sub_sub_command" in options:
             print(
                 "Unable to call '%s.%s': %s"
-                % (options.sub_command, options.sub_sub_command, str(exc.errmsg))
+                % (options.sub_command, options.sub_sub_command, msg)
             )
         else:
-            print("Unable to call '%s': %s" % (options.sub_command, str(exc.errmsg)))
+            print("Unable to call '%s': %s" % (options.sub_command, msg))
     except BaseException as exc:
         print("Unknown error: %s" % str(exc))
 
