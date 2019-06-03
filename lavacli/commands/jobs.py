@@ -736,7 +736,7 @@ def handle_validate(proxy, options, _):
     ret = proxy.scheduler.jobs.validate(options.definition.read(), options.strict)
     if not ret:
         return 0
-    print("key: %s" % ".".join(ret["path"]))
+    print("key: %s" % ret["path"])
     print("msg: %s" % ret["msg"])
     return 1
 
