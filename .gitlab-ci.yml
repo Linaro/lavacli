@@ -119,9 +119,9 @@ doc:
 doc-deploy:
   stage: deploy
   tags: [deploy]
-  #only:
-  #  refs:
-  #  - tags
+  only:
+    refs:
+    - tags
   dependencies:
   - doc
   script:
