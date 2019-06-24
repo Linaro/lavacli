@@ -34,6 +34,11 @@ setup(
     author_email="remi.duraffort@linaro.org",
     license=metadata["__license__"],
     url=metadata["__url__"],
+    project_urls={
+        "Bug Tracker": "https://git.lavasoftware.org/lava/lavacli/issues/",
+        "Documentation": "https://docs.lavasoftware.org/lavacli/",
+        "Source Code": "https://git.lavasoftware.org/lava/lavacli/",
+    },
     python_requires=">=3.4",
     classifiers=[
         "Development Status :: 5 - Production/Stable",
@@ -44,6 +49,7 @@ setup(
         "Programming Language :: Python :: 3.4",
         "Programming Language :: Python :: 3.5",
         "Programming Language :: Python :: 3.6",
+        "Programming Language :: Python :: 3.7",
         "Programming Language :: Python :: 3 :: Only",
         "Topic :: Communications",
         "Topic :: Software Development :: Testing",
