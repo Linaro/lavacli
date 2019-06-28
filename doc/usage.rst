@@ -190,6 +190,8 @@ LAVA workers can be managed by:
     lavacli workers add [...]
     lavacli workers config get <hostname>
     lavacli workers config set <hostname> <config.yaml>
+    lavacli workers env get <hostname>
+    lavacli workers env set <hostname> <env.yaml>
     lavacli workers list
     lavacli workers maintenance <hostname>
     lavacli workers update [...]
