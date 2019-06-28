@@ -129,4 +129,4 @@ doc-deploy:
   - rsync -av --delete doc/_build/html ${HOME}/docs/lavacli/
   environment:
     name: doc
-    url: https://docs.lavasoftware.org/lava/lavacli
+    url: https://docs.lavasoftware.org/lavacli
