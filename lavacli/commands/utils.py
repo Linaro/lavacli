@@ -92,7 +92,7 @@ def handle_templates(_, options):
     if options.path is None:
         options.path = ["/etc/lava-server/dispatcher-config/device-types"]
 
-    env = jinja2.Environment(
+    env = jinja2.Environment(  # nosec - used to render yaml
         autoescape=False,
         trim_blocks=options.trim,
         loader=jinja2.FileSystemLoader(options.path),

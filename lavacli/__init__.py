@@ -104,7 +104,9 @@ def load_config(identity):
 
     try:
         with open(config_filename, "r", encoding="utf-8") as f_conf:
-            config = yaml.load(f_conf.read(), Loader=loader())
+            config = yaml.load(  # nosec - loader() returns a safe loader
+                f_conf.read(), Loader=loader()
+            )
         return config[identity]
     except (FileNotFoundError, KeyError, TypeError):
         return {}

@@ -63,7 +63,9 @@ def _load_configuration():
 
     try:
         with open(config_filename, "r", encoding="utf-8") as f_conf:
-            data = yaml.load(f_conf.read(), Loader=loader())
+            data = yaml.load(  # nosec - loader() returns a safe loader
+                f_conf.read(), Loader=loader()
+            )
             if not isinstance(data, dict):
                 raise ConfigurationError("Invalid configuration file")
             return data

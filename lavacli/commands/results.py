@@ -63,7 +63,7 @@ def handle(proxy, options, _):
     else:
         data = proxy.results.get_testjob_results_yaml(options.job_id)
 
-    results = yaml.load(data, Loader=loader())
+    results = yaml.load(data, Loader=loader())  # nosec - loader() returns a safe loader
 
     if options.output_format == "json":
         print(json.dumps(results))
