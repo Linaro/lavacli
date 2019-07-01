@@ -1,3 +1,32 @@
+lavacli (0.9.7-1) unstable; urgency=medium
+
+  * New upstream release
+    + workers: get and set the environment
+
+ -- Steve McIntyre <93sam@debian.org>  Mon, 01 Jul 2019 11:47:23 +0100
+
+lavacli (0.9.6-1) unstable; urgency=medium
+
+  * New upstream release
+    + utils.templates.render: fix --path option
+    + Do not print token when an exception is raised
+    + Improve error reporting
+    + jobs: allow to cancel many jobs in one call
+    + jobs submit: Don't eat xmlrpc error
+    + utils templates render: allow to specify the context
+    + utils template render: allow to set trim_block
+    + utils.loader: allow to use the safe loader
+    + results: use the CSafeLoader whenether possible
+    + loader: use the helper whenever possible
+    + Add a timeout option for the 'jobs wait' command
+    + Fix lavacli crashes when the server returns a Fault exception
+    + aliases: port to the new API in LAVA 2019.05
+    + jobs validate: fix crash when validating
+  * fix watch script
+  * fix link to the source repository
+
+ -- Steve McIntyre <93sam@debian.org>  Tue, 05 Mar 2019 17:09:33 +0000
+
 lavacli (0.9.5-1) unstable; urgency=medium
 
   * New upstream release
