@@ -28,7 +28,10 @@ test-debian-9:
   image: debian:9
 test-debian-10:
   <<: *test
-  image: debian:buster
+  image: debian:10
+test-debian-11:
+  <<: *test
+  image: debian:bullseye
 test-ubuntu-18.04:
   <<: *test
   image: ubuntu:18.04
