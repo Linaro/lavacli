@@ -1,0 +1,105 @@
+#!/bin/bash
+
+set -eu
+
+###########
+# Helpers #
+###########
+show_help() {
+  cat << EOF
+Usage: [-c] [-p] [-b] [-u] VERSION
+
+Prepare, build and upload a new release
+
+   -c  clean the current directory
+   -p  prepare the release
+   -b  build artefacts (pypi and debian)
+   -u  upload the release
+EOF
+}
+
+
+########################
+# Command line parsing #
+########################
+FULL=1
+CLEAN=0
+PREPARE=0
+BUILD=0
+UPLOAD=0
+
+
+while getopts "bcpuh" opt; do
+  case $opt in
+    c)
+      CLEAN=1
+      FULL=0
+      ;;
+    p)
+      PREPARE=1
+      FULL=0
+      ;;
+    b)
+      BUILD=1
+      FULL=0
+      ;;
+    u)
+      UPLOAD=1
+      FULL=0
+      ;;
+    h)
+      show_help
+      exit 0
+      ;;
+    ?)
+      show_help >&2
+      exit 1
+  esac
+done
+shift "$((OPTIND-1))"
+
+TAG="$*"
+if [ "$PREPARE" = "1" -a "$TAG" = "" ]
+then
+  echo "Missing version" >&2
+  show_help >&2
+  exit 1
+fi
+
+if [ "$FULL" = "1" ]
+then
+  BUILD=1
+  CLEAN=1
+  PREPARE=1
+  UPLOAD=1
+fi
+
+# clean
+if [ "$CLEAN" = "1" ]
+then
+  rm -rf build-area dist lavacli.egg-info
+fi
+
+# Prepare the release
+if [ "$PREPARE" = "1" ]
+then
+  gbp dch --new-version="$TAG" --release --commit --commit-msg="Prepare for release v$TAG"
+  edit lavacli/__about__.py
+  git commit --amend lavacli/__about__.py --message="Prepare for release v$TAG"
+  git tag --annotate --sign "v$TAG"
+fi
+
+# Build the release artefacts
+if [ "$BUILD" = "1" ]
+then
+  python3 setup.py sdist
+  gbp buildpackage -us -uc
+fi
+
+if [ "$UPLOAD" = "1" ]
+then
+  # Push the release
+  git push --tags origin master
+  # Uploading to pypi.org
+  twine upload dist
+fi
