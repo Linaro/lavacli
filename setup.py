@@ -31,7 +31,7 @@ setup(
     version=metadata["__version__"],
     description=metadata["__description__"],
     author=metadata["__author__"],
-    author_email="remi.duraffort@linaro.org",
+    author_email=metadata["__author_email__"],
     license=metadata["__license__"],
     url=metadata["__url__"],
     project_urls={
