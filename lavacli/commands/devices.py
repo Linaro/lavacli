@@ -337,7 +337,7 @@ def handle_list(proxy, options, config):
     if options.output_format == "json":
         print(json.dumps(devices))
     elif options.output_format == "yaml":
-        print(yaml.dump(devices).rstrip("\n"))
+        print(yaml.dump(devices, default_flow_style=None).rstrip("\n"))
     else:
         print("Devices:")
         for device in devices:
@@ -386,7 +386,7 @@ def handle_show(proxy, options, config):
     if options.output_format == "json":
         print(json.dumps(device))
     elif options.output_format == "yaml":
-        print(yaml.dump(device).rstrip("\n"))
+        print(yaml.dump(device, default_flow_style=None).rstrip("\n"))
     else:
         print("name        : %s" % device["hostname"])
         print("device-type : %s" % device["device_type"])
@@ -418,7 +418,7 @@ def handle_tags(proxy, options, _):
         if options.output_format == "json":
             print(json.dumps(tags))
         elif options.output_format == "yaml":
-            print(yaml.dump(tags).rstrip("\n"))
+            print(yaml.dump(tags, default_flow_style=None).rstrip("\n"))
         else:
             print("Tags:")
             for tag in tags:

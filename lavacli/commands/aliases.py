@@ -99,7 +99,7 @@ def handle_list(proxy, options, _):
     if options.output_format == "json":
         print(json.dumps(aliases))
     elif options.output_format == "yaml":
-        print(yaml.dump(aliases).rstrip("\n"))
+        print(yaml.dump(aliases, default_flow_style=None).rstrip("\n"))
     else:
         print("Aliases:")
         for alias in aliases:
@@ -112,7 +112,7 @@ def handle_show(proxy, options, config):
     if options.output_format == "json":
         print(json.dumps(alias))
     elif options.output_format == "yaml":
-        print(yaml.dump(alias).rstrip("\n"))
+        print(yaml.dump(alias, default_flow_style=None).rstrip("\n"))
     else:
         if config["version"] >= (2019, 5):
             print("name       : %s" % alias["name"])

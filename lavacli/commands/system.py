@@ -220,7 +220,7 @@ def handle_export(proxy, options, config):
 
     # Dump the configuration
     with (dest / "instance.yaml").open("w", encoding="utf-8") as f_out:
-        f_out.write(yaml.dump(export).rstrip("\n"))
+        f_out.write(yaml.dump(export, default_flow_style=None).rstrip("\n"))
     return 0
 
 

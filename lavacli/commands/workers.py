@@ -201,7 +201,7 @@ def handle_list(proxy, options, _):
     if options.output_format == "json":
         print(json.dumps(workers))
     elif options.output_format == "yaml":
-        print(yaml.dump(workers).rstrip("\n"))
+        print(yaml.dump(workers, default_flow_style=None).rstrip("\n"))
     else:
         print("Workers:")
         for worker in workers:
@@ -242,7 +242,7 @@ def handle_show(proxy, options, config):
     elif options.output_format == "yaml":
         if "last_ping" in worker:
             worker["last_ping"] = worker["last_ping"].value
-        print(yaml.dump(worker).rstrip("\n"))
+        print(yaml.dump(worker, default_flow_style=None).rstrip("\n"))
     else:
         print("hostname    : %s" % worker["hostname"])
         print("description : %s" % worker["description"])
