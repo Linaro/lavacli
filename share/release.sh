@@ -122,7 +122,7 @@ then
   # Uploading to pypi.org
   echo "* twine upload dist"
   read
-  twine upload dist
+  twine upload dist/*
   echo "done"
   echo
 fi
