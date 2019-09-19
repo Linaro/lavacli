@@ -1,5 +1,6 @@
 lavacli (0.9.8-1) unstable; urgency=medium
 
+  [ Remi Duraffort ]
   * New upstream release
     + Export author email
     + Fix yaml.dump after recent pyyaml changes
@@ -7,6 +8,9 @@ lavacli (0.9.8-1) unstable; urgency=medium
     + Ad a git buildpackage configuration file
     + Add a simple release script
     + Improve release script
+
+  [ Antonio Terceiro ]
+  * Set Remi and myself as Uploaders:
 
  -- Remi Duraffort <remi.duraffort@linaro.org>  Thu, 19 Sep 2019 14:10:45 +0200
 

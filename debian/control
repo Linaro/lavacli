@@ -1,6 +1,7 @@
 Source: lavacli
 Maintainer: Debian LAVA team <pkg-linaro-lava-devel@lists.alioth.debian.org>
-Uploaders: Steve McIntyre <93sam@debian.org>, Neil Williams <codehelp@debian.org>
+Uploaders: Remi Duraffort <remi.duraffort@linaro.org>,
+           Antonio Terceiro <antonio.terceiro@linaro.org>,
 Section: admin
 Priority: optional
 Build-Depends: debhelper (>= 10), dh-python, python3,
