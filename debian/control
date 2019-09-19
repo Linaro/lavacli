@@ -9,7 +9,7 @@ Build-Depends: debhelper (>= 10), dh-python, python3,
  python3-zmq, python3-jinja2, python3-sphinx,
  python3-pytest-runner, python3-pytest
 X-Python-Version: >= 3.6
-Standards-Version: 4.2.1
+Standards-Version: 4.4.0
 Homepage: https://git.lavasoftware.org/lava/lavacli
 Vcs-Git: https://git.lavasoftware.org/lava/lavacli
 Vcs-Browser: https://git.lavasoftware.org/lava/lavacli
