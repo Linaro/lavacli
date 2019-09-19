@@ -3,7 +3,7 @@ lavacli (0.9.8-1) unstable; urgency=medium
   [ Remi Duraffort ]
   * New upstream release
     + Export author email
-    + Fix yaml.dump after recent pyyaml changes
+    + Fix yaml.dump after recent pyyaml changes (Closes: #934269)
     + CI: test on debian testing
     + Ad a git buildpackage configuration file
     + Add a simple release script
