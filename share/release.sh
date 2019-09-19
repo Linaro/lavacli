@@ -58,14 +58,6 @@ while getopts "bcpuh" opt; do
 done
 shift "$((OPTIND-1))"
 
-TAG="$*"
-if [ "$PREPARE" = "1" -a "$TAG" = "" ]
-then
-  echo "Missing version" >&2
-  show_help >&2
-  exit 1
-fi
-
 if [ "$FULL" = "1" ]
 then
   BUILD=1
@@ -74,32 +66,63 @@ then
   UPLOAD=1
 fi
 
+TAG="$*"
+
+if [ "$PREPARE" = "1" -a "$TAG" = "" ]
+then
+  echo "Missing version" >&2
+  show_help >&2
+  exit 1
+fi
+
 # clean
 if [ "$CLEAN" = "1" ]
 then
+  echo "Cleaning..."
   rm -rf build-area dist lavacli.egg-info
+  echo "done"
+  echo
 fi
 
 # Prepare the release
 if [ "$PREPARE" = "1" ]
 then
-  gbp dch --new-version="$TAG" --release --commit --commit-msg="Prepare for release v$TAG"
+  echo "Preparing..."
+  echo "* debian/changelog"
+  read
+  gbp dch --new-version="$TAG-1" --release --commit --commit-msg="Prepare for release v$TAG"
+  echo "* lavacli/__about__.py version"
+  read
   edit lavacli/__about__.py
   git commit --amend lavacli/__about__.py --message="Prepare for release v$TAG"
+  echo "* git tag"
+  read
   git tag --annotate --sign "v$TAG"
+  echo "done"
+  echo
 fi
 
 # Build the release artefacts
 if [ "$BUILD" = "1" ]
 then
+  echo "Building..."
   python3 setup.py sdist
   gbp buildpackage -us -uc
+  echo "done"
+  echo
 fi
 
 if [ "$UPLOAD" = "1" ]
 then
+  echo "Uploading..."
   # Push the release
+  echo "* git push --tags origin master"
+  read
   git push --tags origin master
   # Uploading to pypi.org
+  echo "* twine upload dist"
+  read
   twine upload dist
+  echo "done"
+  echo
 fi
