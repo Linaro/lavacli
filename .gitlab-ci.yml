@@ -47,22 +47,15 @@ test-ubuntu-19.04:
 ###########
 codestyle:
   stage: analyze
-  image: debian:9
+  image: hub.lavasoftware.org/lava/ci-images/amd64/analyze
   tags: [amd64]
-  before_script:
-  - apt-get update -qq
-  - apt-get install --no-install-recommends -y pycodestyle
   script:
   - pycodestyle --ignore=E501,W503 .
 
 black:
   stage: analyze
-  image: debian:buster
+  image: hub.lavasoftware.org/lava/ci-images/amd64/analyze
   tags: [amd64]
-  before_script:
-  - apt-get update -qq
-  - apt-get install --no-install-recommends -y python3-pip python3-setuptools
-  - pip3 install black
   script:
   - LC_ALL=C.UTF-8 LANG=C.UTF-8 black --check .
 
