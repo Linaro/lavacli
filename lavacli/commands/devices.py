@@ -395,11 +395,13 @@ def handle_show(proxy, options, config):
             print("health      : %s" % device["health"])
         else:
             print("status      : %s" % device["status"])
-        print("user        : %s" % device["user"])
-        print("group       : %s" % device["group"])
+        if config["version"] < (2019, 9):
+            print("user        : %s" % device["user"])
+            print("group       : %s" % device["group"])
         print("health job  : %s" % device["health_job"])
         print("description : %s" % device["description"])
-        print("public      : %s" % device["public"])
+        if config["version"] < (2019, 9):
+            print("public      : %s" % device["public"])
         print("pipeline    : %s" % device["pipeline"])
         print("device-dict : %s" % device["has_device_dict"])
         print("worker      : %s" % device["worker"])
