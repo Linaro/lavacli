@@ -442,7 +442,7 @@ if sys.stdout.isatty():
         "error": "\033[1;31m",
         "warning": "\033[1;33m",
         "info": "\033[1;37m",
-        "debug": "",
+        "debug": "\033[0;37m",
         "target": "\033[32m",
         "input": "\033[0;35m",
         "feedback": "\033[0;33m",
