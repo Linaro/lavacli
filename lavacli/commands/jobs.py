@@ -256,6 +256,14 @@ def configure_parser(parser, version):
         default=False,
         help="Print the full url",
     )
+    jobs_submit.add_argument(
+        "--follow",
+        default=True,
+        dest="no_follow",
+        action="store_false",
+        help="resubmit and poll for the logs",
+    )
+    configure_log_options(jobs_submit)
 
     if version >= (2019, 3):
         # "validate"
@@ -695,7 +703,7 @@ def handle_show(proxy, options, config):
     return 0
 
 
-def handle_submit(proxy, options, _):
+def handle_submit(proxy, options, config):
     prefix = ""
     if options.print_url:
         parsed = urlparse(options.uri)
@@ -705,13 +713,17 @@ def handle_submit(proxy, options, _):
     for definition in options.definition:
         try:
             job_id = proxy.scheduler.jobs.submit(definition.read())
-            if isinstance(job_id, list):
-                for job in job_id:
-                    print(prefix + str(job))
-            else:
-                print(prefix + str(job_id))
+            if options.no_follow:
+                if isinstance(job_id, list):
+                    for job in job_id:
+                        print(prefix + str(job))
+                else:
+                    print(prefix + str(job_id))
         except xmlrpc.client.Error as exc:
             print("Unable to submit %s: %s" % (definition.name, exc2str(exc)))
+
+    if not options.no_follow:
+        follow_logs(job_id, proxy, options, config)
 
     return 0
 
