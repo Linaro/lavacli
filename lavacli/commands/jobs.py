@@ -31,6 +31,26 @@ import yaml
 from lavacli.utils import loader, print_u, exc2str
 
 
+def configure_log_options(parser):
+    parser.add_argument(
+        "--filters",
+        default=None,
+        type=str,
+        help="comma seperated list of levels to show",
+    )
+    parser.add_argument(
+        "--polling",
+        default=5,
+        type=int,
+        help="polling interval in seconds [default=5s]",
+    )
+    parser.add_argument(
+        "--raw", default=False, action="store_true", help="print raw logs"
+    )
+    parser.add_argument("--start", default=0, type=int, help="start at the given line")
+    parser.add_argument("--end", default=None, type=int, help="end at the given line")
+
+
 def configure_parser(parser, version):
     sub = parser.add_subparsers(dest="sub_sub_command", help="Sub commands")
     sub.required = True
@@ -121,27 +141,7 @@ def configure_parser(parser, version):
         action="store_true",
         help="do not keep polling until the end of the job",
     )
-    jobs_logs.add_argument(
-        "--filters",
-        default=None,
-        type=str,
-        help="comma seperated list of levels to show",
-    )
-    jobs_logs.add_argument(
-        "--polling",
-        default=5,
-        type=int,
-        help="polling interval in seconds [default=5s]",
-    )
-    jobs_logs.add_argument(
-        "--raw", default=False, action="store_true", help="print raw logs"
-    )
-    jobs_logs.add_argument(
-        "--start", default=0, type=int, help="start at the given line"
-    )
-    jobs_logs.add_argument(
-        "--end", default=None, type=int, help="end at the given line"
-    )
+    configure_log_options(jobs_logs)
 
     # "queue"
     if version >= (2019, 1):
@@ -184,33 +184,13 @@ def configure_parser(parser, version):
         help="Print the full url",
     )
     jobs_resubmit.add_argument(
-        "--filters",
-        default=None,
-        type=str,
-        help="comma seperated list of levels to show",
-    )
-    jobs_resubmit.add_argument(
         "--follow",
         default=True,
         dest="no_follow",
         action="store_false",
         help="resubmit and poll for the logs",
     )
-    jobs_resubmit.add_argument(
-        "--polling",
-        default=5,
-        type=int,
-        help="polling interval in seconds [default=5s]",
-    )
-    jobs_resubmit.add_argument(
-        "--raw", default=False, action="store_true", help="print raw logs"
-    )
-    jobs_resubmit.add_argument(
-        "--start", default=0, type=int, help="start at the given line"
-    )
-    jobs_resubmit.add_argument(
-        "--end", default=None, type=int, help="end at the given line"
-    )
+    configure_log_options(jobs_resubmit)
 
     # "run"
     jobs_run = sub.add_parser("run", help="run the job")
