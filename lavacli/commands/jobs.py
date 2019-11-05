@@ -435,7 +435,7 @@ if sys.stdout.isatty():
         "input": "\033[0;35m",
         "feedback": "\033[0;33m",
         "results": "\033[1;34m",
-        "dt": "\033[1;30m",
+        "dt": "\033[0;90m",
         "end": "\033[0m",
     }
 else:
