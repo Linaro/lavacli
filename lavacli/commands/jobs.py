@@ -595,27 +595,31 @@ def handle_resubmit(proxy, options, config):
             options.filters,
         )
 
-        # Add the job_id to options for handle_logs
-        # For multinode, print something and loop on all jobs
-        if isinstance(job_id, list):
-            for job in job_id:
-                print_logs(
-                    [
-                        {
-                            "dt": datetime.datetime.utcnow().isoformat(),
-                            "lvl": "info",
-                            "msg": "[lavacli] Seeing %s logs" % job,
-                        }
-                    ],
-                    options.raw,
-                    options.filters,
-                )
-                options.job_id = job
-                handle_logs(proxy, options, config)
-        else:
-            options.job_id = str(job_id)
-            handle_logs(proxy, options, config)
+        follow_logs(job_id, proxy, options, config)
     return 0
+
+
+def follow_logs(job_id, proxy, options, config):
+    # Add the job_id to options for handle_logs
+    # For multinode, print something and loop on all jobs
+    if isinstance(job_id, list):
+        for job in job_id:
+            print_logs(
+                [
+                    {
+                        "dt": datetime.datetime.utcnow().isoformat(),
+                        "lvl": "info",
+                        "msg": "[lavacli] Seeing %s logs" % job,
+                    }
+                ],
+                options.raw,
+                options.filters,
+            )
+            options.job_id = job
+            handle_logs(proxy, options, config)
+    else:
+        options.job_id = str(job_id)
+        handle_logs(proxy, options, config)
 
 
 def handle_run(proxy, options, config):
