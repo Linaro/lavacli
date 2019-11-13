@@ -1,3 +1,20 @@
+lavacli (0.9.9-1) unstable; urgency=medium
+
+  * New upstream release
+    + Fix upload to pypi in release script
+    + CI: use hub.lavasoftware.org/lava/ci-images/amd64/analyze image
+    + devices: fix crash with lava >= 2019.09
+    + devices: rename "hostname" to "name"
+    + workers: rename "hostname" to "name"
+    + events: rename "hostname" to "name"
+    + logs: set the debug color to 0;37 while info is in 1;37
+    + jobs: consolidate logging options in one place
+    + jobs resubmit: extract log watching into its own function
+    + jobs submit: add option to follow the logs
+    + jobs logs: improve color code for timestamps
+
+ -- Remi Duraffort <remi.duraffort@linaro.org>  Wed, 13 Nov 2019 15:23:02 +0100
+
 lavacli (0.9.8-1) unstable; urgency=medium
 
   [ Remi Duraffort ]
