@@ -1,7 +1,15 @@
 #!/bin/sh
 
-set -e
+set -eu
 
-TESTDIR=`pwd`/debian/testhome
+TESTDIR=${AUTOPKGTEST_TMP:-}
+if [ -z "${TESTDIR}" ]; then
+    TESTDIR=`pwd`/debian/testhome
+    trap "rm -rf ${TESTDIR}" INT TERM EXIT
+fi
 mkdir -p ${TESTDIR}
-HOME=${TESTDIR} TMPDIR=${TESTDIR} python3 setup.py pytest
+cp -r tests/ ${TESTDIR}/
+export HOME=${TESTDIR}
+export TMPDIR=${TESTDIR}
+cd ${TESTDIR}
+pytest-3
