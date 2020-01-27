@@ -23,6 +23,13 @@ import time
 import yaml
 
 
+def positive_integer(value):
+    int_value = int(value)
+    if int_value < 0:
+        raise argparse.ArgumentTypeError("%r should be a positive integer" % value)
+    return int_value
+
+
 def configure_parser(parser, version):
     sub = parser.add_subparsers(dest="sub_sub_command", help="Sub commands")
     sub.required = True
@@ -159,6 +166,10 @@ def configure_parser(parser, version):
             dest="display",
             help="enable the worker",
         )
+    if version >= (2020, 1):
+        update_parser.add_argument(
+            "--job-limit", type=positive_integer, default=None, help="job limit"
+        )
 
 
 def help_string():
@@ -259,11 +270,18 @@ def handle_show(proxy, options, config):
             print("last ping   : %s" % worker["last_ping"])
         else:
             print("devices     : %d" % worker["devices"])
+
+        if config["version"] >= (2020, 1):
+            print("job limit   : %d" % worker["job_limit"])
     return 0
 
 
 def handle_update(proxy, options, config):
-    if config["version"] >= (2017, 12):
+    if config["version"] >= (2020, 1):
+        proxy.scheduler.workers.update(
+            options.name, options.description, options.health, options.job_limit
+        )
+    elif config["version"] >= (2017, 12):
         proxy.scheduler.workers.update(
             options.name, options.description, options.health
         )
