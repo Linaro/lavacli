@@ -41,6 +41,9 @@ test-ubuntu-18.10:
 test-ubuntu-19.04:
   <<: *test
   image: ubuntu:19.04
+test-ubuntu-19.10:
+  <<: *test
+  image: ubuntu:19.10
 
 ###########
 # Analyze #
