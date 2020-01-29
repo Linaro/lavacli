@@ -1,3 +1,15 @@
+lavacli (1.0-1) unstable; urgency=medium
+
+  [ Antonio Terceiro ]
+  * autopkgtest: improve testsuite script
+  * autopkgtest: reduce set of test dependencies
+
+  [ Rémi Duraffort ]
+  * New upstream release
+    + workers: allow one to get and set worker job limit
+
+ -- Remi Duraffort <remi.duraffort@linaro.org>  Wed, 29 Jan 2020 14:39:48 +0100
+
 lavacli (0.9.9-1) unstable; urgency=medium
 
   * New upstream release
