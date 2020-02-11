@@ -74,7 +74,7 @@ coverage:
   - py.test-3 -v --cov --cov-report=term --cov-report=html tests
   artifacts:
     paths:
-    - htmlcov
+    - htmlcov/
 
 # static analysis with bandit
 include:
