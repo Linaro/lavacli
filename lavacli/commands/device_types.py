@@ -240,7 +240,7 @@ def help_string():
     return "manage device-types"
 
 
-def handle_add(proxy, options):
+def handle_add(proxy, options, _):
     proxy.scheduler.device_types.add(
         options.name,
         options.description,
@@ -252,7 +252,7 @@ def handle_add(proxy, options):
     return 0
 
 
-def handle_aliases(proxy, options):
+def handle_aliases(proxy, options, _):
     if options.sub_sub_sub_command == "add":
         proxy.scheduler.device_types.aliases.add(options.name, options.alias)
     elif options.sub_sub_sub_command == "list":
@@ -271,7 +271,7 @@ def handle_aliases(proxy, options):
     return 0
 
 
-def handle_hc(proxy, options):
+def handle_hc(proxy, options, _):
     if options.sub_sub_sub_command == "get":
         template = proxy.scheduler.device_types.get_health_check(options.name)
         print(str(template).rstrip("\n"))
@@ -281,7 +281,7 @@ def handle_hc(proxy, options):
     return 0
 
 
-def handle_list(proxy, options):
+def handle_list(proxy, options, _):
     device_types = proxy.scheduler.device_types.list(options.show_all)
 
     if options.output_format == "json":
@@ -295,7 +295,7 @@ def handle_list(proxy, options):
     return 0
 
 
-def handle_show(proxy, options):
+def handle_show(proxy, options, config):
     dt = proxy.scheduler.device_types.show(options.name)
 
     if options.output_format == "json":
@@ -306,14 +306,15 @@ def handle_show(proxy, options):
         print("name            : %s" % dt["name"])
         print("description     : %s" % dt["description"])
         print("display         : %s" % dt["display"])
-        print("owners only     : %s" % dt["owners_only"])
+        if config["version"] <= (2019, 7):
+            print("owners only     : %s" % dt["owners_only"])
         print("health disabled : %s" % dt["health_disabled"])
         print("aliases         : %s" % dt["aliases"])
         print("devices         : %s" % dt["devices"])
     return 0
 
 
-def handle_template(proxy, options):
+def handle_template(proxy, options, _):
     if options.sub_sub_sub_command == "get":
         template = proxy.scheduler.device_types.get_template(options.name)
         print(str(template).rstrip("\n"))
@@ -323,7 +324,7 @@ def handle_template(proxy, options):
     return 0
 
 
-def handle_update(proxy, options):
+def handle_update(proxy, options, _):
     proxy.scheduler.device_types.update(
         options.name,
         options.description,
@@ -336,7 +337,7 @@ def handle_update(proxy, options):
     return 0
 
 
-def handle(proxy, options, _):
+def handle(proxy, options, config):
     handlers = {
         "add": handle_add,
         "aliases": handle_aliases,
@@ -346,4 +347,4 @@ def handle(proxy, options, _):
         "template": handle_template,
         "update": handle_update,
     }
-    return handlers[options.sub_sub_command](proxy, options)
+    return handlers[options.sub_sub_command](proxy, options, config)
