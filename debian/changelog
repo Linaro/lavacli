@@ -3,6 +3,8 @@ lavacli (1.0-1) unstable; urgency=medium
   [ Antonio Terceiro ]
   * autopkgtest: improve testsuite script
   * autopkgtest: reduce set of test dependencies
+  * autopkgtest: allow output on stderr (Closes: #950220)
+  * gbp.conf: fix settings to build from git repository
 
   [ Rémi Duraffort ]
   * New upstream release
