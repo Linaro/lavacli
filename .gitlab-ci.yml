@@ -35,12 +35,9 @@ test-debian-11:
 test-ubuntu-18.04:
   <<: *test
   image: ubuntu:18.04
-test-ubuntu-19.04:
+test-ubuntu-20.04:
   <<: *test
-  image: ubuntu:19.04
-test-ubuntu-19.10:
-  <<: *test
-  image: ubuntu:19.10
+  image: ubuntu:20.04
 
 ###########
 # Analyze #
