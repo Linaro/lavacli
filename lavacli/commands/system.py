@@ -36,6 +36,10 @@ def configure_parser(parser, version):
     #  "api"
     sub.add_parser("api", help="print server API version")
 
+    # "certificate"
+    if version >= (2020, 4):
+        sub.add_parser("certificate")
+
     # "export"
     sys_export = sub.add_parser("export", help="export server configuration")
     sys_export.add_argument("name", help="name of the export")
@@ -288,10 +292,15 @@ def handle_whoami(proxy, _, __):
     return 0
 
 
+def handle_certificate(proxy, _, __):
+    print(proxy.system.get_master_certificate())
+
+
 def handle(proxy, options, config):
     handlers = {
         "active": handle_active,
         "api": handle_api,
+        "certificate": handle_certificate,
         "export": handle_export,
         "maintenance": handle_maintenance,
         "methods": handle_methods,
