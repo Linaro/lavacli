@@ -19,6 +19,7 @@
 
 import argparse
 import jinja2
+from pathlib import Path
 import yaml
 
 from lavacli.utils import loader
@@ -90,7 +91,9 @@ def handle_templates(_, options):
     # If we give it to argparse, then it's always present even when --path is
     # passed.
     if options.path is None:
-        options.path = ["/etc/lava-server/dispatcher-config/device-types"]
+        options.path = ["/etc/lava-server/dispatcher-config/device-types/"]
+        if Path("/usr/share/lava-server/device-types/").exists():
+            options.path.append("/usr/share/lava-server/device-types/")
 
     env = jinja2.Environment(  # nosec - used to render yaml
         autoescape=False,
