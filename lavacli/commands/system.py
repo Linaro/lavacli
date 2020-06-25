@@ -65,7 +65,7 @@ def configure_parser(parser, version):
         sys_maintenance.add_argument(
             "--exclude",
             default=None,
-            help="comma seperated list of workers to keep untouched",
+            help="comma separated list of workers to keep untouched",
         )
 
     # "methods"

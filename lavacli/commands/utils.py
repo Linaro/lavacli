@@ -42,7 +42,7 @@ def configure_parser(parser, _):
         "--filters",
         default=None,
         type=str,
-        help="comma seperated list of levels to show",
+        help="comma separated list of levels to show",
     )
     logs_print.add_argument(
         "--raw", default=False, action="store_true", help="print raw logs"

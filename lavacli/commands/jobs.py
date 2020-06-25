@@ -36,7 +36,7 @@ def configure_log_options(parser):
         "--filters",
         default=None,
         type=str,
-        help="comma seperated list of levels to show",
+        help="comma separated list of levels to show",
     )
     parser.add_argument(
         "--polling",
@@ -201,7 +201,7 @@ def configure_parser(parser, version):
         "--filters",
         default=None,
         type=str,
-        help="comma seperated list of levels to show",
+        help="comma separated list of levels to show",
     )
     jobs_run.add_argument(
         "--no-follow",

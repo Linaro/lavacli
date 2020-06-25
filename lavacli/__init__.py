@@ -184,7 +184,7 @@ def main():
     parser_obj = common_parser()
     (options, remaining) = parser_obj.parse_known_args()
 
-    # Do we have to print the version numer?
+    # Do we have to print the version number?
     if options.version:
         print("lavacli %s" % __version__)
         return 0

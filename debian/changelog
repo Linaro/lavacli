@@ -106,7 +106,7 @@ lavacli (0.9.4-1) unstable; urgency=medium
 lavacli (0.9.3-1) unstable; urgency=medium
 
   * New upstream release
-    * a future proof versionning support
+    * a future proof versioning support
     * use black code format
     * allow to use --verbose and --since for job listing
   * Update homepage
