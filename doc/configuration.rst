@@ -75,7 +75,7 @@ You can also set:
 * **version**: the api version to use when talking to this instance
 * **timeout**: the http timeout (defaults to 20 seconds)
 * **proxy**: the uri to the proxy
-* **verify_ssl_cert**: set it to true to ignore SSL certificates errors (defaults to false)
+* **verify_ssl_cert**: set it to false to ignore SSL certificates errors (defaults to true)
 * **events**: zmq event configuration
 
 The **events** key is a dictionary where you can specify:
