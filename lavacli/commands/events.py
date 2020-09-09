@@ -17,11 +17,15 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
+import aiohttp
+import asyncio
 import json
 import sys
 from urllib.parse import urlparse
 import zmq
 from zmq.utils.strtypes import b, u
+
+from lavacli.__about__ import __version__
 
 
 def configure_parser(parser, version):
@@ -116,96 +120,137 @@ def _get_zmq_url(proxy, options, config):
     return url
 
 
-def handle_listen(proxy, options, config):
-    # Try to find the socket url
-    url = _get_zmq_url(proxy, options, config)
-    if url is None:
-        print("Unable to find the socket url")
-        return 1
+def print_event(options, config, topic, dt, username, data):
+    # If unknown, print the full data
+    msg = data
+    data = json.loads(data)
+    # Print according to the topic
+    topic_end = topic.split(".")[-1]
 
-    context = zmq.Context()
-    sock = context.socket(zmq.SUB)
-    sock.setsockopt(zmq.SUBSCRIBE, b"")
-    # Set the sock proxy (if needed)
-    socks = config.get("events", {}).get("socks_proxy")
-    if socks is not None:
-        print("Listening to %s (socks %s)" % (url, socks))
-        sock.setsockopt(zmq.SOCKS_PROXY, b(socks))
-    else:
-        print("Listening to %s" % url)
+    # filter by topic_end
+    if options.filter and topic_end not in options.filter:
+        return
 
-    try:
-        sock.connect(url)
-    except zmq.error.ZMQError as exc:
-        print("Unable to connect: %s" % exc)
-        return 1
-
-    while True:
-        msg = sock.recv_multipart()
-        try:
-            (topic, _, dt, username, data) = (u(m) for m in msg)
-        except ValueError:
-            print("Invalid message: %s" % msg)
-            continue
-
-        # If unknown, print the full data
-        msg = data
-        data = json.loads(data)
-        # Print according to the topic
-        topic_end = topic.split(".")[-1]
-
-        # filter by topic_end
-        if options.filter and topic_end not in options.filter:
-            continue
-
-        if topic_end == "device":
-            if config["version"] >= (2018, 1):
-                msg = "[%s] <%s> state=%s health=%s" % (
-                    data["device"],
-                    data["device_type"],
-                    data["state"],
-                    data["health"],
-                )
-            else:
-                msg = "[%s] <%s> %s" % (
-                    data["device"],
-                    data["device_type"],
-                    data["status"],
-                )
-            if "job" in data:
-                msg += " for %s" % data["job"]
-        elif topic_end == "testjob":
-            if config["version"] >= (2018, 1):
-                msg = "[%s] <%s> state=%s health=%s (%s)" % (
-                    data["job"],
-                    data.get("device", "??"),
-                    data["state"],
-                    data["health"],
-                    data["description"],
-                )
-            else:
-                msg = "[%s] <%s> %s (%s)" % (
-                    data["job"],
-                    data.get("device", "??"),
-                    data["status"],
-                    data["description"],
-                )
-        elif topic_end == "worker":
-            msg = "[%s] state=%s health=%s" % (
-                data["hostname"],
+    if topic_end == "device":
+        if config["version"] >= (2018, 1):
+            msg = "[%s] <%s> state=%s health=%s" % (
+                data["device"],
+                data["device_type"],
                 data["state"],
                 data["health"],
             )
-        elif topic_end == "event":
-            msg = "[%s] message=%s" % (data["job"], data["message"])
-
-        if sys.stdout.isatty():
-            print(
-                "\033[1;30m%s\033[0m \033[1;37m%s\033[0m \033[32m%s\033[0m - %s"
-                % (dt, topic, username, msg)
+        else:
+            msg = "[%s] <%s> %s" % (data["device"], data["device_type"], data["status"])
+        if "job" in data:
+            msg += " for %s" % data["job"]
+    elif topic_end == "testjob":
+        if config["version"] >= (2018, 1):
+            msg = "[%s] <%s> state=%s health=%s (%s)" % (
+                data["job"],
+                data.get("device", "??"),
+                data["state"],
+                data["health"],
+                data["description"],
             )
         else:
-            print("%s %s %s - %s" % (dt, topic, username, msg))
+            msg = "[%s] <%s> %s (%s)" % (
+                data["job"],
+                data.get("device", "??"),
+                data["status"],
+                data["description"],
+            )
+    elif topic_end == "worker":
+        msg = "[%s] state=%s health=%s" % (
+            data["hostname"],
+            data["state"],
+            data["health"],
+        )
+    elif topic_end == "event":
+        msg = "[%s] message=%s" % (data["job"], data["message"])
+
+    if sys.stdout.isatty():
+        print(
+            "\033[1;30m%s\033[0m \033[1;37m%s\033[0m \033[32m%s\033[0m - %s"
+            % (dt, topic, username, msg)
+        )
+    else:
+        print("%s %s %s - %s" % (dt, topic, username, msg))
+
+
+def handle_listen(proxy, options, config):
+    # TODO: fixme!!
+    if config["version"] <= (2020, 4):
+        # Try to find the socket url
+        url = _get_zmq_url(proxy, options, config)
+        if url is None:
+            print("Unable to find the socket url")
+            return 1
+
+        context = zmq.Context()
+        sock = context.socket(zmq.SUB)
+        sock.setsockopt(zmq.SUBSCRIBE, b"")
+        # Set the sock proxy (if needed)
+        socks = config.get("events", {}).get("socks_proxy")
+        if socks is not None:
+            print("Listening to %s (socks %s)" % (url, socks))
+            sock.setsockopt(zmq.SOCKS_PROXY, b(socks))
+        else:
+            print("Listening to %s" % url)
+
+        try:
+            sock.connect(url)
+        except zmq.error.ZMQError as exc:
+            print("Unable to connect: %s" % exc)
+            return 1
+
+        while True:
+            msg = sock.recv_multipart()
+            try:
+                (topic, _, dt, username, data) = (u(m) for m in msg)
+            except ValueError:
+                print("Invalid message: %s" % msg)
+                continue
+            print_event(options, config, topic, dt, username, data)
+
+    else:
+        async def handler():
+            HEADERS = {"User-Agent": f"lavacli v{__version__}"}
+            url = urlparse(options.uri)
+            scheme = url.scheme
+            host = url.netloc.split("@")[-1]
+            path = url.path
+            if path.endswith("/RPC2/"):
+                path = path[:-5]
+            elif path.endswith("/RPC2"):
+                path = path[:-4]
+            if not path.endswith("/"):
+                path = path + "/"
+
+            ws_url = f"{scheme}://{host}{path}ws/"
+
+            try:
+                while True:
+                    try:
+                        async with aiohttp.ClientSession(headers=HEADERS) as session:
+                            print(f"Connecting to {ws_url}")
+                            async with session.ws_connect(ws_url) as ws:
+                                async for msg in ws:
+                                    if msg.type == aiohttp.WSMsgType.TEXT:
+                                        try:
+                                            data = json.loads(msg.data)
+                                            (topic, _, dt, username, data) = data
+                                        except ValueError:
+                                            print("Invalid message: %s" % msg)
+                                            continue
+                                        print_event(options, config, topic, dt, username, data)
+                    except aiohttp.ClientError as exc:
+                        print(f"Connection issue: {exc}")
+                        await asyncio.sleep(1)
+            except Exception as exc:
+                print(type(exc))
+
+        asyncio.run(handler())
+    return 0
 
 
 def handle_wait(proxy, options, config):
