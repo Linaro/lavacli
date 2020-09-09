@@ -302,6 +302,9 @@ def handle_show(proxy, options, config):
 
         if config["version"] >= (2020, 1):
             print("job limit   : %d" % worker["job_limit"])
+
+        if config["version"] >= (2020, 6):
+            print("version     : %s" % worker["version"])
     return 0
 
 
