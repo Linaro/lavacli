@@ -213,8 +213,9 @@ def handle_listen(proxy, options, config):
             print_event(options, config, topic, dt, username, data)
 
     else:
+
         async def handler():
-            HEADERS = {"User-Agent": f"lavacli v{__version__}"}
+            HEADERS = {"User-Agent": "lavacli v%s" % __version__}
             url = urlparse(options.uri)
             scheme = url.scheme
             host = url.netloc.split("@")[-1]
@@ -226,13 +227,13 @@ def handle_listen(proxy, options, config):
             if not path.endswith("/"):
                 path = path + "/"
 
-            ws_url = f"{scheme}://{host}{path}ws/"
+            ws_url = scheme + "://" + host + path + "ws/"
 
             try:
                 while True:
                     try:
                         async with aiohttp.ClientSession(headers=HEADERS) as session:
-                            print(f"Connecting to {ws_url}")
+                            print("Connecting to %s" % ws_url)
                             async with session.ws_connect(ws_url) as ws:
                                 async for msg in ws:
                                     if msg.type == aiohttp.WSMsgType.TEXT:
@@ -242,9 +243,11 @@ def handle_listen(proxy, options, config):
                                         except ValueError:
                                             print("Invalid message: %s" % msg)
                                             continue
-                                        print_event(options, config, topic, dt, username, data)
+                                        print_event(
+                                            options, config, topic, dt, username, data
+                                        )
                     except aiohttp.ClientError as exc:
-                        print(f"Connection issue: {exc}")
+                        print("Connection issue: %s" % str(exc))
                         await asyncio.sleep(1)
             except Exception as exc:
                 print(type(exc))
