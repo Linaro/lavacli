@@ -305,6 +305,9 @@ def handle_show(proxy, options, config):
 
         if config["version"] >= (2020, 6):
             print("version     : %s" % worker["version"])
+
+        if "token" in worker:
+            print("token       : %s" % worker["token"])
     return 0
 
 
