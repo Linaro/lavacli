@@ -178,8 +178,7 @@ def print_event(options, config, topic, dt, username, data):
 
 
 def handle_listen(proxy, options, config):
-    # TODO: fixme!!
-    if config["version"] <= (2020, 4):
+    if config["version"] < (2020, 9):
         # Try to find the socket url
         url = _get_zmq_url(proxy, options, config)
         if url is None:
