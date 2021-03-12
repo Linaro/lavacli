@@ -28,7 +28,7 @@ from urllib.parse import urlparse
 import xmlrpc.client
 import yaml
 
-from lavacli.utils import loader, print_u, exc2str
+from lavacli.utils import dumper, loader, print_u, exc2str
 
 
 def configure_log_options(parser):
@@ -467,7 +467,7 @@ def print_logs(logs, raw, filters):
                     default_flow_style=True,
                     default_style='"',
                     width=10 ** 6,
-                    Dumper=yaml.CDumper,
+                    Dumper=dumper(),
                 )[:-1]
             )
     else:

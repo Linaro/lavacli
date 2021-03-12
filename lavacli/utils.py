@@ -51,6 +51,13 @@ def loader(safe=True):
         return yaml.SafeLoader if safe else yaml.Loader
 
 
+def dumper():
+    try:
+        return yaml.CDumper
+    except AttributeError:
+        return yaml.Dumper
+
+
 def exc2str(exc):
     if isinstance(exc, xmlrpc.client.ProtocolError):
         return exc.errmsg
