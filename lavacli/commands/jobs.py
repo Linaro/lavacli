@@ -514,19 +514,24 @@ def handle_logs(proxy, options, config):
     # Loop
     lines = options.start
     while True:
-        (finished, logs) = _download_logs(
-            proxy, config["version"], options.job_id, lines, options.end
-        )
-        if logs:
-            print_logs(logs, options.raw, options.filters)
-            lines += len(logs)
-        # Loop only if the job is not finished
-        if (
-            finished
-            or options.no_follow
-            or (options.end is not None and lines >= options.end)
-        ):
-            break
+        try:
+            (finished, logs) = _download_logs(
+                proxy, config["version"], options.job_id, lines, options.end
+            )
+            if logs:
+                print_logs(logs, options.raw, options.filters)
+                lines += len(logs)
+            # Loop only if the job is not finished
+            if (
+                finished
+                or options.no_follow
+                or (options.end is not None and lines >= options.end)
+            ):
+                break
+        except xmlrpc.client.ProtocolError as exc:
+            # Ignore temporary Internal Server Error as we already got some logs
+            if lines > options.start and exc.errcode == 500:
+                pass
 
         # Wait some time
         time.sleep(options.polling)
