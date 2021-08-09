@@ -242,7 +242,8 @@ def main():
             token = config.get("token")
             if username is not None and token is not None:
                 p = urlparse(config["uri"])
-                uri = f"{p.scheme}://{username}:{token}@{p.netloc}{p.path}"
+                path = "" if p.path == "/" else p.path
+                uri = f"{p.scheme}://{username}:{token}@{p.netloc}{path}"
             else:
                 uri = config["uri"]
 
