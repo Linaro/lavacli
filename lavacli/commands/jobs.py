@@ -485,10 +485,14 @@ def print_logs(logs, raw, filters):
                 msg = str(line["msg"])
             msg = msg.rstrip("\n")
 
+            ns = ""
+            if level == "feedback" and "ns" in line:
+                ns = " <" + COLORS["feedback"] + line["ns"] + COLORS["end"] + ">"
             print_u(
                 COLORS["dt"]
                 + timestamp
                 + COLORS["end"]
+                + ns
                 + " "
                 + COLORS[level]
                 + msg
