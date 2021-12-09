@@ -20,21 +20,27 @@ stages:
       junit:
       - lavacli.xml
 
-test-debian-9:
-  <<: *test
-  image: debian:9
 test-debian-10:
   <<: *test
   image: debian:10
 test-debian-11:
   <<: *test
   image: debian:bullseye
+test-debian-12:
+  <<: *test
+  image: debian:bookworm
 test-ubuntu-18.04:
   <<: *test
   image: ubuntu:18.04
 test-ubuntu-20.04:
   <<: *test
   image: ubuntu:20.04
+test-ubuntu-21.04:
+  <<: *test
+  image: ubuntu:21.04
+test-ubuntu-21.10:
+  <<: *test
+  image: ubuntu:21.10
 
 ###########
 # Analyze #
