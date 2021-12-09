@@ -90,6 +90,7 @@ then
   echo "Preparing..."
   echo "* debian/changelog"
   read
+  export EMAIL=$(git config user.email)
   gbp dch --new-version="$TAG-1" --release --commit --commit-msg="Prepare for release v$TAG"
   echo "* lavacli/__about__.py version"
   read
