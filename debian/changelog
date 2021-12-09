@@ -1,3 +1,15 @@
+lavacli (1.2-1) unstable; urgency=medium
+
+  * New upstream release
+   + Make yaml.CDumper optional
+   + jobs logs: Ignore intermediary errors 500
+   + logs: improve feedback printing
+   + utils: fix variable split
+   + CI: add more debian and ubuntu versions
+   + Fix job show error when specify yaml/json.
+
+ -- Remi Duraffort <remi.duraffort@linaro.org>  Thu, 09 Dec 2021 16:05:44 +0100
+
 lavacli (1.1-1) unstable; urgency=medium
 
   * New upstream release
