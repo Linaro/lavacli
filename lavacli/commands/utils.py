@@ -105,7 +105,7 @@ def handle_templates(_, options):
 
     # Build the context
     try:
-        context = {k.split("=")[0]: k.split("=")[1] for k in options.context}
+        context = {k.split("=")[0]: "=".join(k.split("=")[1:]) for k in options.context}
     except Exception:
         print("Invalid context variable")
         print("Should be of the form key=value")
