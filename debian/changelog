@@ -1,5 +1,6 @@
 lavacli (1.2-1) unstable; urgency=medium
 
+  [ Remi Duraffort ]
   * New upstream release
    + Make yaml.CDumper optional
    + jobs logs: Ignore intermediary errors 500
@@ -7,6 +8,12 @@ lavacli (1.2-1) unstable; urgency=medium
    + utils: fix variable split
    + CI: add more debian and ubuntu versions
    + Fix job show error when specify yaml/json.
+
+  [ Antonio Terceiro ]
+  * Build and test against all Python versions
+  * debian/rules: drop homemade build/install/test commands
+  * Add missing build dependency on python3-aiohttp
+  * Bump Standards-Version to 4.6.0 (no changes needed)
 
  -- Remi Duraffort <remi.duraffort@linaro.org>  Thu, 09 Dec 2021 16:05:44 +0100
 
