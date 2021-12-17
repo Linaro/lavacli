@@ -18,7 +18,7 @@ Build-Depends: debhelper-compat (= 12),
                python3-yaml,
                python3-zmq
 X-Python-Version: >= 3.6
-Standards-Version: 4.4.0
+Standards-Version: 4.6.0
 Homepage: https://git.lavasoftware.org/lava/lavacli
 Vcs-Git: https://git.lavasoftware.org/lava/lavacli
 Vcs-Browser: https://git.lavasoftware.org/lava/lavacli
