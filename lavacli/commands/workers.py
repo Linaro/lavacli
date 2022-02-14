@@ -94,7 +94,7 @@ def configure_parser(parser, version):
             "env", type=argparse.FileType("r"), help="environment file"
         )
 
-    if version >= (2021, 12):
+    if version >= (2022, 1):
         # "env-dut"
         workers_env_dut = sub.add_parser("env-dut", help="worker environment")
         env_dut_sub = workers_env_dut.add_subparsers(
