@@ -258,6 +258,25 @@ def test_devices_add_2_after_2018_1(setup, monkeypatch, capsys):
     assert capsys.readouterr()[0] == ""  # nosec
 
 
+def test_devices_dict_delete(setup, monkeypatch, capsys):
+    version = "2022.4"
+    monkeypatch.setattr(sys, "argv", ["lavacli", "devices", "dict", "delete", "qemu01"])
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            {"request": "system.version", "args": (), "ret": version},
+            {
+                "request": "scheduler.devices.set_dictionary",
+                "args": ("qemu01", ""),
+                "ret": True,
+            },
+        ],
+    )
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == ""  # nosec
+
+
 def test_devices_dict_get(setup, monkeypatch, capsys):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "devices", "dict", "get", "qemu01"])

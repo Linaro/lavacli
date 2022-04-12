@@ -74,6 +74,10 @@ def configure_parser(parser, version):
         dest="sub_sub_sub_command", help="Sub commands"
     )
     dict_sub.required = True
+    if version >= (2022, 4):
+        dict_delete = dict_sub.add_parser("delete", help="delete the device dictionary")
+        dict_delete.add_argument("name", help="name of the device")
+
     dict_get = dict_sub.add_parser("get", help="get the device dictionary")
     dict_get.add_argument("name", help="name of the device")
     dict_get.add_argument(
@@ -290,7 +294,10 @@ def _lookups(value, fields):
 
 
 def handle_dict(proxy, options, _):
-    if options.sub_sub_sub_command == "get":
+    if options.sub_sub_sub_command == "delete":
+        proxy.scheduler.devices.set_dictionary(options.name, "")
+        return 0
+    elif options.sub_sub_sub_command == "get":
         config = proxy.scheduler.devices.get_dictionary(
             options.name, options.render, options.context
         )

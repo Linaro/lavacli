@@ -209,6 +209,35 @@ def test_dt_aliases_list_empty(setup, monkeypatch, capsys):
     assert capsys.readouterr()[0] == "Aliases:\n"  # nosec
 
 
+def test_dt_hc_delete(setup, monkeypatch, capsys, tmpdir):
+    version = "2022.4"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "lavacli",
+            "device-types",
+            "health-check",
+            "delete",
+            "mydt",
+        ],
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            {"request": "system.version", "args": (), "ret": version},
+            {
+                "request": "scheduler.device_types.set_health_check",
+                "args": ("mydt", ""),
+                "ret": None,
+            },
+        ],
+    )
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == ""  # nosec
+
+
 def test_dt_hc_get_before_2018_4(setup, monkeypatch, capsys):
     version = "2018.2"
     monkeypatch.setattr(
@@ -515,6 +544,35 @@ name: qemu
 owners_only: false
 """
     )
+
+
+def test_dt_template_delete(setup, monkeypatch, capsys, tmpdir):
+    version = "2022.4"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "lavacli",
+            "device-types",
+            "template",
+            "delete",
+            "bbb",
+        ],
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            {"request": "system.version", "args": (), "ret": version},
+            {
+                "request": "scheduler.device_types.set_template",
+                "args": ("bbb", ""),
+                "ret": None,
+            },
+        ],
+    )
+    assert main() == 0  # nosec
+    assert capsys.readouterr()[0] == ""  # nosec
 
 
 def test_dt_template_get(setup, monkeypatch, capsys):

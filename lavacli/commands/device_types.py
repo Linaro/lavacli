@@ -101,6 +101,12 @@ def configure_parser(parser, version):
         dt_hc = sub.add_parser("health-check", help="device-type health-check")
         dt_sub = dt_hc.add_subparsers(dest="sub_sub_sub_command", help="Sub commands")
         dt_sub.required = True
+        if version >= (2022, 4):
+            dt_delete = dt_sub.add_parser(
+                "delete", help="delete the device-type health-check"
+            )
+            dt_delete.add_argument("name", help="name of the device-type")
+
         dt_get = dt_sub.add_parser("get", help="get the device-type health-check")
         dt_get.add_argument("name", help="name of the device-type")
 
@@ -163,6 +169,12 @@ def configure_parser(parser, version):
     dt_template = sub.add_parser("template", help="device-type template")
     dt_sub = dt_template.add_subparsers(dest="sub_sub_sub_command", help="Sub commands")
     dt_sub.required = True
+    if version >= (2022, 4):
+        dt_delete = dt_sub.add_parser(
+            "delete", help="delete the custom device-type template"
+        )
+        dt_delete.add_argument("name", help="name of the device-type")
+
     dt_get = dt_sub.add_parser("get", help="get the device-type template")
     dt_get.add_argument("name", help="name of the device-type")
 
@@ -272,7 +284,9 @@ def handle_aliases(proxy, options, _):
 
 
 def handle_hc(proxy, options, _):
-    if options.sub_sub_sub_command == "get":
+    if options.sub_sub_sub_command == "delete":
+        template = proxy.scheduler.device_types.set_health_check(options.name, "")
+    elif options.sub_sub_sub_command == "get":
         template = proxy.scheduler.device_types.get_health_check(options.name)
         print(str(template).rstrip("\n"))
     else:
@@ -315,7 +329,9 @@ def handle_show(proxy, options, config):
 
 
 def handle_template(proxy, options, _):
-    if options.sub_sub_sub_command == "get":
+    if options.sub_sub_sub_command == "delete":
+        template = proxy.scheduler.device_types.set_template(options.name, "")
+    elif options.sub_sub_sub_command == "get":
         template = proxy.scheduler.device_types.get_template(options.name)
         print(str(template).rstrip("\n"))
     else:

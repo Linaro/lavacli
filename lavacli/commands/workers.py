@@ -53,6 +53,11 @@ def configure_parser(parser, version):
         dest="sub_sub_sub_command", help="Sub commands"
     )
     config_sub.required = True
+    if version >= (2022, 4):
+        config_delete = config_sub.add_parser(
+            "delete", help="delete the worker configuration"
+        )
+        config_delete.add_argument("name", type=str, help="worker name")
     config_get = config_sub.add_parser("get", help="get the worker configuration")
     config_get.add_argument("name", type=str, help="worker name")
 
@@ -85,6 +90,12 @@ def configure_parser(parser, version):
             dest="sub_sub_sub_command", help="Sub commands"
         )
         env_sub.required = True
+        if version >= (2022, 4):
+            env_delete = env_sub.add_parser(
+                "delete", help="delete the worker environment"
+            )
+            env_delete.add_argument("name", type=str, help="worker name")
+
         env_get = env_sub.add_parser("get", help="get the worker environment")
         env_get.add_argument("name", type=str, help="worker name")
 
@@ -101,6 +112,12 @@ def configure_parser(parser, version):
             dest="sub_sub_sub_command", help="Sub commands"
         )
         env_dut_sub.required = True
+        if version >= (2022, 4):
+            env_dut_delete = env_dut_sub.add_parser(
+                "delete", help="delete the dut environment"
+            )
+            env_dut_delete.add_argument("name", type=str, help="worker name")
+
         env_dut_get = env_dut_sub.add_parser("get", help="get the dut environment")
         env_dut_get.add_argument("name", type=str, help="worker name")
 
@@ -214,7 +231,9 @@ def handle_add(proxy, options, _):
 
 
 def handle_config(proxy, options, _):
-    if options.sub_sub_sub_command == "get":
+    if options.sub_sub_sub_command == "delete":
+        config = proxy.scheduler.workers.set_config(options.name, "")
+    elif options.sub_sub_sub_command == "get":
         config = proxy.scheduler.workers.get_config(options.name)
         print(str(config).rstrip("\n"))
     else:
@@ -240,7 +259,9 @@ def handle_certificate(proxy, options, _):
 
 
 def handle_env(proxy, options, _):
-    if options.sub_sub_sub_command == "get":
+    if options.sub_sub_sub_command == "delete":
+        proxy.scheduler.workers.set_env(options.name, "")
+    elif options.sub_sub_sub_command == "get":
         env = proxy.scheduler.workers.get_env(options.name)
         print(str(env).rstrip("\n"))
     else:
@@ -253,14 +274,16 @@ def handle_env(proxy, options, _):
 
 
 def handle_env_dut(proxy, options, _):
-    if options.sub_sub_sub_command == "get":
+    if options.sub_sub_sub_command == "delete":
+        proxy.scheduler.workers.set_env_dut(options.name, "")
+    elif options.sub_sub_sub_command == "get":
         env = proxy.scheduler.workers.get_env_dut(options.name)
         print(str(env).rstrip("\n"))
     else:
         env = options.env.read()
         ret = proxy.scheduler.workers.set_env_dut(options.name, env)
         if not ret:
-            print("Unable to store worker environment")
+            print("Unable to store worker dut environment")
             return 1
     return 0
 
