@@ -21,7 +21,6 @@ import json
 import sys
 import time
 import xmlrpc.client
-import yaml
 
 from lavacli import main
 

@@ -21,7 +21,6 @@ import json
 import sys
 import time
 import xmlrpc.client
-import yaml
 
 from lavacli import main
 
@@ -311,7 +310,7 @@ def test_devices_dict_get_render_field(setup, monkeypatch, capsys):
             {
                 "request": "scheduler.devices.get_dictionary",
                 "args": ("qemu01", True, None),
-                "ret": yaml.dump({"hello": [{"world": "as usual"}, "my"]}),
+                "ret": """{"hello": [{"world": "as usual"}, "my"]}""",
             },
         ],
     )
@@ -334,7 +333,7 @@ def test_devices_dict_get_render_field_out_of_range(setup, monkeypatch, capsys):
             {
                 "request": "scheduler.devices.get_dictionary",
                 "args": ("qemu01", True, None),
-                "ret": yaml.dump({"hello": [{"world": "as usual"}, "my"]}),
+                "ret": """{"hello": [{"world": "as usual"}, "my"]}""",
             },
         ],
     )
@@ -357,7 +356,7 @@ def test_devices_dict_get_render_field_missing(setup, monkeypatch, capsys):
             {
                 "request": "scheduler.devices.get_dictionary",
                 "args": ("qemu01", True, None),
-                "ret": yaml.dump({"hello": [{"world": "as usual"}, "my"]}),
+                "ret": """{"hello": [{"world": "as usual"}, "my"]}""",
             },
         ],
     )
@@ -382,7 +381,7 @@ def test_devices_dict_get_render_field_missing_1(setup, monkeypatch, capsys):
             {
                 "request": "scheduler.devices.get_dictionary",
                 "args": ("qemu01", True, None),
-                "ret": yaml.dump({"hello": [{"world": "as usual"}, "my"]}),
+                "ret": """{"hello": [{"world": "as usual"}, "my"]}""",
             },
         ],
     )
@@ -415,7 +414,7 @@ def test_devices_dict_get_render_field_missing_2(setup, monkeypatch, capsys):
             {
                 "request": "scheduler.devices.get_dictionary",
                 "args": ("qemu01", True, None),
-                "ret": yaml.dump({"hello": [{"world": "as usual"}, "my"]}),
+                "ret": """{"hello": [{"world": "as usual"}, "my"]}""",
             },
         ],
     )

@@ -21,7 +21,6 @@ import json
 import pytest
 import sys
 import xmlrpc.client
-import yaml
 
 from lavacli import main
 

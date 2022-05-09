@@ -19,7 +19,9 @@
 
 import argparse
 import json
-import yaml
+import sys
+
+from lavacli.utils import safe_yaml
 
 
 def configure_parser(parser, version):
@@ -272,7 +274,7 @@ def handle_aliases(proxy, options, _):
         if options.output_format == "json":
             print(json.dumps(aliases))
         elif options.output_format == "yaml":
-            print(yaml.dump(aliases, default_flow_style=None).rstrip("\n"))
+            safe_yaml.dump(aliases, sys.stdout)
         else:
             print("Aliases:")
             for alias in aliases:
@@ -301,7 +303,7 @@ def handle_list(proxy, options, _):
     if options.output_format == "json":
         print(json.dumps(device_types))
     elif options.output_format == "yaml":
-        print(yaml.dump(device_types, default_flow_style=None).rstrip("\n"))
+        safe_yaml.dump(device_types, sys.stdout)
     else:
         print("Device-Types:")
         for dt in device_types:
@@ -315,7 +317,7 @@ def handle_show(proxy, options, config):
     if options.output_format == "json":
         print(json.dumps(dt))
     elif options.output_format == "yaml":
-        print(yaml.dump(dt, default_flow_style=None).rstrip("\n"))
+        safe_yaml.dump(dt, sys.stdout)
     else:
         print("name            : %s" % dt["name"])
         print("description     : %s" % dt["description"])

@@ -18,7 +18,9 @@
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
 import json
-import yaml
+import sys
+
+from lavacli.utils import safe_yaml
 
 
 def configure_parser(parser, version):
@@ -99,7 +101,7 @@ def handle_list(proxy, options, _):
     if options.output_format == "json":
         print(json.dumps(aliases))
     elif options.output_format == "yaml":
-        print(yaml.dump(aliases, default_flow_style=None).rstrip("\n"))
+        safe_yaml.dump(aliases, sys.stdout)
     else:
         print("Aliases:")
         for alias in aliases:
@@ -112,7 +114,7 @@ def handle_show(proxy, options, config):
     if options.output_format == "json":
         print(json.dumps(alias))
     elif options.output_format == "yaml":
-        print(yaml.dump(alias, default_flow_style=None).rstrip("\n"))
+        safe_yaml.dump(alias, sys.stdout)
     else:
         if config["version"] >= (2019, 5):
             print("name       : %s" % alias["name"])
