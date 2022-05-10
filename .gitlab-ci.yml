@@ -29,9 +29,6 @@ test-debian-11:
 test-debian-12:
   <<: *test
   image: debian:bookworm
-test-ubuntu-16.04:
-  <<: *test
-  image: ubuntu:16.04
 test-ubuntu-18.04:
   <<: *test
   image: ubuntu:18.04
