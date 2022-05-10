@@ -1,6 +1,19 @@
+lavacli (1.4-1) unstable; urgency=medium
+
+  [ Rémi Duraffort ]
+  * New upstream release
+   + Allow to delete env, env-dut, worker config, template and dict
+   + CI: improve test coverage among python3 versions
+   + Use ruamel.yaml everywhere
+   + CI: do not test on ubuntu 16.04 as yaml.ruamel is too old
+   + add "lab apply|import" command
+   + doc: add usage for "lavacli lab"
+
+ --  <remi.duraffort@linaro.org>  Tue, 10 May 2022 14:23:04 +0200
+
 lavacli (1.3-1) unstable; urgency=medium
 
-  [ remi.duraffort@linaro.org ]
+  [ Rémi Duraffort ]
   * New upstream release
    + Add support for get/set worker env-dut
    + events: set websocket hearbeat to 30s
