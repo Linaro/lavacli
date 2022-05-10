@@ -98,6 +98,16 @@ LAVA jobs can be managed by:
     lavacli jobs validate <definition.yaml>
     lavacli jobs wait <job_id>
 
+Lab
+===
+
+LAVA lab can be managed by:
+
+.. code-block:: shell
+
+    lavacli lab apply <config>
+    lavacli lab import <config>
+
 Results
 =======
 
