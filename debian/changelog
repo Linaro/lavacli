@@ -1,3 +1,11 @@
+lavacli (1.5.2-1) unstable; urgency=medium
+
+  [ Rémi Duraffort ]
+  * New upstream release
+   + requests: use a session and add automatic retries
+
+ --  <remi.duraffort@linaro.org>  Mon, 05 Dec 2022 18:34:28 +0100
+
 lavacli (1.5.1-1) unstable; urgency=medium
 
   [ Rémi Duraffort ]
