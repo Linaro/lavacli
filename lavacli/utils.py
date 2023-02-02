@@ -32,7 +32,7 @@ flow_yaml.default_flow_style = False
 log_yaml = YAML(typ="safe")
 log_yaml.default_flow_style = True
 log_yaml.default_style = '"'
-log_yaml.width = 10 ** 6
+log_yaml.width = 10**6
 safe_yaml = YAML(typ="safe")
 
 

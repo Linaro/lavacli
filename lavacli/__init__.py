@@ -59,7 +59,7 @@ class RequestsTransport(xmlrpc.client.Transport):
             allowed_methods = "method_whitelist"  # pragma: no cover
         retry_strategy = Retry(
             total=3,
-            status_forcelist=[413, 429, 500, 503, 504],
+            status_forcelist=[413, 429, 500, 502, 503, 504],
             backoff_factor=1,
             **{allowed_methods: ["HEAD", "OPTIONS", "GET", "POST"]},
         )
