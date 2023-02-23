@@ -140,7 +140,7 @@ class DeviceType(Base):
         if not data["aliases"]:
             del data["aliases"]
         else:
-            data["aliases"] = list(data["aliases"])
+            data["aliases"] = sorted(data["aliases"])
         if "description" in data and data["description"] in ["", None]:
             del data["description"]
         del data["name"]
