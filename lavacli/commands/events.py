@@ -196,7 +196,6 @@ def handle_listen(proxy, options, config):
             HEADERS = {"User-Agent": "lavacli v%s" % __version__}
             url = urlparse(options.uri)
             scheme = url.scheme
-            host = url.netloc.split("@")[-1]
             path = url.path
             if path.endswith("/RPC2/"):
                 path = path[:-5]
@@ -205,18 +204,22 @@ def handle_listen(proxy, options, config):
             if not path.endswith("/"):
                 path = path + "/"
 
-            ws_url = scheme + "://" + host + path + "ws/"
+            ws_url = ws_url_redacted = f"{scheme}://{url.netloc}{path}ws/"
+            if "@" in url.netloc:
+                ws_url_redacted = f"{scheme}://<USERNAME>:<TOKEN>@{url.netloc.split('@')[-1]}{path}ws/"
 
             try:
                 while True:
                     try:
                         async with aiohttp.ClientSession(headers=HEADERS) as session:
-                            print("Connecting to %s" % ws_url)
+                            print("Connecting to %s" % ws_url_redacted)
                             async with session.ws_connect(ws_url, heartbeat=30) as ws:
                                 async for msg in ws:
                                     if msg.type == aiohttp.WSMsgType.TEXT:
                                         try:
                                             data = json.loads(msg.data)
+                                            if "error" in data:
+                                                raise aiohttp.ClientError(data["error"])
                                             (topic, _, dt, username, data) = data
                                         except ValueError:
                                             print(
@@ -231,7 +234,7 @@ def handle_listen(proxy, options, config):
                         print("Connection issue: %s" % str(exc), file=sys.stderr)
                         await asyncio.sleep(1)
             except Exception as exc:
-                print(type(exc), file=sys.stderr)
+                print(exc, file=sys.stderr)
 
         asyncio.run(handler())
     return 0
