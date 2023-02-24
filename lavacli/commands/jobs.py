@@ -301,7 +301,10 @@ def handle_cancel(proxy, options, _):
         try:
             proxy.scheduler.jobs.cancel(job_id)
         except xmlrpc.client.Error as exc:
-            print(f"Unable to cancel job {job_id}: {exc2str(exc)}", file=sys.stderr)
+            print(
+                f"Unable to cancel job {job_id}: {exc2str(exc, options.uri)}",
+                file=sys.stderr,
+            )
             ret = 1
     return ret
 
@@ -715,7 +718,8 @@ def handle_submit(proxy, options, config):
                     print(prefix + str(job_id))
         except xmlrpc.client.Error as exc:
             print(
-                f"Unable to submit {definition.name}: {exc2str(exc)}", file=sys.stderr
+                f"Unable to submit {definition.name}: {exc2str(exc, options.uri)}",
+                file=sys.stderr,
             )
             return 1
 

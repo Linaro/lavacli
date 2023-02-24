@@ -248,7 +248,7 @@ def main():
             proxy = xmlrpc.client.ServerProxy(uri, allow_none=True, transport=transport)
             version = proxy.system.version()
         except (OSError, xmlrpc.client.Error) as exc:
-            print("Unable to connect: %s" % exc2str(exc), file=sys.stderr)
+            print(f"Unable to connect: {exc2str(exc, options.uri)}", file=sys.stderr)
             return 1
 
         # Parse version
@@ -265,6 +265,7 @@ def main():
         return commands[options.sub_command].handle(proxy, options, config)
     except (ConnectionError, socket.gaierror) as exc:
         print(f"Unable to connect to '{options.uri}': {exc}", file=sys.stderr)
+        return 1
 
     except KeyboardInterrupt:
         pass
@@ -273,15 +274,16 @@ def main():
         print(exc, file=sys.stderr)
         return 1
     except xmlrpc.client.Error as exc:
-        msg = exc.errmsg if hasattr(exc, "errmsg") else str(exc)
         if "sub_sub_command" in options:
             print(
-                "Unable to call '%s.%s': %s"
-                % (options.sub_command, options.sub_sub_command, msg),
+                f"Unable to call '{options.sub_command}.{options.sub_sub_command}': {exc2str(exc, options.uri)}",
                 file=sys.stderr,
             )
         else:
-            print(f"Unable to call '{options.sub_command}': {msg}", file=sys.stderr)
+            print(
+                f"Unable to call '{options.sub_command}': {exc2str(exc, options.uri)}",
+                file=sys.stderr,
+            )
     except BaseException as exc:
         print("Unknown error: %s" % str(exc), file=sys.stderr)
 

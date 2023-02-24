@@ -17,6 +17,7 @@
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
 import re
+from urllib.parse import urlparse
 import xmlrpc.client
 
 from ruamel.yaml import YAML
@@ -45,7 +46,13 @@ def parse_version(version):
     return (int(res["major"]), int(res["minor"]))
 
 
-def exc2str(exc):
+def exc2str(exc, url):
     if isinstance(exc, xmlrpc.client.ProtocolError):
-        return exc.errmsg
+        msg = exc.errmsg
+        p = urlparse(url)
+        if "@" in p.netloc:
+            uri = f"{p.scheme}://<USERNAME>:<TOKEN>@{p.netloc.split('@')[-1]}{p.path}"
+        else:
+            uri = f"{p.scheme}://{p.netloc}{p.path}"
+        return msg.replace(url, uri)
     return str(exc)
