@@ -407,7 +407,7 @@ def handle_apply(proxy, options, config):
                     print_file_diff(wconfig, worker.get_config(base))
                     if not options.dry_run:
                         proxy.scheduler.workers.set_config(
-                            dt.name, worker.get_config(base)
+                            worker.hostname, worker.get_config(base)
                         )
 
             if not data["default_env"] or worker.get_env(base) is not None:
@@ -421,7 +421,9 @@ def handle_apply(proxy, options, config):
                     print(f"    {colors.yellow}-> env{colors.reset}")
                     print_file_diff(wenv, worker.get_env(base))
                     if not options.dry_run:
-                        proxy.scheduler.workers.set_env(dt.name, worker.get_env(base))
+                        proxy.scheduler.workers.set_env(
+                            worker.hostname, worker.get_env(base)
+                        )
 
             if not data["default_env_dut"] or worker.get_env_dut(base) is not None:
                 try:
@@ -435,7 +437,7 @@ def handle_apply(proxy, options, config):
                     print_file_diff(wenv_dut, worker.get_env_dut(base))
                     if not options.dry_run:
                         proxy.scheduler.workers.set_env_dut(
-                            dt.name, worker.get_env_dut(base)
+                            worker.hostname, worker.get_env_dut(base)
                         )
 
     print(f"{colors.cyan}> devices{colors.reset}")
