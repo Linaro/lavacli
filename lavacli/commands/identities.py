@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # vim: set ts=4
 
 # Copyright 2018 Rémi Duraffort
@@ -62,7 +61,7 @@ def _load_configuration():
     config_filename = os.path.expanduser(os.path.join(config_dir, "lavacli.yaml"))
 
     try:
-        with open(config_filename, "r", encoding="utf-8") as f_conf:
+        with open(config_filename, encoding="utf-8") as f_conf:
             data = safe_yaml.load(f_conf.read())
             if not isinstance(data, dict):
                 raise ConfigurationError("Invalid configuration file")

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # vim: set ts=4
 
 # Copyright 2018 Rémi Duraffort
@@ -45,7 +44,7 @@ def test_identities_add(setup, monkeypatch, capsys, tmpdir):
 
     with (tmpdir / "lavacli.yaml").open() as f_in:
         data = safe_yaml.load(f_in)
-        assert set(data.keys()) == set(["default", "v.l.o"])  # nosec
+        assert set(data.keys()) == {"default", "v.l.o"}  # nosec
         assert data["default"] == {"uri": "https://lava.example.com/RPC2"}  # nosec
         assert data["v.l.o"] == {"uri": "https://validation.linaro.org/RPC2"}  # nosec
 
@@ -75,7 +74,7 @@ def test_identities_add_1(setup, monkeypatch, capsys, tmpdir):
 
     with (tmpdir / "lavacli.yaml").open() as f_in:
         data = safe_yaml.load(f_in)
-        assert set(data.keys()) == set(["default", "v.l.o"])  # nosec
+        assert set(data.keys()) == {"default", "v.l.o"}  # nosec
         assert data["default"] == {"uri": "https://lava.example.com/RPC2"}  # nosec
         assert data["v.l.o"] == {  # nosec
             "uri": "https://validation.linaro.org/RPC2",
@@ -105,7 +104,7 @@ def test_identities_add_empty_config(setup, monkeypatch, capsys, tmpdir):
 
     with (tmpdir / "lavacli.yaml").open() as f_in:
         data = safe_yaml.load(f_in)
-        assert set(data.keys()) == set(["v.l.o"])  # nosec
+        assert set(data.keys()) == {"v.l.o"}  # nosec
         assert data["v.l.o"] == {"uri": "https://validation.linaro.org/RPC2"}  # nosec
 
 
@@ -170,7 +169,7 @@ def test_identities_list_1(setup, monkeypatch, capsys, tmpdir):
 
     with (tmpdir / "lavacli.yaml").open() as f_in:
         data = safe_yaml.load(f_in)
-        assert set(data.keys()) == set(["default", "v.l.o"])  # nosec
+        assert set(data.keys()) == {"default", "v.l.o"}  # nosec
         assert data["default"] == {"uri": "https://lava.example.com/RPC2"}  # nosec
         assert data["v.l.o"] == {"uri": "https://validation.linaro.org/RPC2"}  # nosec
 

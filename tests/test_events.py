@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # vim: set ts=4
 
 # Copyright 2018 Rémi Duraffort
@@ -26,7 +25,7 @@ import zmq
 from lavacli import main
 
 
-class DummySocket(object):
+class DummySocket:
     data = []
     url = "tcp://lava.example.com:5500"
 
@@ -41,7 +40,7 @@ class DummySocket(object):
         return self.data.pop(0)
 
 
-class DummyContext(object):
+class DummyContext:
     def socket(self, sock_type):
         assert sock_type == zmq.SUB  # nosec
         return DummySocket()

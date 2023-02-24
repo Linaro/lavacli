@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # vim: set ts=4
 
 # Copyright 2017 Rémi Duraffort
@@ -87,7 +86,7 @@ class RequestsTransport(xmlrpc.client.Transport):
             "Content-Type": "text/xml",
             "Accept-Encoding": "gzip",
         }
-        url = "%s://%s%s" % (self.scheme, host, handler)
+        url = f"{self.scheme}://{host}{handler}"
         try:
             response = None
             response = self.session.post(
@@ -124,7 +123,7 @@ def load_config(identity):
     config_filename = os.path.expanduser(os.path.join(config_dir, "lavacli.yaml"))
 
     try:
-        with open(config_filename, "r", encoding="utf-8") as f_conf:
+        with open(config_filename, encoding="utf-8") as f_conf:
             config = safe_yaml.load(f_conf.read())
         return config[identity]
     except (FileNotFoundError, KeyError, TypeError):
@@ -232,7 +231,7 @@ def main():
             token = config.get("token")
             if username is not None and token is not None:
                 p = urlparse(config["uri"])
-                uri = "%s://%s:%s@%s%s" % (p.scheme, username, token, p.netloc, p.path)
+                uri = f"{p.scheme}://{username}:{token}@{p.netloc}{p.path}"
             else:
                 uri = config["uri"]
 
@@ -265,9 +264,7 @@ def main():
         # Run the command
         return commands[options.sub_command].handle(proxy, options, config)
     except (ConnectionError, socket.gaierror) as exc:
-        print(
-            "Unable to connect to '%s': %s" % (options.uri, str(exc)), file=sys.stderr
-        )
+        print(f"Unable to connect to '{options.uri}': {exc}", file=sys.stderr)
 
     except KeyboardInterrupt:
         pass
@@ -284,9 +281,7 @@ def main():
                 file=sys.stderr,
             )
         else:
-            print(
-                "Unable to call '%s': %s" % (options.sub_command, msg), file=sys.stderr
-            )
+            print(f"Unable to call '{options.sub_command}': {msg}", file=sys.stderr)
     except BaseException as exc:
         print("Unknown error: %s" % str(exc), file=sys.stderr)
 

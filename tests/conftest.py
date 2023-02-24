@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # vim: set ts=4
 
 # Copyright 2017 Rémi Duraffort
@@ -24,9 +23,9 @@ import pytest
 from lavacli.utils import safe_yaml
 
 
-class RecordingProxyFactory(object):
+class RecordingProxyFactory:
     def __new__(self, proxy_data):
-        class RecordingProxy(object):
+        class RecordingProxy:
             data = proxy_data
 
             def __init__(self, uri, allow_none, transport):

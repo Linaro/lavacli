@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # vim: set ts=4
 
 # Copyright 2017 Rémi Duraffort
@@ -100,9 +99,9 @@ def handle_list(proxy, options):
         print("Tags:")
         for tag in tags:
             if tag["description"]:
-                print("* %s (%s)" % (tag["name"], tag["description"]))
+                print(f"* {tag['name']} ({tag['description']})")
             else:
-                print("* %s" % tag["name"])
+                print(f"* {tag['name']}")
     return 0
 
 

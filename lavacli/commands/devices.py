@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # vim: set ts=4
 
 # Copyright 2017 Rémi Duraffort
@@ -287,10 +286,10 @@ def _lookups(value, fields):
         )
         return 1
     except KeyError:
-        print("Unknown key '%s' for '%s'" % (key, value), file=sys.stderr)
+        print(f"Unknown key '{key}' for '{value}'", file=sys.stderr)
         return 1
     except TypeError:
-        print("Unable to lookup inside '%s' for '%s'" % (value, key), file=sys.stderr)
+        print(f"Unable to lookup inside '{value}' for '{key}'", file=sys.stderr)
         return 1
     print(value)
     return 0

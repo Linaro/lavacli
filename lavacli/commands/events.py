@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # vim: set ts=4
 
 # Copyright 2017 Rémi Duraffort
@@ -134,48 +133,27 @@ def print_event(options, config, topic, dt, username, data):
 
     if topic_end == "device":
         if config["version"] >= (2018, 1):
-            msg = "[%s] <%s> state=%s health=%s" % (
-                data["device"],
-                data["device_type"],
-                data["state"],
-                data["health"],
-            )
+            msg = f"[{data['device']}] <{data['device_type']}> state={data['state']} health={data['health']}"
         else:
-            msg = "[%s] <%s> %s" % (data["device"], data["device_type"], data["status"])
+            msg = f"[{data['device']}] <{data['device_type']}> {data['status']}"
         if "job" in data:
             msg += " for %s" % data["job"]
     elif topic_end == "testjob":
         if config["version"] >= (2018, 1):
-            msg = "[%s] <%s> state=%s health=%s (%s)" % (
-                data["job"],
-                data.get("device", "??"),
-                data["state"],
-                data["health"],
-                data["description"],
-            )
+            msg = f"[{data['job']}] <{data.get('device', '??')}> state={data['state']} health={data['health']} ({data['description']})"
         else:
-            msg = "[%s] <%s> %s (%s)" % (
-                data["job"],
-                data.get("device", "??"),
-                data["status"],
-                data["description"],
-            )
+            msg = f"[{data['job']}] <{data.get('device', '??')}> {data['status']} ({data['description']})"
     elif topic_end == "worker":
-        msg = "[%s] state=%s health=%s" % (
-            data["hostname"],
-            data["state"],
-            data["health"],
-        )
+        msg = f"[{data['hostname']}] state={data['state']} health={data['health']}"
     elif topic_end == "event":
-        msg = "[%s] message=%s" % (data["job"], data["message"])
+        msg = f"[{data['job']}] message={data['message']}"
 
     if sys.stdout.isatty():
         print(
-            "\033[1;30m%s\033[0m \033[1;37m%s\033[0m \033[32m%s\033[0m - %s"
-            % (dt, topic, username, msg)
+            f"\033[1;30m{dt}\033[0m \033[1;37m{topic}\033[0m \033[32m{username}\033[0m - {msg}"
         )
     else:
-        print("%s %s %s - %s" % (dt, topic, username, msg))
+        print(f"{dt} {topic} {username} - {msg}")
 
 
 def handle_listen(proxy, options, config):
@@ -192,7 +170,7 @@ def handle_listen(proxy, options, config):
         # Set the sock proxy (if needed)
         socks = config.get("events", {}).get("socks_proxy")
         if socks is not None:
-            print("Listening to %s (socks %s)" % (url, socks))
+            print(f"Listening to {url} (socks {socks})")
             sock.setsockopt(zmq.SOCKS_PROXY, b(socks))
         else:
             print("Listening to %s" % url)
@@ -274,10 +252,10 @@ def handle_wait(proxy, options, config):
     # Set the sock proxy (if needed)
     socks = config.get("events", {}).get("socks_proxy")
     if socks is not None:
-        print("Listening to %s (socks %s)" % (url, socks))
+        print(f"Listening to {url} (socks {socks})")
         sock.setsockopt(zmq.SOCKS_PROXY, b(socks))
     else:
-        print("Listening to %s" % url)
+        print(f"Listening to {url}")
 
     try:
         sock.connect(url)

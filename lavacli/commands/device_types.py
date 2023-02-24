@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # vim: set ts=4
 
 # Copyright 2017 Rémi Duraffort
@@ -307,7 +306,7 @@ def handle_list(proxy, options, _):
     else:
         print("Device-Types:")
         for dt in device_types:
-            print("* %s (%s)" % (dt["name"], dt["devices"]))
+            print(f"* {dt['name']} ({dt['devices']})")
     return 0
 
 

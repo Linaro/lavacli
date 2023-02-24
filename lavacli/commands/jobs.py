@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # vim: set ts=4
 
 # Copyright 2017 Rémi Duraffort
@@ -297,14 +296,14 @@ def help_string():
 
 
 def handle_cancel(proxy, options, _):
+    ret = 0
     for job_id in options.job_id:
         try:
             proxy.scheduler.jobs.cancel(job_id)
         except xmlrpc.client.Error as exc:
-            print(
-                "Unable to cancel job %s: %s" % (job_id, exc2str(exc)), file=sys.stderr
-            )
-    return 0
+            print(f"Unable to cancel job {job_id}: {exc2str(exc)}", file=sys.stderr)
+            ret = 1
+    return ret
 
 
 def handle_config(proxy, options, _):
@@ -361,9 +360,7 @@ def handle_list(proxy, options, config):
     elif options.output_format == "yaml":
         safe_yaml.dump(jobs, sys.stdout)
     else:
-        print(
-            "Jobs (from %s to %s):" % (1 + options.start, options.start + options.limit)
-        )
+        print(f"Jobs (from {1 + options.start} to {options.start + options.limit}):")
         for job in jobs:
             if config["version"] >= (2018, 10) and options.verbose:
                 if job["error_type"]:
@@ -563,18 +560,10 @@ def handle_queue(proxy, options, config):
     elif options.output_format == "yaml":
         safe_yaml.dump(data, sys.stdout)
     else:
-        print(
-            "Jobs (from %s to %s):" % (1 + options.start, options.start + options.limit)
-        )
+        print(f"Jobs (from {1+options.start} to {options.start + options.limit}):")
         for job in data:
             print(
-                "* %s: %s (%s) - %s"
-                % (
-                    job["id"],
-                    job["submitter"],
-                    job["description"] if job["description"] else "",
-                    job["requested_device_type"],
-                )
+                f"* {job['id']}: {job['submitter']} ({job['description'] or ''}) - {job['requested_device_type']}"
             )
     return 0
 
@@ -587,7 +576,7 @@ def handle_resubmit(proxy, options, config):
         if options.print_url:
             parsed = urlparse(options.uri)
             host = parsed.netloc.split("@")[-1]
-            prefix = "%s://%s/scheduler/job/" % (parsed.scheme, host)
+            prefix = f"{parsed.scheme}://{host}/scheduler/job/"
 
         if isinstance(job_id, list):
             for job in job_id:
@@ -713,7 +702,7 @@ def handle_submit(proxy, options, config):
     if options.print_url:
         parsed = urlparse(options.uri)
         host = parsed.netloc.split("@")[-1]
-        prefix = "%s://%s/scheduler/job/" % (parsed.scheme, host)
+        prefix = f"{parsed.scheme}://{host}/scheduler/job/"
 
     for definition in options.definition:
         try:
@@ -725,7 +714,10 @@ def handle_submit(proxy, options, config):
                 else:
                     print(prefix + str(job_id))
         except xmlrpc.client.Error as exc:
-            print("Unable to submit %s: %s" % (definition.name, exc2str(exc)))
+            print(
+                f"Unable to submit {definition.name}: {exc2str(exc)}", file=sys.stderr
+            )
+            return 1
 
     if not options.no_follow:
         follow_logs(job_id, proxy, options, config)

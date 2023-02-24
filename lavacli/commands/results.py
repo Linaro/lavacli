@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # vim: set ts=4
 
 # Copyright 2017 Rémi Duraffort
@@ -85,15 +84,11 @@ def handle(proxy, options, _):
             print("Results:")
             for res in results:
                 if not sys.stdout.isatty():
-                    print("* %s.%s [%s]" % (res["suite"], res["name"], res["result"]))
+                    print(f"* {res['suite']}.{res['name']} [{res['result']}]")
                 elif res["result"] == "pass":
-                    print(
-                        "* %s.%s [\033[1;32mpass\033[0m]" % (res["suite"], res["name"])
-                    )
+                    print(f"* {res['suite']}.{res['name']} [\033[1;32mpass\033[0m]")
                 elif res["result"] == "fail":
-                    print(
-                        "* %s.%s [\033[1;31mfail\033[0m]" % (res["suite"], res["name"])
-                    )
+                    print(f"* {res['suite']}.{res['name']} [\033[1;31mfail\033[0m]")
                 else:
-                    print("* %s.%s [%s]" % (res["suite"], res["name"], res["result"]))
+                    print(f"* {res['suite']}.{res['name']} [{res['result']}]")
     return 0
