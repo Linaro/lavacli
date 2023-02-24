@@ -240,7 +240,10 @@ def handle_listen(proxy, options, config):
                                             data = json.loads(msg.data)
                                             (topic, _, dt, username, data) = data
                                         except ValueError:
-                                            print("Invalid message: %s" % msg, file=sys.stderr)
+                                            print(
+                                                "Invalid message: %s" % msg,
+                                                file=sys.stderr,
+                                            )
                                             continue
                                         print_event(
                                             options, config, topic, dt, username, data

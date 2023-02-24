@@ -265,7 +265,9 @@ def main():
         # Run the command
         return commands[options.sub_command].handle(proxy, options, config)
     except (ConnectionError, socket.gaierror) as exc:
-        print("Unable to connect to '%s': %s" % (options.uri, str(exc)), file=sys.stderr)
+        print(
+            "Unable to connect to '%s': %s" % (options.uri, str(exc)), file=sys.stderr
+        )
 
     except KeyboardInterrupt:
         pass
@@ -279,10 +281,12 @@ def main():
             print(
                 "Unable to call '%s.%s': %s"
                 % (options.sub_command, options.sub_sub_command, msg),
-                file=sys.stderr
+                file=sys.stderr,
             )
         else:
-            print("Unable to call '%s': %s" % (options.sub_command, msg), file=sys.stderr)
+            print(
+                "Unable to call '%s': %s" % (options.sub_command, msg), file=sys.stderr
+            )
     except BaseException as exc:
         print("Unknown error: %s" % str(exc), file=sys.stderr)
 

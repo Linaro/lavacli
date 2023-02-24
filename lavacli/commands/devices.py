@@ -281,7 +281,10 @@ def _lookups(value, fields):
             else:
                 value = value[key]
     except IndexError:
-        print("list index out of range (%d vs %d)" % (int(key), len(value)), file=sys.stderr)
+        print(
+            "list index out of range (%d vs %d)" % (int(key), len(value)),
+            file=sys.stderr,
+        )
         return 1
     except KeyError:
         print("Unknown key '%s' for '%s'" % (key, value), file=sys.stderr)

@@ -140,7 +140,7 @@ def test_events_listen(setup, monkeypatch, capsys, tmpdir):
     )
     assert (  # nosec
         readouterr[1]
-        =="Invalid message: invalid message\nUnknown error: pop from empty list\n"
+        == "Invalid message: invalid message\nUnknown error: pop from empty list\n"
     )
 
 
@@ -245,14 +245,8 @@ def test_events_listen_config(setup, monkeypatch, capsys, tmpdir):
     )
     assert main() == 1  # nosec
     readouterr = capsys.readouterr()
-    assert (  # nosec
-        readouterr[0]
-        == "Listening to tcp://localhost:5501\n"
-    )
-    assert (  # nosec
-        readouterr[1]
-        == "Unknown error: pop from empty list\n"
-    )
+    assert readouterr[0] == "Listening to tcp://localhost:5501\n"  # nosec
+    assert readouterr[1] == "Unknown error: pop from empty list\n"  # nosec
 
 
 def test_events_listen_config_2(setup, monkeypatch, capsys, tmpdir):
@@ -272,15 +266,8 @@ def test_events_listen_config_2(setup, monkeypatch, capsys, tmpdir):
     )
     assert main() == 1  # nosec
     readouterr = capsys.readouterr()
-    assert (  # nosec
-        readouterr[0]
-        == "Listening to tcp://localhost:789\n"
-    )
-    assert (  # nosec
-        readouterr[1]
-        == "Unknown error: pop from empty list\n"
-    )
-
+    assert readouterr[0] == "Listening to tcp://localhost:789\n"  # nosec
+    assert readouterr[1] == "Unknown error: pop from empty list\n"  # nosec
 
 
 def test_events_listen_filter(setup, monkeypatch, capsys, tmpdir):
@@ -378,7 +365,6 @@ def test_events_listen_filter(setup, monkeypatch, capsys, tmpdir):
         readouterr[1]
         == "Invalid message: invalid message\nUnknown error: pop from empty list\n"
     )
-
 
 
 def test_events_listen_filter_2(setup, monkeypatch, capsys, tmpdir):
@@ -908,12 +894,6 @@ def test_events_wait_worker_invalid_message(setup, monkeypatch, capsys, tmpdir):
     )
     assert main() == 0  # nosec
     readouterr = capsys.readouterr()
-    assert (  # nosec
-        readouterr[0]
-        == "Listening to tcp://lava.example.com:5500\n"
-    )
-    assert (  # nosec
-        readouterr[1]
-        == "Invalid message: strange\n"
-    )
+    assert readouterr[0] == "Listening to tcp://lava.example.com:5500\n"  # nosec
+    assert readouterr[1] == "Invalid message: strange\n"  # nosec
     assert DummySocket.data == []  # nosec
