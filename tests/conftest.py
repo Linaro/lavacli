@@ -17,8 +17,9 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
-import pytest
 import xmlrpc.client
+
+import pytest
 
 from lavacli.utils import safe_yaml
 

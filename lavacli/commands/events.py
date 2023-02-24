@@ -17,11 +17,12 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
-import aiohttp
 import asyncio
 import json
 import sys
 from urllib.parse import urlparse
+
+import aiohttp
 import zmq
 from zmq.utils.strtypes import b, u
 

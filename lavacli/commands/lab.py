@@ -18,11 +18,11 @@
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
 import contextlib
-from dataclasses import asdict, dataclass, field, fields, MISSING
 import difflib
+import xmlrpc
+from dataclasses import MISSING, asdict, dataclass, field, fields
 from pathlib import Path
 from typing import Any, Dict, List, Set
-import xmlrpc
 
 import ruamel.yaml
 

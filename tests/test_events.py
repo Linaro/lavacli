@@ -20,6 +20,7 @@
 import json
 import sys
 import xmlrpc.client
+
 import zmq
 
 from lavacli import main

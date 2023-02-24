@@ -19,8 +19,8 @@
 
 import argparse
 import json
-import time
 import sys
+import time
 
 from lavacli.utils import safe_yaml
 

@@ -18,8 +18,9 @@
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
 import argparse
-import jinja2
 from pathlib import Path
+
+import jinja2
 
 from lavacli.utils import safe_yaml
 

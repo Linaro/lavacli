@@ -24,8 +24,8 @@ import json
 import pathlib
 import sys
 import time
-from urllib.parse import urlparse
 import xmlrpc.client
+from urllib.parse import urlparse
 
 from lavacli.utils import exc2str, log_yaml, safe_yaml
 

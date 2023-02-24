@@ -17,7 +17,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
-from lavacli.utils import parse_version, VERSION_LATEST
+from lavacli.utils import VERSION_LATEST, parse_version
 
 
 def test_parse_version():

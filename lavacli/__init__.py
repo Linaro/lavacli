@@ -19,22 +19,21 @@
 
 import argparse
 import os
+import socket
+import sys
+import xmlrpc.client
+from urllib.parse import urlparse
+
 import requests
 from requests.adapters import HTTPAdapter
 from requests.packages import urllib3
 from requests.packages.urllib3.util.retry import Retry
-import socket
-import sys
-from urllib.parse import urlparse
-import xmlrpc.client
 
 from .__about__ import __version__
-from .utils import parse_version, VERSION_LATEST, exc2str, safe_yaml
-
 from .commands import (
     aliases,
-    devices,
     device_types,
+    devices,
     events,
     identities,
     jobs,
@@ -45,6 +44,7 @@ from .commands import (
     utils,
     workers,
 )
+from .utils import VERSION_LATEST, exc2str, parse_version, safe_yaml
 
 
 class RequestsTransport(xmlrpc.client.Transport):

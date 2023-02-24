@@ -18,9 +18,10 @@
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
 import json
-import pytest
 import sys
 import xmlrpc.client
+
+import pytest
 
 from lavacli import main
 

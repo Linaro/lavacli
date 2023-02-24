@@ -22,7 +22,6 @@ import xmlrpc.client
 
 from ruamel.yaml import YAML
 
-
 VERSION_LATEST = (3000, 1)
 
 # yaml objects
