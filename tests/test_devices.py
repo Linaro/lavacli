@@ -338,7 +338,7 @@ def test_devices_dict_get_render_field_out_of_range(setup, monkeypatch, capsys):
         ],
     )
     assert main() == 1  # nosec
-    assert capsys.readouterr()[0] == "list index out of range (2 vs 2)\n"  # nosec
+    assert capsys.readouterr()[1] == "list index out of range (2 vs 2)\n"  # nosec
 
 
 def test_devices_dict_get_render_field_missing(setup, monkeypatch, capsys):
@@ -362,7 +362,7 @@ def test_devices_dict_get_render_field_missing(setup, monkeypatch, capsys):
     )
     assert main() == 1  # nosec
     assert (  # nosec
-        capsys.readouterr()[0] == "Unknown key 'worl' for '{'world': 'as usual'}'\n"
+        capsys.readouterr()[1] == "Unknown key 'worl' for '{'world': 'as usual'}'\n"
     )
 
 
@@ -387,7 +387,7 @@ def test_devices_dict_get_render_field_missing_1(setup, monkeypatch, capsys):
     )
     assert main() == 1  # nosec
     assert (  # nosec
-        capsys.readouterr()[0] == "Unable to lookup inside 'as usual' for '0'\n"
+        capsys.readouterr()[1] == "Unable to lookup inside 'as usual' for '0'\n"
     )
 
 
@@ -420,7 +420,7 @@ def test_devices_dict_get_render_field_missing_2(setup, monkeypatch, capsys):
     )
     assert main() == 1  # nosec
     assert (  # nosec
-        capsys.readouterr()[0] == "Unable to lookup inside 'as usual' for 'missing'\n"
+        capsys.readouterr()[1] == "Unable to lookup inside 'as usual' for 'missing'\n"
     )
 
 
@@ -484,7 +484,7 @@ def test_devices_dict_get_jinja2_field_missing(setup, monkeypatch, capsys):
         ],
     )
     assert main() == 1  # nosec
-    assert capsys.readouterr()[0] == "Unknown field 'world'\n"  # nosec
+    assert capsys.readouterr()[1] == "Unknown field 'world'\n"  # nosec
 
 
 def test_devices_dict_set(setup, monkeypatch, capsys, tmpdir):
@@ -534,7 +534,7 @@ def test_devices_dict_set_error(setup, monkeypatch, capsys, tmpdir):
         ],
     )
     assert main() == 1  # nosec
-    assert capsys.readouterr()[0] == "Unable to set the configuration\n"  # nosec
+    assert capsys.readouterr()[1] == "Unable to set the configuration\n"  # nosec
 
 
 def test_devices_list(setup, monkeypatch, capsys):

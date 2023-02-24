@@ -301,7 +301,7 @@ def handle_cancel(proxy, options, _):
         try:
             proxy.scheduler.jobs.cancel(job_id)
         except xmlrpc.client.Error as exc:
-            print("Unable to cancel job %s: %s" % (job_id, exc2str(exc)))
+            print("Unable to cancel job %s: %s" % (job_id, exc2str(exc)), file=sys.stderr)
     return 0
 
 

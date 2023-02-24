@@ -281,13 +281,13 @@ def _lookups(value, fields):
             else:
                 value = value[key]
     except IndexError:
-        print("list index out of range (%d vs %d)" % (int(key), len(value)))
+        print("list index out of range (%d vs %d)" % (int(key), len(value)), file=sys.stderr)
         return 1
     except KeyError:
-        print("Unknown key '%s' for '%s'" % (key, value))
+        print("Unknown key '%s' for '%s'" % (key, value), file=sys.stderr)
         return 1
     except TypeError:
-        print("Unable to lookup inside '%s' for '%s'" % (value, key))
+        print("Unable to lookup inside '%s' for '%s'" % (value, key), file=sys.stderr)
         return 1
     print(value)
     return 0
@@ -325,14 +325,14 @@ def handle_dict(proxy, options, _):
                         return 0
                     else:
                         return _lookups(value, options.field.split(".")[1:])
-            print("Unknown field '%s'" % field_name)
+            print("Unknown field '%s'" % field_name, file=sys.stderr)
             return 1
 
     else:
         config = options.config.read()
         ret = proxy.scheduler.devices.set_dictionary(options.name, config)
         if not ret:
-            print("Unable to set the configuration")
+            print("Unable to set the configuration", file=sys.stderr)
         return 0 if ret else 1
 
 

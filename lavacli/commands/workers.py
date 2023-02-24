@@ -242,7 +242,7 @@ def handle_config(proxy, options, _):
         config = options.config.read()
         ret = proxy.scheduler.workers.set_config(options.name, config)
         if not ret:
-            print("Unable to store worker configuration")
+            print("Unable to store worker configuration", file=sys.stderr)
             return 1
     return 0
 
@@ -255,7 +255,7 @@ def handle_certificate(proxy, options, _):
         certificate = options.certificate.read()
         ret = proxy.scheduler.workers.set_certificate(options.name, certificate)
         if not ret:
-            print("Unable to store worker certificate")
+            print("Unable to store worker certificate", file=sys.stderr)
             return 1
     return 0
 
@@ -270,7 +270,7 @@ def handle_env(proxy, options, _):
         env = options.env.read()
         ret = proxy.scheduler.workers.set_env(options.name, env)
         if not ret:
-            print("Unable to store worker environment")
+            print("Unable to store worker environment", file=sys.stderr)
             return 1
     return 0
 
@@ -285,7 +285,7 @@ def handle_env_dut(proxy, options, _):
         env = options.env.read()
         ret = proxy.scheduler.workers.set_env_dut(options.name, env)
         if not ret:
-            print("Unable to store worker dut environment")
+            print("Unable to store worker dut environment", file=sys.stderr)
             return 1
     return 0
 

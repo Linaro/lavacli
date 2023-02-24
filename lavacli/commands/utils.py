@@ -107,14 +107,14 @@ def handle_templates(_, options):
     try:
         context = {k.split("=")[0]: "=".join(k.split("=")[1:]) for k in options.context}
     except Exception:
-        print("Invalid context variable")
-        print("Should be of the form key=value")
+        print("Invalid context variable", file=sys.stderr)
+        print("Should be of the form key=value", file=sys.stderr)
         return 1
     try:
         print(template.render(**context))
         return 0
     except jinja2.TemplateNotFound:
-        print("Unable to find the templates")
+        print("Unable to find the templates", file=sys.stderr)
         return 1
 
 

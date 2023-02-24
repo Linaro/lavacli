@@ -130,7 +130,7 @@ def test_identities_delete_empty_config(setup, monkeypatch, capsys, tmpdir):
     monkeypatch.setattr(sys, "argv", ["lavacli", "identities", "delete", "v.l.o"])
     (tmpdir / "lavacli.yaml").remove()
     assert main() == 1  # nosec
-    assert capsys.readouterr()[0] == "Unknown identity 'v.l.o'\n"  # nosec
+    assert capsys.readouterr()[1] == "Unknown identity 'v.l.o'\n"  # nosec
     assert not (tmpdir / "lavacli.yaml").exists()  # nosec
 
 
@@ -138,7 +138,7 @@ def test_identities_delete_missing_key(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "identities", "delete", "v.l.o"])
     assert main() == 1  # nosec
-    assert capsys.readouterr()[0] == "Unknown identity 'v.l.o'\n"  # nosec
+    assert capsys.readouterr()[1] == "Unknown identity 'v.l.o'\n"  # nosec
 
     with (tmpdir / "lavacli.yaml").open() as f_in:
         data = safe_yaml.load(f_in)
@@ -195,7 +195,7 @@ def test_identities_show_missing(setup, monkeypatch, capsys, tmpdir):
     version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "identities", "show", "missing"])
     assert main() == 1  # nosec
-    assert capsys.readouterr()[0] == "Unknown identity 'missing'\n"  # nosec
+    assert capsys.readouterr()[1] == "Unknown identity 'missing'\n"  # nosec
 
 
 def test_identities_show_no_config(setup, monkeypatch, capsys, tmpdir):
@@ -203,7 +203,7 @@ def test_identities_show_no_config(setup, monkeypatch, capsys, tmpdir):
     monkeypatch.setattr(sys, "argv", ["lavacli", "identities", "show", "default"])
     (tmpdir / "lavacli.yaml").remove()
     assert main() == 1  # nosec
-    assert capsys.readouterr()[0] == "Unknown identity 'default'\n"  # nosec
+    assert capsys.readouterr()[1] == "Unknown identity 'default'\n"  # nosec
 
 
 def test_identities_show_invalid_config(setup, monkeypatch, capsys, tmpdir):
@@ -212,4 +212,4 @@ def test_identities_show_invalid_config(setup, monkeypatch, capsys, tmpdir):
     with (tmpdir / "lavacli.yaml").open("w") as f_conf:
         f_conf.write("hello")
     assert main() == 1  # nosec
-    assert capsys.readouterr()[0] == "Invalid configuration file\n"  # nosec
+    assert capsys.readouterr()[1] == "Invalid configuration file\n"  # nosec

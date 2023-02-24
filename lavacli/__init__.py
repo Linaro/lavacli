@@ -24,6 +24,7 @@ from requests.adapters import HTTPAdapter
 from requests.packages import urllib3
 from requests.packages.urllib3.util.retry import Retry
 import socket
+import sys
 from urllib.parse import urlparse
 import xmlrpc.client
 
@@ -225,7 +226,7 @@ def main():
         if uri is None:
             config = load_config(options.identity)
             if config.get("uri") is None:
-                print("Unknown identity '%s'" % options.identity)
+                print("Unknown identity '%s'" % options.identity, file=sys.stderr)
                 return 1
             username = config.get("username")
             token = config.get("token")
@@ -248,7 +249,7 @@ def main():
             proxy = xmlrpc.client.ServerProxy(uri, allow_none=True, transport=transport)
             version = proxy.system.version()
         except (OSError, xmlrpc.client.Error) as exc:
-            print("Unable to connect: %s" % exc2str(exc))
+            print("Unable to connect: %s" % exc2str(exc), file=sys.stderr)
             return 1
 
         # Parse version
@@ -264,24 +265,25 @@ def main():
         # Run the command
         return commands[options.sub_command].handle(proxy, options, config)
     except (ConnectionError, socket.gaierror) as exc:
-        print("Unable to connect to '%s': %s" % (options.uri, str(exc)))
+        print("Unable to connect to '%s': %s" % (options.uri, str(exc)), file=sys.stderr)
 
     except KeyboardInterrupt:
         pass
 
     except identities.ConfigurationError as exc:
-        print(exc)
+        print(exc, file=sys.stderr)
         return 1
     except xmlrpc.client.Error as exc:
         msg = exc.errmsg if hasattr(exc, "errmsg") else str(exc)
         if "sub_sub_command" in options:
             print(
                 "Unable to call '%s.%s': %s"
-                % (options.sub_command, options.sub_sub_command, msg)
+                % (options.sub_command, options.sub_sub_command, msg),
+                file=sys.stderr
             )
         else:
-            print("Unable to call '%s': %s" % (options.sub_command, msg))
+            print("Unable to call '%s': %s" % (options.sub_command, msg), file=sys.stderr)
     except BaseException as exc:
-        print("Unknown error: %s" % str(exc))
+        print("Unknown error: %s" % str(exc), file=sys.stderr)
 
     return 1

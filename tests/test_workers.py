@@ -186,7 +186,7 @@ def test_workers_config_set_error(setup, monkeypatch, capsys, tmpdir):
         ],
     )
     assert main() == 1  # nosec
-    assert capsys.readouterr()[0] == "Unable to store worker configuration\n"  # nosec
+    assert capsys.readouterr()[1] == "Unable to store worker configuration\n"  # nosec
 
 
 def test_workers_env_delete(setup, monkeypatch, capsys, tmpdir):
@@ -278,7 +278,7 @@ def test_workers_env_set_error(setup, monkeypatch, capsys, tmpdir):
         ],
     )
     assert main() == 1  # nosec
-    assert capsys.readouterr()[0] == "Unable to store worker environment\n"  # nosec
+    assert capsys.readouterr()[1] == "Unable to store worker environment\n"  # nosec
 
 
 def test_workers_env_dut_delete(setup, monkeypatch, capsys, tmpdir):
@@ -372,7 +372,7 @@ def test_workers_env_dut_set_error(setup, monkeypatch, capsys, tmpdir):
         ],
     )
     assert main() == 1  # nosec
-    assert capsys.readouterr()[0] == "Unable to store worker dut environment\n"  # nosec
+    assert capsys.readouterr()[1] == "Unable to store worker dut environment\n"  # nosec
 
 
 def test_workers_list(setup, monkeypatch, capsys):

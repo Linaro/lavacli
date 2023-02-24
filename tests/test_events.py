@@ -127,17 +127,20 @@ def test_events_listen(setup, monkeypatch, capsys, tmpdir):
         ],
     )
     assert main() == 1  # nosec
+    readouterr = capsys.readouterr()
     assert (  # nosec
-        capsys.readouterr()[0]
+        readouterr[0]
         == """Listening to tcp://lava.example.com:5500
 \033[1;30m2018-01-29\033[0m \033[1;37mv.l.o.device\033[0m \033[32mlava-health\033[0m - [bbb-01] <bbb> state=Idle health=Good
 \033[1;30m2018-01-29\033[0m \033[1;37mv.l.o.device\033[0m \033[32mlava-health\033[0m - [bbb-01] <bbb> state=Running health=Good for 1234
 \033[1;30m2018-01-30\033[0m \033[1;37mv.l.o.testjob\033[0m \033[32mlava-health\033[0m - [1234] <bbb-01> state=Running health=Unknown (a nice job)
-Invalid message: invalid message
 \033[1;30m2018-01-31\033[0m \033[1;37mv.l.o.worker\033[0m \033[32madmin\033[0m - [worker-01] state=Active health=Maintenance
 \033[1;30m2018-01-31\033[0m \033[1;37mv.l.o.event\033[0m \033[32mlavaserver\033[0m - [1245] message=hello from the job
-Unknown error: pop from empty list
 """
+    )
+    assert (  # nosec
+        readouterr[1]
+        =="Invalid message: invalid message\nUnknown error: pop from empty list\n"
     )
 
 
@@ -197,15 +200,18 @@ def test_events_listen_before_2018_1(setup, monkeypatch, capsys, tmpdir):
         ],
     )
     assert main() == 1  # nosec
+    readouterr = capsys.readouterr()
     assert (  # nosec
-        capsys.readouterr()[0]
+        readouterr[0]
         == """Listening to tcp://lava.example.com:5500
 \033[1;30m2018-01-29\033[0m \033[1;37mv.l.o.device\033[0m \033[32mlava-health\033[0m - [bbb-01] <bbb> Idle
 \033[1;30m2018-01-29\033[0m \033[1;37mv.l.o.device\033[0m \033[32mlava-health\033[0m - [bbb-01] <bbb> Running for 1234
 \033[1;30m2018-01-30\033[0m \033[1;37mv.l.o.testjob\033[0m \033[32mlava-health\033[0m - [1234] <bbb-01> Running (a nice job)
-Invalid message: invalid message
-Unknown error: pop from empty list
 """
+    )
+    assert (  # nosec
+        readouterr[1]
+        == "Invalid message: invalid message\nUnknown error: pop from empty list\n"
     )
 
 
@@ -238,11 +244,14 @@ def test_events_listen_config(setup, monkeypatch, capsys, tmpdir):
         ],
     )
     assert main() == 1  # nosec
+    readouterr = capsys.readouterr()
     assert (  # nosec
-        capsys.readouterr()[0]
-        == """Listening to tcp://localhost:5501
-Unknown error: pop from empty list
-"""
+        readouterr[0]
+        == "Listening to tcp://localhost:5501\n"
+    )
+    assert (  # nosec
+        readouterr[1]
+        == "Unknown error: pop from empty list\n"
     )
 
 
@@ -262,12 +271,16 @@ def test_events_listen_config_2(setup, monkeypatch, capsys, tmpdir):
         [{"request": "system.version", "args": (), "ret": version}],
     )
     assert main() == 1  # nosec
+    readouterr = capsys.readouterr()
     assert (  # nosec
-        capsys.readouterr()[0]
-        == """Listening to tcp://localhost:789
-Unknown error: pop from empty list
-"""
+        readouterr[0]
+        == "Listening to tcp://localhost:789\n"
     )
+    assert (  # nosec
+        readouterr[1]
+        == "Unknown error: pop from empty list\n"
+    )
+
 
 
 def test_events_listen_filter(setup, monkeypatch, capsys, tmpdir):
@@ -353,15 +366,19 @@ def test_events_listen_filter(setup, monkeypatch, capsys, tmpdir):
         ],
     )
     assert main() == 1  # nosec
+    readouterr = capsys.readouterr()
     assert (  # nosec
-        capsys.readouterr()[0]
+        readouterr[0]
         == """Listening to tcp://lava.example.com:5500
 \033[1;30m2018-01-29\033[0m \033[1;37mv.l.o.device\033[0m \033[32mlava-health\033[0m - [bbb-01] <bbb> state=Idle health=Good
 \033[1;30m2018-01-29\033[0m \033[1;37mv.l.o.device\033[0m \033[32mlava-health\033[0m - [bbb-01] <bbb> state=Running health=Good for 1234
-Invalid message: invalid message
-Unknown error: pop from empty list
 """
     )
+    assert (  # nosec
+        readouterr[1]
+        == "Invalid message: invalid message\nUnknown error: pop from empty list\n"
+    )
+
 
 
 def test_events_listen_filter_2(setup, monkeypatch, capsys, tmpdir):
@@ -449,15 +466,18 @@ def test_events_listen_filter_2(setup, monkeypatch, capsys, tmpdir):
         ],
     )
     assert main() == 1  # nosec
+    readouterr = capsys.readouterr()
     assert (  # nosec
-        capsys.readouterr()[0]
+        readouterr[0]
         == """Listening to tcp://lava.example.com:5500
 \033[1;30m2018-01-29\033[0m \033[1;37mv.l.o.device\033[0m \033[32mlava-health\033[0m - [bbb-01] <bbb> state=Idle health=Good
 \033[1;30m2018-01-29\033[0m \033[1;37mv.l.o.device\033[0m \033[32mlava-health\033[0m - [bbb-01] <bbb> state=Running health=Good for 1234
-Invalid message: invalid message
 \033[1;30m2018-01-31\033[0m \033[1;37mv.l.o.worker\033[0m \033[32madmin\033[0m - [worker-01] state=Active health=Maintenance
-Unknown error: pop from empty list
 """
+    )
+    assert (  # nosec
+        readouterr[1]
+        == "Invalid message: invalid message\nUnknown error: pop from empty list\n"
     )
 
 
@@ -887,8 +907,13 @@ def test_events_wait_worker_invalid_message(setup, monkeypatch, capsys, tmpdir):
         ],
     )
     assert main() == 0  # nosec
+    readouterr = capsys.readouterr()
     assert (  # nosec
-        capsys.readouterr()[0]
-        == "Listening to tcp://lava.example.com:5500\nInvalid message: strange\n"
+        readouterr[0]
+        == "Listening to tcp://lava.example.com:5500\n"
+    )
+    assert (  # nosec
+        readouterr[1]
+        == "Invalid message: strange\n"
     )
     assert DummySocket.data == []  # nosec

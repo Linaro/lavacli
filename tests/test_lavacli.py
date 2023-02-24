@@ -48,4 +48,4 @@ def test_lavacli_wrong_identity(setup, monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["lavacli", "-i", "bla", "devices" "list"])
 
     assert main() == 1  # nosec
-    assert capsys.readouterr()[0] == "Unknown identity 'bla'\n"  # nosec
+    assert capsys.readouterr()[1] == "Unknown identity 'bla'\n"  # nosec

@@ -102,7 +102,7 @@ def handle_delete(_, options):
     try:
         del config[options.id]
     except KeyError:
-        print("Unknown identity '%s'" % options.id)
+        print("Unknown identity '%s'" % options.id, file=sys.stderr)
         return 1
     _save_configuration(config)
     return 0
@@ -122,7 +122,7 @@ def handle_show(_, options):
         flow_yaml.dump(config[options.id], sys.stdout)
         return 0
     except KeyError:
-        print("Unknown identity '%s'" % options.id)
+        print("Unknown identity '%s'" % options.id, file=sys.stderr)
         return 1
 
 

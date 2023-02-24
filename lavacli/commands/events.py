@@ -182,7 +182,7 @@ def handle_listen(proxy, options, config):
         # Try to find the socket url
         url = _get_zmq_url(proxy, options, config)
         if url is None:
-            print("Unable to find the socket url")
+            print("Unable to find the socket url", file=sys.stderr)
             return 1
 
         context = zmq.Context()
@@ -199,7 +199,7 @@ def handle_listen(proxy, options, config):
         try:
             sock.connect(url)
         except zmq.error.ZMQError as exc:
-            print("Unable to connect: %s" % exc)
+            print("Unable to connect: %s" % exc, file=sys.stderr)
             return 1
 
         while True:
@@ -207,7 +207,7 @@ def handle_listen(proxy, options, config):
             try:
                 (topic, _, dt, username, data) = (u(m) for m in msg)
             except ValueError:
-                print("Invalid message: %s" % msg)
+                print("Invalid message: %s" % msg, file=sys.stderr)
                 continue
             print_event(options, config, topic, dt, username, data)
 
@@ -240,16 +240,16 @@ def handle_listen(proxy, options, config):
                                             data = json.loads(msg.data)
                                             (topic, _, dt, username, data) = data
                                         except ValueError:
-                                            print("Invalid message: %s" % msg)
+                                            print("Invalid message: %s" % msg, file=sys.stderr)
                                             continue
                                         print_event(
                                             options, config, topic, dt, username, data
                                         )
                     except aiohttp.ClientError as exc:
-                        print("Connection issue: %s" % str(exc))
+                        print("Connection issue: %s" % str(exc), file=sys.stderr)
                         await asyncio.sleep(1)
             except Exception as exc:
-                print(type(exc))
+                print(type(exc), file=sys.stderr)
 
         asyncio.run(handler())
     return 0
@@ -259,7 +259,7 @@ def handle_wait(proxy, options, config):
     # Try to find the socket url
     url = _get_zmq_url(proxy, options, config)
     if url is None:
-        print("Unable to find the socket url")
+        print("Unable to find the socket url", file=sys.stderr)
         return 1
 
     context = zmq.Context()
@@ -278,7 +278,7 @@ def handle_wait(proxy, options, config):
     try:
         sock.connect(url)
     except zmq.error.ZMQError as exc:
-        print("Unable to connect: %s" % exc)
+        print("Unable to connect: %s" % exc, file=sys.stderr)
         return 1
 
     # "job" is called "testjob" in the events
@@ -292,7 +292,7 @@ def handle_wait(proxy, options, config):
         try:
             (topic, _uuid, _dt, _username, data) = (u(m) for m in msg)
         except ValueError:
-            print("Invalid message: %s" % msg)
+            print("Invalid message: %s" % msg, file=sys.stderr)
             continue
         data = json.loads(data)
 
