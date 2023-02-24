@@ -68,7 +68,7 @@ def configure_parser(parser, version):
         "config", type=argparse.FileType("r"), help="configuration file"
     )
 
-    if version >= (2020, 4) and version <= (2020, 8):
+    if (2020, 4) <= version <= (2020, 8):
         # "certificate"
         workers_cert = sub.add_parser("certificate", help="worker certificate")
         cert_sub = workers_cert.add_subparsers(

@@ -17,14 +17,12 @@
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
 import sys
-import xmlrpc.client
 
 from lavacli import main
 from lavacli.__about__ import __version__
 
 
 def test_lavacli_version(setup, monkeypatch, capsys):
-    version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "--version"])
 
     assert main() == 0  # nosec
@@ -32,7 +30,6 @@ def test_lavacli_version(setup, monkeypatch, capsys):
 
 
 def test_lavacli_missing_arguments(setup, monkeypatch, capsys):
-    version = "2018.4"
     monkeypatch.setattr(sys, "argv", ["lavacli", "--help"])
     assert main() == 0  # nosec
     help_out = capsys.readouterr()[0]
@@ -43,8 +40,7 @@ def test_lavacli_missing_arguments(setup, monkeypatch, capsys):
 
 
 def test_lavacli_wrong_identity(setup, monkeypatch, capsys):
-    version = "2018.4"
-    monkeypatch.setattr(sys, "argv", ["lavacli", "-i", "bla", "devices" "list"])
+    monkeypatch.setattr(sys, "argv", ["lavacli", "-i", "bla", "devices", "list"])
 
     assert main() == 1  # nosec
     assert capsys.readouterr()[1] == "Unknown identity 'bla'\n"  # nosec

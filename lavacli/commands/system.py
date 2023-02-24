@@ -22,7 +22,7 @@ import shutil
 import time
 import xmlrpc.client
 
-from lavacli.utils import flow_yaml, safe_yaml
+from lavacli.utils import flow_yaml
 
 
 def configure_parser(parser, version):

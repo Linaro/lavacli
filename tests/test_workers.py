@@ -548,7 +548,6 @@ def test_workers_maintenance(setup, monkeypatch, capsys):
 
 def test_workers_maintenance_nowait(setup, monkeypatch, capsys):
     version = "2018.4"
-    last_ping = xmlrpc.client.DateTime("20180128T01:01:01")
 
     def sleep(duration):
         assert duration == 5  # nosec

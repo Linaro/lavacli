@@ -16,6 +16,8 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
+import subprocess
+
 __all__ = [
     "__author__",
     "__author_email__",
@@ -27,8 +29,6 @@ __all__ = [
 
 
 def git_describe():
-    import subprocess
-
     try:
         # git describe?
         out = subprocess.check_output(["git", "describe"], stderr=subprocess.STDOUT)

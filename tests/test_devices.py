@@ -910,7 +910,6 @@ def test_devices_maintenance_force(setup, monkeypatch, capsys):
 
 def test_devices_maintenance_without_current_job(setup, monkeypatch, capsys):
     version = "2018.4"
-    last_ping = xmlrpc.client.DateTime("20180128T01:01:01")
     monkeypatch.setattr(
         sys, "argv", ["lavacli", "devices", "maintenance", "qemu01", "--force"]
     )

@@ -17,9 +17,11 @@
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
 import argparse
+import sys
 from pathlib import Path
 
 import jinja2
+import ruamel.yaml
 
 from lavacli.utils import safe_yaml
 

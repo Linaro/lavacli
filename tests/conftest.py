@@ -24,7 +24,7 @@ from lavacli.utils import safe_yaml
 
 
 class RecordingProxyFactory:
-    def __new__(self, proxy_data):
+    def __new__(cls, proxy_data):
         class RecordingProxy:
             data = proxy_data
 

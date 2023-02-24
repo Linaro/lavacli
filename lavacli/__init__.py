@@ -26,6 +26,7 @@ from urllib.parse import urlparse
 import requests
 from requests.adapters import HTTPAdapter
 from requests.packages import urllib3
+from requests.packages.urllib3.exceptions import InsecureRequestWarning
 from requests.packages.urllib3.util.retry import Retry
 
 from .__about__ import __version__
@@ -76,8 +77,6 @@ class RequestsTransport(xmlrpc.client.Transport):
         self.timeout = timeout
         self.verify_ssl_cert = verify_ssl_cert
         if not verify_ssl_cert:
-            from requests.packages.urllib3.exceptions import InsecureRequestWarning
-
             requests.packages.urllib3.disable_warnings(InsecureRequestWarning)
 
     def request(self, host, handler, request_body, verbose=False):

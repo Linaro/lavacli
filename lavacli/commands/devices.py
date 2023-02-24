@@ -21,6 +21,8 @@ import json
 import sys
 import time
 
+import jinja2
+
 from lavacli.utils import safe_yaml
 
 
@@ -312,8 +314,6 @@ def handle_dict(proxy, options, _):
             return _lookups(value, options.field.split("."))
         else:
             # Extract some variables
-            import jinja2
-
             env = jinja2.Environment(autoescape=False)  # nosec
             ast = env.parse(config)
             field_name = options.field.split(".")[0]
