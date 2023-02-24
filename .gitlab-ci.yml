@@ -12,9 +12,9 @@ stages:
   tags: [amd64]
   before_script:
   - apt-get update -qq
-  - apt-get install --no-install-recommends -y python3 python3-aiohttp python3-jinja2 python3-pytest python3-requests python3-ruamel.yaml python3-zmq
+  - apt-get install --no-install-recommends -y make python3 python3-aiohttp python3-jinja2 python3-pytest python3-requests python3-ruamel.yaml python3-zmq
   script:
-  - py.test-3 -v --junitxml=lavacli.xml tests
+  - make test
   artifacts:
     reports:
       junit:
@@ -22,7 +22,7 @@ stages:
 
 test-debian-10:
   <<: *test
-  image: debian:10
+  image: debian:buster
 test-debian-11:
   <<: *test
   image: debian:bullseye
@@ -39,33 +39,35 @@ test-ubuntu-22.04:
 ###########
 # Analyze #
 ###########
-codestyle:
+pylint:
   stage: analyze
   image: hub.lavasoftware.org/lava/ci-images/amd64/analyze
   tags: [amd64]
   script:
-  - pycodestyle --ignore=E501,W503 .
+  - make pylint
 
 black:
   stage: analyze
   image: hub.lavasoftware.org/lava/ci-images/amd64/analyze
   tags: [amd64]
   script:
-  - LC_ALL=C.UTF-8 LANG=C.UTF-8 black --check .
+  - make black
 
 coverage:
   stage: analyze
-  image: debian:buster
+  image: debian:bullseye
   tags: [amd64]
   before_script:
   - apt-get update -qq
-  - apt-get install --no-install-recommends -y python3 python3-aiohttp python3-jinja2 python3-pytest python3-pytest-cov python3-requests python3-ruamel.yaml python3-zmq
-  coverage: '/^TOTAL.+ (\d+\.\d+)%$/'
+  - apt-get install --no-install-recommends -y make python3 python3-aiohttp python3-jinja2 python3-pytest python3-pytest-cov python3-requests python3-ruamel.yaml python3-zmq
+  coverage: '/(?i)total.*? (100(?:\.0+)?\%|[1-9]?\d(?:\.\d+)?\%)$/'
   script:
-  - py.test-3 -v --cov --cov-report=term --cov-report=html tests
+  - make coverage
   artifacts:
-    paths:
-    - htmlcov/
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage.xml
 
 # static analysis with bandit
 include:
@@ -82,7 +84,7 @@ sast:
 #########
 sdist:
   stage: build
-  image: debian:9
+  image: debian:bullseye
   tags: [amd64]
   before_script:
   - apt-get update -qq
@@ -92,7 +94,7 @@ sdist:
 
 doc:
   stage: build
-  image: debian:9
+  image: debian:bullseye
   tags: [amd64]
   before_script:
   - apt-get update -qq
