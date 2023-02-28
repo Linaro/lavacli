@@ -1,5 +1,5 @@
 aiohttp
 jinja2
-PyYAML
 pyzmq
 requests
+ruamel.yaml
