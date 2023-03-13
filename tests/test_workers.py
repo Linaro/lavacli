@@ -374,6 +374,31 @@ def test_workers_env_dut_set_error(setup, monkeypatch, capsys, tmpdir):
     assert capsys.readouterr()[1] == "Unable to store worker dut environment\n"  # nosec
 
 
+def test_workers_list_exclude_retired(setup, monkeypatch, capsys):
+    version = "2023.3"
+    monkeypatch.setattr(sys, "argv", ["lavacli", "workers", "list"])
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            {"request": "system.version", "args": (), "ret": version},
+            {
+                "request": "scheduler.workers.list",
+                "args": (False,),
+                "ret": ["worker01", "worker02"],
+            },
+        ],
+    )
+    assert main() == 0  # nosec
+    assert (  # nosec
+        capsys.readouterr()[0]
+        == """Workers:
+* worker01
+* worker02
+"""
+    )
+
+
 def test_workers_list(setup, monkeypatch, capsys):
     version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "workers", "list"])
