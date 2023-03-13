@@ -130,6 +130,13 @@ def configure_parser(parser, version):
 
     # "list"
     workers_list = sub.add_parser("list", help="list workers")
+    workers_list.add_argument(
+        "--all",
+        "-a",
+        action="store_true",
+        default=False,
+        help="list every workers, including retired",
+    )
     out_format = workers_list.add_mutually_exclusive_group()
     out_format.add_argument(
         "--json",
@@ -272,8 +279,11 @@ def handle_env_dut(proxy, options, _):
     return 0
 
 
-def handle_list(proxy, options, _):
-    workers = proxy.scheduler.workers.list()
+def handle_list(proxy, options, config):
+    if config["version"] >= (2023, 3):
+        workers = proxy.scheduler.workers.list(options.all)
+    else:
+        workers = proxy.scheduler.workers.list()
     if options.output_format == "json":
         print(json.dumps(workers))
     elif options.output_format == "yaml":
