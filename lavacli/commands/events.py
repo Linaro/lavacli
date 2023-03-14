@@ -230,6 +230,8 @@ def handle_listen(proxy, options, config):
                                         print_event(
                                             options, config, topic, dt, username, data
                                         )
+                                print("Connection closed")
+                                await asyncio.sleep(1)
                     except aiohttp.ClientError as exc:
                         print("Connection issue: %s" % str(exc), file=sys.stderr)
                         await asyncio.sleep(1)
