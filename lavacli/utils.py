@@ -49,6 +49,8 @@ def parse_version(version):
 def exc2str(exc, url):
     if isinstance(exc, xmlrpc.client.ProtocolError):
         msg = exc.errmsg
+        if url is None:
+            return msg
         p = urlparse(url)
         if "@" in p.netloc:
             uri = f"{p.scheme}://<USERNAME>:<TOKEN>@{p.netloc.split('@')[-1]}{p.path}"
