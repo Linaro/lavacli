@@ -22,9 +22,6 @@ import sys
 from urllib.parse import urlparse
 
 import aiohttp
-# TODO: move under conditional
-import zmq
-from zmq.utils.strtypes import b, u
 
 from lavacli.__about__ import __version__
 
@@ -158,6 +155,9 @@ def print_event(options, config, topic, dt, username, data):
 
 
 def loop_zmq_events(proxy, options, config, func):
+    import zmq
+    from zmq.utils.strtypes import b, u
+
     # Try to find the socket url
     url = _get_zmq_url(proxy, options, config)
     if url is None:

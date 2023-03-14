@@ -56,7 +56,7 @@ setup(
     ],
     packages=["lavacli", "lavacli.commands"],
     entry_points={"console_scripts": ["lavacli = lavacli:main"]},
-    install_requires=["aiohttp", "jinja2", "pyzmq", "requests", "ruamel.yaml"],
+    install_requires=["aiohttp", "jinja2", "requests", "ruamel.yaml"],
     setup_requires=[],
     tests_require=["pytest", "pytest-runner"],
     zip_safe=True,
