@@ -22,6 +22,7 @@ import sys
 from urllib.parse import urlparse
 
 import aiohttp
+# TODO: move under conditional
 import zmq
 from zmq.utils.strtypes import b, u
 
@@ -156,93 +157,7 @@ def print_event(options, config, topic, dt, username, data):
         print(f"{dt} {topic} {username} - {msg}")
 
 
-def handle_listen(proxy, options, config):
-    if config["version"] < (2020, 9):
-        # Try to find the socket url
-        url = _get_zmq_url(proxy, options, config)
-        if url is None:
-            print("Unable to find the socket url", file=sys.stderr)
-            return 1
-
-        context = zmq.Context()
-        sock = context.socket(zmq.SUB)
-        sock.setsockopt(zmq.SUBSCRIBE, b"")
-        # Set the sock proxy (if needed)
-        socks = config.get("events", {}).get("socks_proxy")
-        if socks is not None:
-            print(f"Listening to {url} (socks {socks})")
-            sock.setsockopt(zmq.SOCKS_PROXY, b(socks))
-        else:
-            print("Listening to %s" % url)
-
-        try:
-            sock.connect(url)
-        except zmq.error.ZMQError as exc:
-            print("Unable to connect: %s" % exc, file=sys.stderr)
-            return 1
-
-        while True:
-            msg = sock.recv_multipart()
-            try:
-                (topic, _, dt, username, data) = (u(m) for m in msg)
-            except ValueError:
-                print("Invalid message: %s" % msg, file=sys.stderr)
-                continue
-            print_event(options, config, topic, dt, username, data)
-
-    else:
-
-        async def handler():
-            HEADERS = {"User-Agent": "lavacli v%s" % __version__}
-            url = urlparse(options.uri)
-            scheme = url.scheme
-            path = url.path
-            if path.endswith("/RPC2/"):
-                path = path[:-5]
-            elif path.endswith("/RPC2"):
-                path = path[:-4]
-            if not path.endswith("/"):
-                path = path + "/"
-
-            ws_url = ws_url_redacted = f"{scheme}://{url.netloc}{path}ws/"
-            if "@" in url.netloc:
-                ws_url_redacted = f"{scheme}://<USERNAME>:<TOKEN>@{url.netloc.split('@')[-1]}{path}ws/"
-
-            try:
-                while True:
-                    try:
-                        async with aiohttp.ClientSession(headers=HEADERS) as session:
-                            print("Connecting to %s" % ws_url_redacted)
-                            async with session.ws_connect(ws_url, heartbeat=30) as ws:
-                                async for msg in ws:
-                                    if msg.type == aiohttp.WSMsgType.TEXT:
-                                        try:
-                                            data = json.loads(msg.data)
-                                            if "error" in data:
-                                                raise aiohttp.ClientError(data["error"])
-                                            (topic, _, dt, username, data) = data
-                                        except ValueError:
-                                            print(
-                                                "Invalid message: %s" % msg,
-                                                file=sys.stderr,
-                                            )
-                                            continue
-                                        print_event(
-                                            options, config, topic, dt, username, data
-                                        )
-                                print("Connection closed")
-                                await asyncio.sleep(1)
-                    except aiohttp.ClientError as exc:
-                        print("Connection issue: %s" % str(exc), file=sys.stderr)
-                        await asyncio.sleep(1)
-            except Exception as exc:
-                print(exc, file=sys.stderr)
-
-        asyncio.run(handler())
-    return 0
-
-
-def handle_wait(proxy, options, config):
+def loop_zmq_events(proxy, options, config, func):
     # Try to find the socket url
     url = _get_zmq_url(proxy, options, config)
     if url is None:
@@ -251,16 +166,14 @@ def handle_wait(proxy, options, config):
 
     context = zmq.Context()
     sock = context.socket(zmq.SUB)
-    # Filter by topic (if needed)
-    sock.setsockopt(zmq.SUBSCRIBE, b(config.get("events", {}).get("topic", "")))
-
+    sock.setsockopt(zmq.SUBSCRIBE, b"")
     # Set the sock proxy (if needed)
     socks = config.get("events", {}).get("socks_proxy")
     if socks is not None:
         print(f"Listening to {url} (socks {socks})")
         sock.setsockopt(zmq.SOCKS_PROXY, b(socks))
     else:
-        print(f"Listening to {url}")
+        print("Listening to %s" % url)
 
     try:
         sock.connect(url)
@@ -268,46 +181,116 @@ def handle_wait(proxy, options, config):
         print("Unable to connect: %s" % exc, file=sys.stderr)
         return 1
 
-    # "job" is called "testjob" in the events
-    object_topic = options.object
-    if object_topic == "job":
-        object_topic = "testjob"
-
-    # Wait for events
     while True:
         msg = sock.recv_multipart()
         try:
-            (topic, _uuid, _dt, _username, data) = (u(m) for m in msg)
+            (topic, _, dt, username, data) = (u(m) for m in msg)
         except ValueError:
             print("Invalid message: %s" % msg, file=sys.stderr)
             continue
+        if func(options, config, topic, dt, username, data):
+            break
+
+
+def loop_ws_events(proxy, options, config, func):
+    async def handler():
+        HEADERS = {"User-Agent": "lavacli v%s" % __version__}
+        url = urlparse(options.uri)
+        scheme = url.scheme
+        path = url.path
+        if path.endswith("/RPC2/"):
+            path = path[:-5]
+        elif path.endswith("/RPC2"):
+            path = path[:-4]
+        if not path.endswith("/"):
+            path = path + "/"
+
+        ws_url = ws_url_redacted = f"{scheme}://{url.netloc}{path}ws/"
+        if "@" in url.netloc:
+            ws_url_redacted = (
+                f"{scheme}://<USERNAME>:<TOKEN>@{url.netloc.split('@')[-1]}{path}ws/"
+            )
+
+        try:
+            while True:
+                try:
+                    async with aiohttp.ClientSession(headers=HEADERS) as session:
+                        print("Connecting to %s" % ws_url_redacted)
+                        async with session.ws_connect(ws_url, heartbeat=30) as ws:
+                            async for msg in ws:
+                                if msg.type == aiohttp.WSMsgType.TEXT:
+                                    try:
+                                        data = json.loads(msg.data)
+                                        if "error" in data:
+                                            raise aiohttp.ClientError(data["error"])
+                                        (topic, _, dt, username, data) = data
+                                    except ValueError:
+                                        print(
+                                            "Invalid message: %s" % msg,
+                                            file=sys.stderr,
+                                        )
+                                        continue
+                                    if func(options, config, topic, dt, username, data):
+                                        return 0
+                            print("Connection closed")
+                            await asyncio.sleep(1)
+                except aiohttp.ClientError as exc:
+                    print("Connection issue: %s" % str(exc), file=sys.stderr)
+                    await asyncio.sleep(1)
+        except Exception as exc:
+            print(exc, file=sys.stderr)
+
+    asyncio.run(handler())
+
+
+def handle_listen(proxy, options, config):
+    if config["version"] < (2020, 9):
+        loop_zmq_events(proxy, options, config, print_event)
+    else:
+        loop_ws_events(proxy, options, config, print_event)
+    return 0
+
+
+def handle_wait(proxy, options, config):
+    def wait(options, config, topic, dt, username, data):
+        # "job" is called "testjob" in the events
+        object_topic = options.object
+        if object_topic == "job":
+            object_topic = "testjob"
+
         data = json.loads(data)
 
         # Filter by object
         obj = topic.split(".")[-1]
         if obj != object_topic:
-            continue
+            return False
 
         if object_topic == "device":
             if data.get("device") != options.name:
-                continue
+                return False
         elif object_topic == "testjob":
             if data.get("job") != options.job_id:
-                continue
+                return False
         else:
             if data.get("hostname") != options.name:
-                continue
+                return False
 
         # Filter by state
         if options.state is not None:
             if data.get("state") != options.state.capitalize():
-                continue
+                return False
         # Filter by health
         if options.health is not None:
             if data.get("health") != options.health.capitalize():
-                continue
+                return False
 
-        return 0
+        return True
+
+    if config["version"] < (2020, 9):
+        loop_zmq_events(proxy, options, config, wait)
+    else:
+        loop_ws_events(proxy, options, config, wait)
+    return 0
 
 
 def handle(proxy, options, config):
