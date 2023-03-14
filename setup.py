@@ -38,7 +38,7 @@ setup(
         "Documentation": "https://docs.lavasoftware.org/lavacli/",
         "Source Code": "https://git.lavasoftware.org/lava/lavacli/",
     },
-    python_requires=">=3.4",
+    python_requires=">=3.7",
     classifiers=[
         "Development Status :: 5 - Production/Stable",
         "Environment :: Console",
