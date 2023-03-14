@@ -26,7 +26,7 @@ from lavacli.utils import safe_yaml
 
 
 def test_jobs_cancel(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "jobs", "cancel", "1234"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -41,7 +41,7 @@ def test_jobs_cancel(setup, monkeypatch, capsys):
 
 
 def test_jobs_config(setup, monkeypatch, capsys, tmpdir):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(
         sys, "argv", ["lavacli", "jobs", "config", "1234", "--dest", str(tmpdir)]
     )
@@ -72,7 +72,7 @@ def test_jobs_config(setup, monkeypatch, capsys, tmpdir):
 
 
 def test_jobs_definition(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "jobs", "definition", "1234"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -90,181 +90,8 @@ def test_jobs_definition(setup, monkeypatch, capsys):
     assert capsys.readouterr()[0] == "definition\n"  # nosec
 
 
-def test_jobs_list_before_2018_1(setup, monkeypatch, capsys):
-    version = "2017.12"
-    monkeypatch.setattr(sys, "argv", ["lavacli", "jobs", "list"])
-    monkeypatch.setattr(
-        xmlrpc.client.ServerProxy,
-        "data",
-        [
-            {"request": "system.version", "args": (), "ret": version},
-            {
-                "request": "scheduler.jobs.list",
-                "args": (0, 25),
-                "ret": [
-                    {
-                        "id": "16",
-                        "description": "hello",
-                        "device_type": "bbb",
-                        "status": "Complete",
-                        "submitter": "lava",
-                    },
-                    {
-                        "id": "15",
-                        "description": "world",
-                        "device_type": "qemu",
-                        "status": "Incomplete",
-                        "submitter": "lab",
-                    },
-                    {
-                        "id": "14",
-                        "description": "health",
-                        "device_type": "docker",
-                        "status": "Canceled",
-                        "submitter": "lava-health",
-                    },
-                    {
-                        "id": "12",
-                        "description": "something",
-                        "device_type": "",
-                        "status": "Running",
-                        "submitter": "admin",
-                    },
-                ],
-            },
-        ],
-    )
-    assert main() == 0  # nosec
-    assert (  # nosec
-        capsys.readouterr()[0]
-        == """Jobs (from 1 to 25):
-* 16: Complete [lava] (hello) - bbb
-* 15: Incomplete [lab] (world) - qemu
-* 14: Canceled [lava-health] (health) - docker
-* 12: Running [admin] (something) - \n"""
-    )
-
-
-def test_jobs_list_before_2018_4(setup, monkeypatch, capsys):
-    version = "2018.2"
-    monkeypatch.setattr(sys, "argv", ["lavacli", "jobs", "list"])
-    monkeypatch.setattr(
-        xmlrpc.client.ServerProxy,
-        "data",
-        [
-            {"request": "system.version", "args": (), "ret": version},
-            {
-                "request": "scheduler.jobs.list",
-                "args": (0, 25),
-                "ret": [
-                    {
-                        "id": "16",
-                        "description": "hello",
-                        "device_type": "bbb",
-                        "health": "Complete",
-                        "state": "Runished",
-                        "submitter": "lava",
-                    },
-                    {
-                        "id": "15",
-                        "description": "world",
-                        "device_type": "qemu",
-                        "health": "Incomplete",
-                        "state": "Finished",
-                        "submitter": "lab",
-                    },
-                    {
-                        "id": "14",
-                        "description": "health",
-                        "device_type": "docker",
-                        "health": "Canceled",
-                        "state": "Finished",
-                        "submitter": "lava-health",
-                    },
-                    {
-                        "id": "12",
-                        "description": "something",
-                        "device_type": "",
-                        "health": "Unknown",
-                        "state": "Running",
-                        "submitter": "admin",
-                    },
-                ],
-            },
-        ],
-    )
-    assert main() == 0  # nosec
-    assert (  # nosec
-        capsys.readouterr()[0]
-        == """Jobs (from 1 to 25):
-* 16: Runished,Complete [lava] (hello) - bbb
-* 15: Finished,Incomplete [lab] (world) - qemu
-* 14: Finished,Canceled [lava-health] (health) - docker
-* 12: Running,Unknown [admin] (something) - \n"""
-    )
-
-
-def test_jobs_list_before_2018_10(setup, monkeypatch, capsys):
-    version = "2018.4"
-    monkeypatch.setattr(sys, "argv", ["lavacli", "jobs", "list"])
-    monkeypatch.setattr(
-        xmlrpc.client.ServerProxy,
-        "data",
-        [
-            {"request": "system.version", "args": (), "ret": version},
-            {
-                "request": "scheduler.jobs.list",
-                "args": (None, None, 0, 25),
-                "ret": [
-                    {
-                        "id": "16",
-                        "description": "hello",
-                        "device_type": "bbb",
-                        "health": "Complete",
-                        "state": "Rinished",
-                        "submitter": "lava",
-                    },
-                    {
-                        "id": "15",
-                        "description": "world",
-                        "device_type": "qemu",
-                        "health": "Incomplete",
-                        "state": "Finished",
-                        "submitter": "lab",
-                    },
-                    {
-                        "id": "14",
-                        "description": "health",
-                        "device_type": "docker",
-                        "health": "Canceled",
-                        "state": "Finished",
-                        "submitter": "lava-health",
-                    },
-                    {
-                        "id": "12",
-                        "description": "something",
-                        "device_type": "",
-                        "health": "Unknown",
-                        "state": "Running",
-                        "submitter": "admin",
-                    },
-                ],
-            },
-        ],
-    )
-    assert main() == 0  # nosec
-    assert (  # nosec
-        capsys.readouterr()[0]
-        == """Jobs (from 1 to 25):
-* 16: Rinished,Complete [lava] (hello) - bbb
-* 15: Finished,Incomplete [lab] (world) - qemu
-* 14: Finished,Canceled [lava-health] (health) - docker
-* 12: Running,Unknown [admin] (something) - \n"""
-    )
-
-
 def test_jobs_list(setup, monkeypatch, capsys):
-    version = "2018.10"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "jobs", "list"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -305,7 +132,7 @@ def test_jobs_list(setup, monkeypatch, capsys):
 
 
 def test_jobs_list_since_verbose(setup, monkeypatch, capsys):
-    version = "2018.10"
+    version = "2019.1"
     monkeypatch.setattr(
         sys, "argv", ["lavacli", "jobs", "list", "--verbose", "--since", "5"]
     )
@@ -358,7 +185,7 @@ def test_jobs_list_since_verbose(setup, monkeypatch, capsys):
 
 
 def test_jobs_list_json(setup, monkeypatch, capsys):
-    version = "2018.10"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "jobs", "list", "--json"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -443,7 +270,7 @@ def test_jobs_list_json(setup, monkeypatch, capsys):
 
 
 def test_jobs_list_yaml(setup, monkeypatch, capsys):
-    version = "2018.10"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "jobs", "list", "--yaml"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -506,7 +333,7 @@ def test_jobs_list_yaml(setup, monkeypatch, capsys):
 
 
 def test_jobs_list_filtering(setup, monkeypatch, capsys):
-    version = "2018.10"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "jobs", "list", "--state", "RUNNING"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -525,7 +352,7 @@ def test_jobs_list_filtering(setup, monkeypatch, capsys):
 
 
 def test_jobs_list_filtering2(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(
         sys,
         "argv",
@@ -548,7 +375,7 @@ def test_jobs_list_filtering2(setup, monkeypatch, capsys):
             {"request": "system.version", "args": (), "ret": version},
             {
                 "request": "scheduler.jobs.list",
-                "args": (None, "CANCELED", 45, 56),
+                "args": (None, "CANCELED", 45, 56, 0, False),
                 "ret": [],
             },
         ],
@@ -559,7 +386,7 @@ def test_jobs_list_filtering2(setup, monkeypatch, capsys):
 
 # TODO: test with 2018.6 and also --start/--end
 def test_jobs_logs(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     now = xmlrpc.client.DateTime("20180128T01:01:01")
 
     def sleep(duration):
@@ -574,15 +401,15 @@ def test_jobs_logs(setup, monkeypatch, capsys):
             {"request": "system.version", "args": (), "ret": version},
             {
                 "request": "scheduler.jobs.logs",
-                "args": ("1234", 0),
+                "args": ("1234", 0, None),
                 "ret": (
                     False,
-                    '- {"dt": "2018-04-23T12:07:02.569264", "lvl": "info", "msg": "lava-dispatcher, installed at version: 2018.4-1"}',
+                    '- {"dt": "2018-04-23T12:07:02.569264", "lvl": "info", "msg": "lava-dispatcher, installed at version: 2019.1-1"}',
                 ),
             },
             {
                 "request": "scheduler.jobs.logs",
-                "args": ("1234", 1),
+                "args": ("1234", 1, None),
                 "ret": (
                     True,
                     """- {"dt": "2018-04-23T12:07:02.572789", "lvl": "results", "msg": {"case": "validate", "definition": "lava", "result": "pass"}}
@@ -616,7 +443,7 @@ def test_jobs_logs(setup, monkeypatch, capsys):
     lines = capsys.readouterr()[0].split("\n")
     assert (  # nosec
         lines[0]
-        == "2018-04-23T12:07:02 lava-dispatcher, installed at version: 2018.4-1"
+        == "2018-04-23T12:07:02 lava-dispatcher, installed at version: 2019.1-1"
     )
     assert lines[1][:20] == "2018-04-23T12:07:02 "  # nosec
     assert safe_yaml.load(lines[1][20:]) == {  # nosec
@@ -631,7 +458,7 @@ def test_jobs_logs(setup, monkeypatch, capsys):
 
 
 def test_jobs_logs_failure_comment_and_polling(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     now = xmlrpc.client.DateTime("20180128T01:01:01")
 
     def sleep(duration):
@@ -648,15 +475,15 @@ def test_jobs_logs_failure_comment_and_polling(setup, monkeypatch, capsys):
             {"request": "system.version", "args": (), "ret": version},
             {
                 "request": "scheduler.jobs.logs",
-                "args": ("1234", 0),
+                "args": ("1234", 0, None),
                 "ret": (
                     False,
-                    '- {"dt": "2018-04-23T12:07:02.569264", "lvl": "info", "msg": "lava-dispatcher, installed at version: 2018.4-1"}',
+                    '- {"dt": "2018-04-23T12:07:02.569264", "lvl": "info", "msg": "lava-dispatcher, installed at version: 2019.1-1"}',
                 ),
             },
             {
                 "request": "scheduler.jobs.logs",
-                "args": ("1234", 1),
+                "args": ("1234", 1, None),
                 "ret": (
                     True,
                     """- {"dt": "2018-04-23T12:07:02.572789", "lvl": "results", "msg": {"case": "validate", "definition": "lava", "result": "pass"}}
@@ -690,7 +517,7 @@ def test_jobs_logs_failure_comment_and_polling(setup, monkeypatch, capsys):
     lines = capsys.readouterr()[0].split("\n")
     assert (  # nosec
         lines[0]
-        == "2018-04-23T12:07:02 lava-dispatcher, installed at version: 2018.4-1"
+        == "2018-04-23T12:07:02 lava-dispatcher, installed at version: 2019.1-1"
     )
     assert lines[1][:20] == "2018-04-23T12:07:02 "  # nosec
     assert safe_yaml.load(lines[1][20:]) == {  # nosec
@@ -708,7 +535,7 @@ def test_jobs_logs_failure_comment_and_polling(setup, monkeypatch, capsys):
 
 
 def test_jobs_logs_filtering(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     now = xmlrpc.client.DateTime("20180128T01:01:01")
 
     def sleep(duration):
@@ -725,15 +552,15 @@ def test_jobs_logs_filtering(setup, monkeypatch, capsys):
             {"request": "system.version", "args": (), "ret": version},
             {
                 "request": "scheduler.jobs.logs",
-                "args": ("1234", 0),
+                "args": ("1234", 0, None),
                 "ret": (
                     False,
-                    '- {"dt": "2018-04-23T12:07:02.569264", "lvl": "info", "msg": "lava-dispatcher, installed at version: 2018.4-1"}',
+                    '- {"dt": "2018-04-23T12:07:02.569264", "lvl": "info", "msg": "lava-dispatcher, installed at version: 2019.1-1"}',
                 ),
             },
             {
                 "request": "scheduler.jobs.logs",
-                "args": ("1234", 1),
+                "args": ("1234", 1, None),
                 "ret": (
                     True,
                     """- {"dt": "2018-04-23T12:07:02.572789", "lvl": "results", "msg": {"case": "validate", "definition": "lava", "result": "pass"}}
@@ -766,14 +593,14 @@ def test_jobs_logs_filtering(setup, monkeypatch, capsys):
     assert main() == 0  # nosec
     assert (  # nosec
         capsys.readouterr()[0]
-        == """2018-04-23T12:07:02 lava-dispatcher, installed at version: 2018.4-1
+        == """2018-04-23T12:07:02 lava-dispatcher, installed at version: 2019.1-1
 2018-04-23T12:07:02 start: 1.1 download-retry (timeout 00:02:00) [common]
 """
     )
 
 
 def test_jobs_logs_raw(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     now = xmlrpc.client.DateTime("20180128T01:01:01")
 
     def sleep(duration):
@@ -788,15 +615,15 @@ def test_jobs_logs_raw(setup, monkeypatch, capsys):
             {"request": "system.version", "args": (), "ret": version},
             {
                 "request": "scheduler.jobs.logs",
-                "args": ("1234", 0),
+                "args": ("1234", 0, None),
                 "ret": (
                     False,
-                    '- {"dt": "2018-04-23T12:07:02.569264", "lvl": "info", "msg": "lava-dispatcher, installed at version: 2018.4-1"}',
+                    '- {"dt": "2018-04-23T12:07:02.569264", "lvl": "info", "msg": "lava-dispatcher, installed at version: 2019.1-1"}',
                 ),
             },
             {
                 "request": "scheduler.jobs.logs",
-                "args": ("1234", 1),
+                "args": ("1234", 1, None),
                 "ret": (
                     True,
                     """- {"dt": "2018-04-23T12:07:02.572789", "lvl": "results", "msg": {"case": "validate", "definition": "lava", "result": "pass"}}
@@ -829,7 +656,7 @@ def test_jobs_logs_raw(setup, monkeypatch, capsys):
     assert main() == 0  # nosec
     assert (  # nosec
         capsys.readouterr()[0]
-        == """- {"dt": "2018-04-23T12:07:02.569264", "lvl": "info", "msg": "lava-dispatcher, installed at version: 2018.4-1"}
+        == """- {"dt": "2018-04-23T12:07:02.569264", "lvl": "info", "msg": "lava-dispatcher, installed at version: 2019.1-1"}
 - {"dt": "2018-04-23T12:07:02.572789", "lvl": "results", "msg": {"case": "validate", "definition": "lava", "result": "pass"}}
 - {"dt": "2018-04-23T12:07:02.573414", "lvl": "debug", "msg": "start: 1.1 download-retry (timeout 00:02:00) [common]"}
 """
@@ -837,7 +664,7 @@ def test_jobs_logs_raw(setup, monkeypatch, capsys):
 
 
 def test_jobs_logs_raw_filter(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     now = xmlrpc.client.DateTime("20180128T01:01:01")
 
     def sleep(duration):
@@ -856,15 +683,15 @@ def test_jobs_logs_raw_filter(setup, monkeypatch, capsys):
             {"request": "system.version", "args": (), "ret": version},
             {
                 "request": "scheduler.jobs.logs",
-                "args": ("1234", 0),
+                "args": ("1234", 0, None),
                 "ret": (
                     False,
-                    '- {"dt": "2018-04-23T12:07:02.569264", "lvl": "info", "msg": "lava-dispatcher, installed at version: 2018.4-1"}',
+                    '- {"dt": "2018-04-23T12:07:02.569264", "lvl": "info", "msg": "lava-dispatcher, installed at version: 2019.1-1"}',
                 ),
             },
             {
                 "request": "scheduler.jobs.logs",
-                "args": ("1234", 1),
+                "args": ("1234", 1, None),
                 "ret": (
                     True,
                     """- {"dt": "2018-04-23T12:07:02.572789", "lvl": "results", "msg": {"case": "validate", "definition": "lava", "result": "pass"}}
@@ -1072,7 +899,7 @@ def test_jobs_queue_filtering(setup, monkeypatch, capsys):
 
 
 def test_jobs_resubmit(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "jobs", "resubmit", "1234"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -1087,7 +914,7 @@ def test_jobs_resubmit(setup, monkeypatch, capsys):
 
 
 def test_jobs_resubmit_url(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(
         sys,
         "argv",
@@ -1116,7 +943,7 @@ def test_jobs_resubmit_url(setup, monkeypatch, capsys):
 
 
 def test_jobs_resubmit_mutlinode(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "jobs", "resubmit", "1234"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -1135,7 +962,7 @@ def test_jobs_resubmit_mutlinode(setup, monkeypatch, capsys):
 
 
 def test_jobs_resubmit_mutlinode_url(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(
         sys,
         "argv",
@@ -1169,7 +996,7 @@ def test_jobs_resubmit_mutlinode_url(setup, monkeypatch, capsys):
 
 
 def test_jobs_resubmit_follow(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     now = xmlrpc.client.DateTime("20180128T01:01:01")
 
     def sleep(duration):
@@ -1189,15 +1016,15 @@ def test_jobs_resubmit_follow(setup, monkeypatch, capsys):
             {"request": "scheduler.jobs.resubmit", "args": ("1234",), "ret": 1234},
             {
                 "request": "scheduler.jobs.logs",
-                "args": ("1234", 0),
+                "args": ("1234", 0, None),
                 "ret": (
                     False,
-                    '- {"dt": "2018-04-23T12:07:02.569264", "lvl": "info", "msg": "lava-dispatcher, installed at version: 2018.4-1"}',
+                    '- {"dt": "2018-04-23T12:07:02.569264", "lvl": "info", "msg": "lava-dispatcher, installed at version: 2019.1-1"}',
                 ),
             },
             {
                 "request": "scheduler.jobs.logs",
-                "args": ("1234", 1),
+                "args": ("1234", 1, None),
                 "ret": (
                     True,
                     """- {"dt": "2018-04-23T12:07:02.572789", "lvl": "results", "msg": {"case": "validate", "definition": "lava", "result": "pass"}}
@@ -1232,7 +1059,7 @@ def test_jobs_resubmit_follow(setup, monkeypatch, capsys):
     assert lines[0].endswith("[lavacli] Job 1234 submitted")  # nosec
     assert (  # nosec
         lines[1]
-        == "2018-04-23T12:07:02 lava-dispatcher, installed at version: 2018.4-1"
+        == "2018-04-23T12:07:02 lava-dispatcher, installed at version: 2019.1-1"
     )
     assert (  # nosec
         lines[2]
@@ -1241,7 +1068,7 @@ def test_jobs_resubmit_follow(setup, monkeypatch, capsys):
 
 
 def test_jobs_run(setup, monkeypatch, capsys, tmpdir):
-    version = "2018.4"
+    version = "2019.1"
     now = xmlrpc.client.DateTime("20180128T01:01:01")
 
     def sleep(duration):
@@ -1265,15 +1092,15 @@ def test_jobs_run(setup, monkeypatch, capsys, tmpdir):
             },
             {
                 "request": "scheduler.jobs.logs",
-                "args": ("4567", 0),
+                "args": ("4567", 0, None),
                 "ret": (
                     False,
-                    '- {"dt": "2018-04-23T12:07:02.569264", "lvl": "info", "msg": "lava-dispatcher, installed at version: 2018.4-1"}',
+                    '- {"dt": "2018-04-23T12:07:02.569264", "lvl": "info", "msg": "lava-dispatcher, installed at version: 2019.1-1"}',
                 ),
             },
             {
                 "request": "scheduler.jobs.logs",
-                "args": ("4567", 1),
+                "args": ("4567", 1, None),
                 "ret": (
                     True,
                     """- {"dt": "2018-04-23T12:07:02.572789", "lvl": "results", "msg": {"case": "validate", "definition": "lava", "result": "pass"}}
@@ -1308,7 +1135,7 @@ def test_jobs_run(setup, monkeypatch, capsys, tmpdir):
     assert lines[0].endswith("[lavacli] Job 4567 submitted")  # nosec
     assert (  # nosec
         lines[1]
-        == "2018-04-23T12:07:02 lava-dispatcher, installed at version: 2018.4-1"
+        == "2018-04-23T12:07:02 lava-dispatcher, installed at version: 2019.1-1"
     )
     assert lines[2][:20] == "2018-04-23T12:07:02 "  # nosec
     assert safe_yaml.load(lines[2][20:]) == {  # nosec
@@ -1322,59 +1149,8 @@ def test_jobs_run(setup, monkeypatch, capsys, tmpdir):
     )
 
 
-def test_jobs_show_before_2018_1(setup, monkeypatch, capsys):
-    version = "2017.12"
-    now = xmlrpc.client.DateTime("20180128T01:01:01")
-    monkeypatch.setattr(sys, "argv", ["lavacli", "jobs", "show", "789"])
-    monkeypatch.setattr(
-        xmlrpc.client.ServerProxy,
-        "data",
-        [
-            {"request": "system.version", "args": (), "ret": version},
-            {
-                "request": "scheduler.jobs.show",
-                "args": ("789",),
-                "ret": {
-                    "id": "789",
-                    "description": "desc",
-                    "device": "qemu01",
-                    "device_type": "qemu",
-                    "health_check": False,
-                    "pipeline": True,
-                    "status": "Complete",
-                    "submitter": "lava-admin",
-                    "submit_time": now,
-                    "start_time": now,
-                    "end_time": now,
-                    "tags": [],
-                    "visibility": "Publicly visible",
-                    "failure_comment": None,
-                },
-            },
-        ],
-    )
-    assert main() == 0  # nosec
-    assert (  # nosec
-        capsys.readouterr()[0]
-        == """id          : 789
-description : desc
-submitter   : lava-admin
-device-type : qemu
-device      : qemu01
-health-check: False
-status      : Complete
-pipeline    : True
-tags        : []
-visibility  : Publicly visible
-submit time : 20180128T01:01:01
-start time  : 20180128T01:01:01
-end time    : 20180128T01:01:01
-"""
-    )
-
-
 def test_jobs_show(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     now = xmlrpc.client.DateTime("20180128T01:01:01")
     monkeypatch.setattr(sys, "argv", ["lavacli", "jobs", "show", "789"])
     monkeypatch.setattr(
@@ -1427,7 +1203,7 @@ end time    : 20180128T01:01:01
 
 
 def test_jobs_show_failure_comment(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     now = xmlrpc.client.DateTime("20180128T01:01:01")
     monkeypatch.setattr(sys, "argv", ["lavacli", "jobs", "show", "789"])
     monkeypatch.setattr(
@@ -1481,7 +1257,7 @@ end time    : 20180128T01:01:01
 
 
 def test_jobs_show_json(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     now = xmlrpc.client.DateTime("20180128T01:01:01")
     monkeypatch.setattr(sys, "argv", ["lavacli", "jobs", "show", "789", "--json"])
     monkeypatch.setattr(
@@ -1533,7 +1309,7 @@ def test_jobs_show_json(setup, monkeypatch, capsys):
 
 
 def test_jobs_show_yaml(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     now = xmlrpc.client.DateTime("20180128T01:01:01")
     monkeypatch.setattr(sys, "argv", ["lavacli", "jobs", "show", "789", "--yaml"])
     monkeypatch.setattr(
@@ -1587,7 +1363,7 @@ visibility: Publicly visible
 
 
 def test_jobs_submit(setup, monkeypatch, capsys, tmpdir):
-    version = "2018.4"
+    version = "2019.1"
     with (tmpdir / "job.yaml").open("w") as f_out:
         f_out.write("job definition as yaml")
     monkeypatch.setattr(
@@ -1610,7 +1386,7 @@ def test_jobs_submit(setup, monkeypatch, capsys, tmpdir):
 
 
 def test_jobs_submit_url(setup, monkeypatch, capsys, tmpdir):
-    version = "2018.4"
+    version = "2019.1"
     with (tmpdir / "job.yaml").open("w") as f_out:
         f_out.write("job definition as yaml")
     monkeypatch.setattr(
@@ -1645,7 +1421,7 @@ def test_jobs_submit_url(setup, monkeypatch, capsys, tmpdir):
 
 
 def test_jobs_submit_url_identity_default(setup, monkeypatch, capsys, tmpdir):
-    version = "2018.4"
+    version = "2019.1"
     with (tmpdir / "job.yaml").open("w") as f_out:
         f_out.write("job definition as yaml")
     monkeypatch.setattr(
@@ -1670,7 +1446,7 @@ def test_jobs_submit_url_identity_default(setup, monkeypatch, capsys, tmpdir):
 
 
 def test_jobs_submit_url_identity_admin(setup, monkeypatch, capsys, tmpdir):
-    version = "2018.4"
+    version = "2019.1"
     with (tmpdir / "job.yaml").open("w") as f_out:
         f_out.write("job definition as yaml")
     with (tmpdir / "lavacli.yaml").open("w") as f_conf:
@@ -1705,7 +1481,7 @@ def test_jobs_submit_url_identity_admin(setup, monkeypatch, capsys, tmpdir):
 
 
 def test_jobs_submit_multiple(setup, monkeypatch, capsys, tmpdir):
-    version = "2018.4"
+    version = "2019.1"
     with (tmpdir / "job1.yaml").open("w") as f_out:
         f_out.write("first job definition as yaml")
     with (tmpdir / "job2.yaml").open("w") as f_out:
@@ -1751,7 +1527,7 @@ def test_jobs_submit_multiple(setup, monkeypatch, capsys, tmpdir):
 
 
 def test_jobs_submit_multinode(setup, monkeypatch, capsys, tmpdir):
-    version = "2018.4"
+    version = "2019.1"
     with (tmpdir / "job.yaml").open("w") as f_out:
         f_out.write("job definition as yaml")
     monkeypatch.setattr(
@@ -1774,7 +1550,7 @@ def test_jobs_submit_multinode(setup, monkeypatch, capsys, tmpdir):
 
 
 def test_jobs_submit_multinode_url(setup, monkeypatch, capsys, tmpdir):
-    version = "2018.4"
+    version = "2019.1"
     with (tmpdir / "job.yaml").open("w") as f_out:
         f_out.write("job definition as yaml")
     monkeypatch.setattr(
@@ -1810,7 +1586,7 @@ def test_jobs_submit_multinode_url(setup, monkeypatch, capsys, tmpdir):
 
 
 def test_jobs_wait(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     now = xmlrpc.client.DateTime("20180128T01:01:01")
 
     def sleep(duration):
@@ -1915,7 +1691,7 @@ def test_jobs_wait(setup, monkeypatch, capsys):
 
 
 def test_jobs_submit_follow(setup, monkeypatch, capsys, tmpdir):
-    version = "2018.4"
+    version = "2019.1"
     with (tmpdir / "job.yaml").open("w") as f_out:
         f_out.write("job definition as yaml")
     monkeypatch.setattr(
@@ -1934,10 +1710,10 @@ def test_jobs_submit_follow(setup, monkeypatch, capsys, tmpdir):
             },
             {
                 "request": "scheduler.jobs.logs",
-                "args": ("5689", 0),
+                "args": ("5689", 0, None),
                 "ret": (
                     True,
-                    '- {"dt": "2018-04-23T12:07:02.569264", "lvl": "info", "msg": "lava-dispatcher, installed at version: 2018.4-1"}',
+                    '- {"dt": "2018-04-23T12:07:02.569264", "lvl": "info", "msg": "lava-dispatcher, installed at version: 2019.1-1"}',
                 ),
             },
             {
@@ -1964,4 +1740,4 @@ def test_jobs_submit_follow(setup, monkeypatch, capsys, tmpdir):
         ],
     )
     assert main() == 0  # nosec
-    assert "lava-dispatcher, installed at version: 2018.4" in capsys.readouterr()[0]
+    assert "lava-dispatcher, installed at version: 2019.1" in capsys.readouterr()[0]

@@ -24,7 +24,7 @@ from lavacli import main
 
 
 def test_tags_add(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "tags", "add", "hdd"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -39,7 +39,7 @@ def test_tags_add(setup, monkeypatch, capsys):
 
 
 def test_tags_delete(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "tags", "delete", "hdd"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -54,7 +54,7 @@ def test_tags_delete(setup, monkeypatch, capsys):
 
 
 def test_tags_list(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "tags", "list"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -82,7 +82,7 @@ def test_tags_list(setup, monkeypatch, capsys):
 
 
 def test_tags_list_json(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "tags", "list", "--json"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -107,7 +107,7 @@ def test_tags_list_json(setup, monkeypatch, capsys):
 
 
 def test_tags_list_yaml(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "tags", "list", "--yaml"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -134,7 +134,7 @@ def test_tags_list_yaml(setup, monkeypatch, capsys):
 
 
 def test_tags_show(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "tags", "show", "hdd"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -165,7 +165,7 @@ devices    :
 
 
 def test_tags_show_json(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "tags", "show", "--json", "hdd"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -192,7 +192,7 @@ def test_tags_show_json(setup, monkeypatch, capsys):
 
 
 def test_tags_show_yaml(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "tags", "show", "--yaml", "hdd"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,

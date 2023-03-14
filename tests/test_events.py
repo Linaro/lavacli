@@ -47,7 +47,7 @@ class DummyContext:
 
 
 def test_events_listen(setup, monkeypatch, capsys, tmpdir):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "events", "listen"])
     monkeypatch.setattr(sys.stdout, "isatty", lambda: True)
     monkeypatch.setattr(zmq, "Context", lambda: DummyContext())
@@ -144,79 +144,8 @@ def test_events_listen(setup, monkeypatch, capsys, tmpdir):
     )
 
 
-def test_events_listen_before_2018_1(setup, monkeypatch, capsys, tmpdir):
-    version = "2017.12"
-    monkeypatch.setattr(sys, "argv", ["lavacli", "events", "listen"])
-    monkeypatch.setattr(sys.stdout, "isatty", lambda: True)
-    monkeypatch.setattr(zmq, "Context", lambda: DummyContext())
-    DummySocket.data = [
-        (
-            "v.l.o.device",
-            "uuid",
-            "2018-01-29",
-            "lava-health",
-            json.dumps({"device": "bbb-01", "device_type": "bbb", "status": "Idle"}),
-        ),
-        (
-            "v.l.o.device",
-            "uuid",
-            "2018-01-29",
-            "lava-health",
-            json.dumps(
-                {
-                    "device": "bbb-01",
-                    "device_type": "bbb",
-                    "status": "Running",
-                    "job": "1234",
-                }
-            ),
-        ),
-        (
-            "v.l.o.testjob",
-            "uuid",
-            "2018-01-30",
-            "lava-health",
-            json.dumps(
-                {
-                    "job": "1234",
-                    "device": "bbb-01",
-                    "status": "Running",
-                    "description": "a nice job",
-                }
-            ),
-        ),
-        ("invalid message"),
-    ]
-    monkeypatch.setattr(
-        xmlrpc.client.ServerProxy,
-        "data",
-        [
-            {"request": "system.version", "args": (), "ret": version},
-            {
-                "request": "scheduler.get_publisher_event_socket",
-                "args": (),
-                "ret": "tcp://*:5500",
-            },
-        ],
-    )
-    assert main() == 1  # nosec
-    readouterr = capsys.readouterr()
-    assert (  # nosec
-        readouterr[0]
-        == """Listening to tcp://lava.example.com:5500
-\033[1;30m2018-01-29\033[0m \033[1;37mv.l.o.device\033[0m \033[32mlava-health\033[0m - [bbb-01] <bbb> Idle
-\033[1;30m2018-01-29\033[0m \033[1;37mv.l.o.device\033[0m \033[32mlava-health\033[0m - [bbb-01] <bbb> Running for 1234
-\033[1;30m2018-01-30\033[0m \033[1;37mv.l.o.testjob\033[0m \033[32mlava-health\033[0m - [1234] <bbb-01> Running (a nice job)
-"""
-    )
-    assert (  # nosec
-        readouterr[1]
-        == "Invalid message: invalid message\nUnknown error: pop from empty list\n"
-    )
-
-
 def test_events_listen_config(setup, monkeypatch, capsys, tmpdir):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(
         sys,
         "argv",
@@ -250,7 +179,7 @@ def test_events_listen_config(setup, monkeypatch, capsys, tmpdir):
 
 
 def test_events_listen_config_2(setup, monkeypatch, capsys, tmpdir):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "events", "listen"])
     monkeypatch.setattr(sys.stdout, "isatty", lambda: True)
     monkeypatch.setattr(zmq, "Context", lambda: DummyContext())
@@ -271,7 +200,7 @@ def test_events_listen_config_2(setup, monkeypatch, capsys, tmpdir):
 
 
 def test_events_listen_filter(setup, monkeypatch, capsys, tmpdir):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(
         sys, "argv", ["lavacli", "events", "listen", "--filter", "device"]
     )
@@ -368,7 +297,7 @@ def test_events_listen_filter(setup, monkeypatch, capsys, tmpdir):
 
 
 def test_events_listen_filter_2(setup, monkeypatch, capsys, tmpdir):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(
         sys,
         "argv",
@@ -468,7 +397,7 @@ def test_events_listen_filter_2(setup, monkeypatch, capsys, tmpdir):
 
 
 def test_events_wait_device(setup, monkeypatch, capsys, tmpdir):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "events", "wait", "device", "bbb-02"])
     monkeypatch.setattr(zmq, "Context", lambda: DummyContext())
     DummySocket.data = [
@@ -537,7 +466,7 @@ def test_events_wait_device(setup, monkeypatch, capsys, tmpdir):
 
 
 def test_events_wait_device_state(setup, monkeypatch, capsys, tmpdir):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(
         sys,
         "argv",
@@ -610,7 +539,7 @@ def test_events_wait_device_state(setup, monkeypatch, capsys, tmpdir):
 
 
 def test_events_wait_device_health(setup, monkeypatch, capsys, tmpdir):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(
         sys,
         "argv",
@@ -667,7 +596,7 @@ def test_events_wait_device_health(setup, monkeypatch, capsys, tmpdir):
 
 
 def test_events_wait_job(setup, monkeypatch, capsys, tmpdir):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "events", "wait", "job", "1234"])
     monkeypatch.setattr(zmq, "Context", lambda: DummyContext())
     DummySocket.data = [
@@ -736,7 +665,7 @@ def test_events_wait_job(setup, monkeypatch, capsys, tmpdir):
 
 
 def test_events_wait_worker(setup, monkeypatch, capsys, tmpdir):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(
         sys, "argv", ["lavacli", "events", "wait", "worker", "worker-01"]
     )
@@ -825,7 +754,7 @@ def test_events_wait_worker(setup, monkeypatch, capsys, tmpdir):
 
 
 def test_events_wait_worker_invalid_message(setup, monkeypatch, capsys, tmpdir):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(
         sys, "argv", ["lavacli", "events", "wait", "worker", "worker-01"]
     )

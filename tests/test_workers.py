@@ -25,7 +25,7 @@ from lavacli import main
 
 
 def test_workers_add(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "workers", "add", "worker01"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -44,7 +44,7 @@ def test_workers_add(setup, monkeypatch, capsys):
 
 
 def test_workers_add_1(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(
         sys,
         "argv",
@@ -104,7 +104,7 @@ def test_workers_config_delete(setup, monkeypatch, capsys, tmpdir):
 
 
 def test_workers_config_get(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(
         sys, "argv", ["lavacli", "workers", "config", "get", "worker01"]
     )
@@ -125,7 +125,7 @@ def test_workers_config_get(setup, monkeypatch, capsys):
 
 
 def test_workers_config_set(setup, monkeypatch, capsys, tmpdir):
-    version = "2018.4"
+    version = "2019.1"
     with (tmpdir / "config.yaml").open("w") as f_conf:
         f_conf.write("config content")
     monkeypatch.setattr(
@@ -157,7 +157,7 @@ def test_workers_config_set(setup, monkeypatch, capsys, tmpdir):
 
 
 def test_workers_config_set_error(setup, monkeypatch, capsys, tmpdir):
-    version = "2018.4"
+    version = "2019.1"
     with (tmpdir / "config.yaml").open("w") as f_conf:
         f_conf.write("config content")
     monkeypatch.setattr(
@@ -375,7 +375,7 @@ def test_workers_env_dut_set_error(setup, monkeypatch, capsys, tmpdir):
 
 
 def test_workers_list(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "workers", "list"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -400,7 +400,7 @@ def test_workers_list(setup, monkeypatch, capsys):
 
 
 def test_workers_list_json(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "workers", "list", "--json"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -419,7 +419,7 @@ def test_workers_list_json(setup, monkeypatch, capsys):
 
 
 def test_workers_list_yaml(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "workers", "list", "--yaml"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -438,7 +438,7 @@ def test_workers_list_yaml(setup, monkeypatch, capsys):
 
 
 def test_workers_maintenance(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     last_ping = xmlrpc.client.DateTime("20180128T01:01:01")
 
     def sleep(duration):
@@ -547,7 +547,7 @@ def test_workers_maintenance(setup, monkeypatch, capsys):
 
 
 def test_workers_maintenance_nowait(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
 
     def sleep(duration):
         assert duration == 5  # nosec
@@ -573,7 +573,7 @@ def test_workers_maintenance_nowait(setup, monkeypatch, capsys):
 
 
 def test_workers_maintenance_force(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     last_ping = xmlrpc.client.DateTime("20180128T01:01:01")
     monkeypatch.setattr(
         sys, "argv", ["lavacli", "workers", "maintenance", "worker01", "--force"]
@@ -650,78 +650,8 @@ def test_workers_maintenance_force(setup, monkeypatch, capsys):
     assert capsys.readouterr()[0] == "-> waiting for job 1234\n--> canceling\n"  # nosec
 
 
-def test_workers_show_before_2017_12(setup, monkeypatch, capsys):
-    version = "2017.11"
-    last_ping = xmlrpc.client.DateTime("20180128T01:01:01")
-    monkeypatch.setattr(sys, "argv", ["lavacli", "workers", "show", "worker01"])
-    monkeypatch.setattr(
-        xmlrpc.client.ServerProxy,
-        "data",
-        [
-            {"request": "system.version", "args": (), "ret": version},
-            {
-                "request": "scheduler.workers.show",
-                "args": ("worker01",),
-                "ret": {
-                    "hostname": "worker01",
-                    "description": None,
-                    "master": False,
-                    "hidden": False,
-                    "devices": 2,
-                    "last_ping": last_ping,
-                },
-            },
-        ],
-    )
-    assert main() == 0  # nosec
-    assert (  # nosec
-        capsys.readouterr()[0]
-        == """hostname    : worker01
-description : None
-master      : False
-hidden      : False
-devices     : 2
-"""
-    )
-
-
-def test_workers_show_before_2018_1(setup, monkeypatch, capsys):
-    version = "2017.12"
-    last_ping = xmlrpc.client.DateTime("20180128T01:01:01")
-    monkeypatch.setattr(sys, "argv", ["lavacli", "workers", "show", "worker01"])
-    monkeypatch.setattr(
-        xmlrpc.client.ServerProxy,
-        "data",
-        [
-            {"request": "system.version", "args": (), "ret": version},
-            {
-                "request": "scheduler.workers.show",
-                "args": ("worker01",),
-                "ret": {
-                    "hostname": "worker01",
-                    "description": None,
-                    "state": "Idle",
-                    "health": "Active",
-                    "devices": 2,
-                    "last_ping": last_ping,
-                },
-            },
-        ],
-    )
-    assert main() == 0  # nosec
-    assert (  # nosec
-        capsys.readouterr()[0]
-        == """hostname    : worker01
-description : None
-state       : Idle
-health      : Active
-devices     : 2
-"""
-    )
-
-
 def test_workers_show(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     last_ping = xmlrpc.client.DateTime("20180128T01:01:01")
     monkeypatch.setattr(sys, "argv", ["lavacli", "workers", "show", "worker01"])
     monkeypatch.setattr(
@@ -757,7 +687,7 @@ last ping   : 20180128T01:01:01
 
 
 def test_workers_show_json(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     last_ping = xmlrpc.client.DateTime("20180128T01:01:01")
     monkeypatch.setattr(
         sys, "argv", ["lavacli", "workers", "show", "worker01", "--json"]
@@ -793,7 +723,7 @@ def test_workers_show_json(setup, monkeypatch, capsys):
 
 
 def test_workers_show_yaml(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     last_ping = xmlrpc.client.DateTime("20180128T01:01:01")
     monkeypatch.setattr(
         sys, "argv", ["lavacli", "workers", "show", "worker01", "--yaml"]
@@ -830,29 +760,8 @@ state: Idle
     )
 
 
-def test_workers_update_before_2017_12(setup, monkeypatch, capsys):
-    version = "2017.11"
-    monkeypatch.setattr(
-        sys, "argv", ["lavacli", "workers", "update", "worker01", "--disable"]
-    )
-    monkeypatch.setattr(
-        xmlrpc.client.ServerProxy,
-        "data",
-        [
-            {"request": "system.version", "args": (), "ret": version},
-            {
-                "request": "scheduler.workers.update",
-                "args": ("worker01", None, True),
-                "ret": None,
-            },
-        ],
-    )
-    assert main() == 0  # nosec
-    assert capsys.readouterr()[0] == ""  # nosec
-
-
 def test_workers_update(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(
         sys,
         "argv",

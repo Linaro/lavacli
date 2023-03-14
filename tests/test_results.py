@@ -24,7 +24,7 @@ from lavacli import main
 
 
 def test_results_job(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "results", "1234"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -49,7 +49,7 @@ def test_results_job(setup, monkeypatch, capsys):
 
 
 def test_results_job_isatty(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "results", "1234"])
     monkeypatch.setattr(sys.stdout, "isatty", lambda: True)
     monkeypatch.setattr(
@@ -76,7 +76,7 @@ def test_results_job_isatty(setup, monkeypatch, capsys):
 
 
 def test_results_job_json(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "results", "1234", "--json"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -98,7 +98,7 @@ def test_results_job_json(setup, monkeypatch, capsys):
 
 
 def test_results_job_yaml(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "results", "1234", "--yaml"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -122,7 +122,7 @@ def test_results_job_yaml(setup, monkeypatch, capsys):
 
 
 def test_results_suite(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "results", "1234", "lava"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -147,7 +147,7 @@ def test_results_suite(setup, monkeypatch, capsys):
 
 
 def test_results_suite_json(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "results", "1234", "lava", "--json"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -169,7 +169,7 @@ def test_results_suite_json(setup, monkeypatch, capsys):
 
 
 def test_results_suite_yaml(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "results", "1234", "lava", "--yaml"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -193,7 +193,7 @@ def test_results_suite_yaml(setup, monkeypatch, capsys):
 
 
 def test_results_case(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "results", "1234", "lava", "validate"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -212,7 +212,7 @@ def test_results_case(setup, monkeypatch, capsys):
 
 
 def test_results_case_isatty_pass(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "results", "1234", "lava", "validate"])
     monkeypatch.setattr(sys.stdout, "isatty", lambda: True)
     monkeypatch.setattr(
@@ -232,7 +232,7 @@ def test_results_case_isatty_pass(setup, monkeypatch, capsys):
 
 
 def test_results_case_isatty_fail(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "results", "1234", "lava", "validate"])
     monkeypatch.setattr(sys.stdout, "isatty", lambda: True)
     monkeypatch.setattr(
@@ -252,7 +252,7 @@ def test_results_case_isatty_fail(setup, monkeypatch, capsys):
 
 
 def test_results_case_isatty_skip(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "results", "1234", "lava", "validate"])
     monkeypatch.setattr(sys.stdout, "isatty", lambda: True)
     monkeypatch.setattr(
@@ -272,7 +272,7 @@ def test_results_case_isatty_skip(setup, monkeypatch, capsys):
 
 
 def test_results_case_1(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "results", "1234", "lava", "validate"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -291,7 +291,7 @@ def test_results_case_1(setup, monkeypatch, capsys):
 
 
 def test_results_case_json(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(
         sys, "argv", ["lavacli", "results", "1234", "lava", "validate", "--json"]
     )
@@ -314,7 +314,7 @@ def test_results_case_json(setup, monkeypatch, capsys):
 
 
 def test_results_case_yaml(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(
         sys, "argv", ["lavacli", "results", "1234", "lava", "validate", "--yaml"]
     )

@@ -41,26 +41,12 @@ def configure_parser(parser, version):
     owner.add_argument("--user", default=None, help="device owner")
     owner.add_argument("--group", default=None, help="device group owner")
 
-    if version >= (2018, 1):
-        devices_add.add_argument(
-            "--health",
-            default=None,
-            choices=["GOOD", "UNKNOWN", "LOOPING", "BAD", "MAINTENANCE", "RETIRED"],
-            help="device health",
-        )
-    else:
-        devices_add.add_argument(
-            "--status",
-            default=None,
-            choices=["OFFLINE", "IDLE", "RUNNING", "OFFLINING", "RETIRED", "RESERVED"],
-            help="device status",
-        )
-        devices_add.add_argument(
-            "--health",
-            default=None,
-            choices=["UNKNOWN", "PASS", "FAIL", "LOOPING"],
-            help="device health status",
-        )
+    devices_add.add_argument(
+        "--health",
+        default=None,
+        choices=["GOOD", "UNKNOWN", "LOOPING", "BAD", "MAINTENANCE", "RETIRED"],
+        help="device health",
+    )
 
     devices_add.add_argument(
         "--private",
@@ -128,24 +114,21 @@ def configure_parser(parser, version):
     )
 
     # "maintenance"
-    if version >= (2018, 1):
-        devices_maintenance = sub.add_parser(
-            "maintenance", help="maintenance the device"
-        )
-        devices_maintenance.add_argument("name", help="device name")
-        devices_maintenance.add_argument(
-            "--force",
-            default=False,
-            action="store_true",
-            help="force device maintenance by canceling running job",
-        )
-        devices_maintenance.add_argument(
-            "--no-wait",
-            dest="wait",
-            default=True,
-            action="store_false",
-            help="do not wait for the device to be idle",
-        )
+    devices_maintenance = sub.add_parser("maintenance", help="maintenance the device")
+    devices_maintenance.add_argument("name", help="device name")
+    devices_maintenance.add_argument(
+        "--force",
+        default=False,
+        action="store_true",
+        help="force device maintenance by canceling running job",
+    )
+    devices_maintenance.add_argument(
+        "--no-wait",
+        dest="wait",
+        default=True,
+        action="store_false",
+        help="do not wait for the device to be idle",
+    )
 
     # "show"
     devices_show = sub.add_parser("show", help="show device details")
@@ -213,26 +196,12 @@ def configure_parser(parser, version):
     owner.add_argument("--user", default=None, help="device owner")
     owner.add_argument("--group", default=None, help="device group owner")
 
-    if version >= (2018, 1):
-        devices_update.add_argument(
-            "--health",
-            default=None,
-            choices=["GOOD", "UNKNOWN", "LOOPING", "BAD", "MAINTENANCE", "RETIRED"],
-            help="device health",
-        )
-    else:
-        devices_update.add_argument(
-            "--status",
-            default=None,
-            choices=["OFFLINE", "IDLE", "RUNNING", "OFFLINING", "RETIRED", "RESERVED"],
-            help="device status",
-        )
-        devices_update.add_argument(
-            "--health",
-            default=None,
-            choices=["UNKNOWN", "PASS", "FAIL", "LOOPING"],
-            help="device health status",
-        )
+    devices_update.add_argument(
+        "--health",
+        default=None,
+        choices=["GOOD", "UNKNOWN", "LOOPING", "BAD", "MAINTENANCE", "RETIRED"],
+        help="device health",
+    )
 
     display = devices_update.add_mutually_exclusive_group()
     display.add_argument(
@@ -248,29 +217,16 @@ def help_string():
 
 
 def handle_add(proxy, options, config):
-    if config["version"] >= (2018, 1):
-        proxy.scheduler.devices.add(
-            options.name,
-            options.type,
-            options.worker,
-            options.user,
-            options.group,
-            not options.private,
-            options.health,
-            options.description,
-        )
-    else:
-        proxy.scheduler.devices.add(
-            options.name,
-            options.type,
-            options.worker,
-            options.user,
-            options.group,
-            not options.private,
-            options.status,
-            options.health,
-            options.description,
-        )
+    proxy.scheduler.devices.add(
+        options.name,
+        options.type,
+        options.worker,
+        options.user,
+        options.group,
+        not options.private,
+        options.health,
+        options.description,
+    )
     return 0
 
 
@@ -348,21 +304,15 @@ def handle_list(proxy, options, config):
     else:
         print("Devices:")
         for device in devices:
-            if config["version"] >= (2018, 1):
-                print(
-                    "* %s (%s): %s,%s"
-                    % (
-                        device["hostname"],
-                        device["type"],
-                        device["state"],
-                        device["health"],
-                    )
+            print(
+                "* %s (%s): %s,%s"
+                % (
+                    device["hostname"],
+                    device["type"],
+                    device["state"],
+                    device["health"],
                 )
-            else:
-                print(
-                    "* %s (%s): %s"
-                    % (device["hostname"], device["type"], device["status"])
-                )
+            )
     return 0
 
 
@@ -397,11 +347,8 @@ def handle_show(proxy, options, config):
     else:
         print("name        : %s" % device["hostname"])
         print("device-type : %s" % device["device_type"])
-        if config["version"] >= (2018, 1):
-            print("state       : %s" % device["state"])
-            print("health      : %s" % device["health"])
-        else:
-            print("status      : %s" % device["status"])
+        print("state       : %s" % device["state"])
+        print("health      : %s" % device["health"])
         if config["version"] < (2019, 9):
             print("user        : %s" % device["user"])
             print("group       : %s" % device["group"])
@@ -436,27 +383,15 @@ def handle_tags(proxy, options, _):
 
 
 def handle_update(proxy, options, config):
-    if config["version"] >= (2018, 1):
-        proxy.scheduler.devices.update(
-            options.name,
-            options.worker,
-            options.user,
-            options.group,
-            options.public,
-            options.health,
-            options.description,
-        )
-    else:
-        proxy.scheduler.devices.update(
-            options.name,
-            options.worker,
-            options.user,
-            options.group,
-            options.public,
-            options.status,
-            options.health,
-            options.description,
-        )
+    proxy.scheduler.devices.update(
+        options.name,
+        options.worker,
+        options.user,
+        options.group,
+        options.public,
+        options.health,
+        options.description,
+    )
     return 0
 
 

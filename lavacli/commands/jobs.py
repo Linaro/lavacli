@@ -57,13 +57,12 @@ def configure_parser(parser, version):
     jobs_cancel = sub.add_parser("cancel", help="cancel a job")
     jobs_cancel.add_argument("job_id", nargs="+", help="job id")
 
-    if version >= (2018, 4):
-        # "config"
-        jobs_config = sub.add_parser("config", help="job configuration")
-        jobs_config.add_argument("job_id", help="job id")
-        jobs_config.add_argument(
-            "--dest", default=".", help="save files into this directory"
-        )
+    # "config"
+    jobs_config = sub.add_parser("config", help="job configuration")
+    jobs_config.add_argument("job_id", help="job id")
+    jobs_config.add_argument(
+        "--dest", default=".", help="save files into this directory"
+    )
 
     # "definition"
     jobs_definition = sub.add_parser("definition", help="job definition")
@@ -71,41 +70,39 @@ def configure_parser(parser, version):
 
     # "list"
     jobs_list = sub.add_parser("list", help="list jobs")
-    if version >= (2018, 4):
-        jobs_list.add_argument(
-            "--state",
-            type=str,
-            default=None,
-            choices=[
-                "SUBMITTED",
-                "SCHEDULING",
-                "SCHEDULED",
-                "RUNNING",
-                "CANCELING",
-                "FINISHED",
-            ],
-            help="filter jobs by state",
-        )
-        jobs_list.add_argument(
-            "--health",
-            type=str,
-            default=None,
-            choices=["UNKNOWN", "COMPLETE", "INCOMPLETE", "CANCELED"],
-            help="filter jobs by health",
-        )
-    if version >= (2018, 10):
-        jobs_list.add_argument(
-            "--since",
-            type=int,
-            default=0,
-            help="Filter by jobs which completed in the last N minutes.",
-        )
-        jobs_list.add_argument(
-            "--verbose",
-            dest="verbose",
-            action="store_true",
-            help="If verbose is True, add extra keys, including error_type.",
-        )
+    jobs_list.add_argument(
+        "--state",
+        type=str,
+        default=None,
+        choices=[
+            "SUBMITTED",
+            "SCHEDULING",
+            "SCHEDULED",
+            "RUNNING",
+            "CANCELING",
+            "FINISHED",
+        ],
+        help="filter jobs by state",
+    )
+    jobs_list.add_argument(
+        "--health",
+        type=str,
+        default=None,
+        choices=["UNKNOWN", "COMPLETE", "INCOMPLETE", "CANCELED"],
+        help="filter jobs by health",
+    )
+    jobs_list.add_argument(
+        "--since",
+        type=int,
+        default=0,
+        help="Filter by jobs which completed in the last N minutes.",
+    )
+    jobs_list.add_argument(
+        "--verbose",
+        dest="verbose",
+        action="store_true",
+        help="If verbose is True, add extra keys, including error_type.",
+    )
     jobs_list.add_argument(
         "--start", type=int, default=0, help="skip the N first jobs [default=0]"
     )
@@ -142,34 +139,31 @@ def configure_parser(parser, version):
     configure_log_options(jobs_logs)
 
     # "queue"
-    if version >= (2019, 1):
-        jobs_queue = sub.add_parser("queue", help="job queue")
-        jobs_queue.add_argument(
-            "device_types", nargs="*", help="filter by device-types"
-        )
-        out_format = jobs_queue.add_mutually_exclusive_group()
-        out_format.add_argument(
-            "--json",
-            dest="output_format",
-            default=None,
-            action="store_const",
-            const="json",
-            help="print as json",
-        )
-        out_format.add_argument(
-            "--yaml",
-            dest="output_format",
-            action="store_const",
-            const="yaml",
-            default=None,
-            help="print as yaml",
-        )
-        jobs_queue.add_argument(
-            "--start", type=int, default=0, help="skip the N first jobs [default=0]"
-        )
-        jobs_queue.add_argument(
-            "--limit", type=int, default=25, help="limit to N jobs [default=25]"
-        )
+    jobs_queue = sub.add_parser("queue", help="job queue")
+    jobs_queue.add_argument("device_types", nargs="*", help="filter by device-types")
+    out_format = jobs_queue.add_mutually_exclusive_group()
+    out_format.add_argument(
+        "--json",
+        dest="output_format",
+        default=None,
+        action="store_const",
+        const="json",
+        help="print as json",
+    )
+    out_format.add_argument(
+        "--yaml",
+        dest="output_format",
+        action="store_const",
+        const="yaml",
+        default=None,
+        help="print as yaml",
+    )
+    jobs_queue.add_argument(
+        "--start", type=int, default=0, help="skip the N first jobs [default=0]"
+    )
+    jobs_queue.add_argument(
+        "--limit", type=int, default=25, help="limit to N jobs [default=25]"
+    )
 
     # "resubmit"
     jobs_resubmit = sub.add_parser("resubmit", help="resubmit a job")
@@ -273,22 +267,21 @@ def configure_parser(parser, version):
             "--strict", action="store_true", default=False, help="check in strict mode"
         )
 
-    if version >= (2018, 1):
-        # "wait"
-        jobs_wait = sub.add_parser("wait", help="wait for the job to finish")
-        jobs_wait.add_argument("job_id", help="job id")
-        jobs_wait.add_argument(
-            "--polling",
-            default=5,
-            type=int,
-            help="polling interval in seconds [default=5s]",
-        )
-        jobs_wait.add_argument(
-            "--timeout",
-            default=0,
-            type=int,
-            help="Maximum time to wait in seconds, 0 to disable [default=0s]",
-        )
+    # "wait"
+    jobs_wait = sub.add_parser("wait", help="wait for the job to finish")
+    jobs_wait.add_argument("job_id", help="job id")
+    jobs_wait.add_argument(
+        "--polling",
+        default=5,
+        type=int,
+        help="polling interval in seconds [default=5s]",
+    )
+    jobs_wait.add_argument(
+        "--timeout",
+        default=0,
+        type=int,
+        help="Maximum time to wait in seconds, 0 to disable [default=0s]",
+    )
 
 
 def help_string():
@@ -342,21 +335,14 @@ def handle_definition(proxy, options, _):
 
 
 def handle_list(proxy, options, config):
-    if config["version"] >= (2018, 10):
-        jobs = proxy.scheduler.jobs.list(
-            options.state,
-            options.health,
-            options.start,
-            options.limit,
-            options.since,
-            options.verbose,
-        )
-    elif config["version"] >= (2018, 4):
-        jobs = proxy.scheduler.jobs.list(
-            options.state, options.health, options.start, options.limit
-        )
-    else:
-        jobs = proxy.scheduler.jobs.list(options.start, options.limit)
+    jobs = proxy.scheduler.jobs.list(
+        options.state,
+        options.health,
+        options.start,
+        options.limit,
+        options.since,
+        options.verbose,
+    )
 
     if options.output_format == "json":
         print(json.dumps(jobs))
@@ -365,7 +351,7 @@ def handle_list(proxy, options, config):
     else:
         print(f"Jobs (from {1 + options.start} to {options.start + options.limit}):")
         for job in jobs:
-            if config["version"] >= (2018, 10) and options.verbose:
+            if options.verbose:
                 if job["error_type"]:
                     print(
                         "* %s: %s,%s [%s] (%s) - %s %s <%s> <%s> %s: %s"
@@ -399,24 +385,13 @@ def handle_list(proxy, options, config):
                         )
                     )
 
-            elif config["version"] >= (2018, 1):
+            else:
                 print(
                     "* %s: %s,%s [%s] (%s) - %s"
                     % (
                         job["id"],
                         job["state"],
                         job["health"],
-                        job["submitter"],
-                        job["description"],
-                        job["device_type"],
-                    )
-                )
-            else:
-                print(
-                    "* %s: %s [%s] (%s) - %s"
-                    % (
-                        job["id"],
-                        job["status"],
                         job["submitter"],
                         job["description"],
                         job["device_type"],
@@ -497,16 +472,8 @@ def print_logs(logs, raw, filters):
 
 
 def _download_logs(proxy, version, job_id, start, end):
-    if version >= (2018, 6):
-        (finished, data) = proxy.scheduler.jobs.logs(job_id, start, end)
-        logs = safe_yaml.load(str(data))
-    else:
-        (finished, data) = proxy.scheduler.jobs.logs(job_id, start)
-        logs = safe_yaml.load(str(data))
-        if end is not None and len(logs) >= end - start:
-            if end < start:
-                end = start
-            logs = logs[: end - start]
+    (finished, data) = proxy.scheduler.jobs.logs(job_id, start, end)
+    logs = safe_yaml.load(str(data))
     return (finished, logs)
 
 
@@ -684,11 +651,8 @@ def handle_show(proxy, options, config):
         print("device-type : %s" % job["device_type"])
         print("device      : %s" % job["device"])
         print("health-check: %s" % job["health_check"])
-        if config["version"] >= (2018, 1):
-            print("state       : %s" % job["state"])
-            print("Health      : %s" % job["health"])
-        else:
-            print("status      : %s" % job["status"])
+        print("state       : %s" % job["state"])
+        print("Health      : %s" % job["health"])
         if job.get("failure_comment"):
             print("failure     : %s" % job["failure_comment"])
         print("pipeline    : %s" % job["pipeline"])

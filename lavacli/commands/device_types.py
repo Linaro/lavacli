@@ -97,25 +97,24 @@ def configure_parser(parser, version):
         help="print as yaml",
     )
 
-    if version >= (2018, 4):
-        # "heath-check"
-        dt_hc = sub.add_parser("health-check", help="device-type health-check")
-        dt_sub = dt_hc.add_subparsers(dest="sub_sub_sub_command", help="Sub commands")
-        dt_sub.required = True
-        if version >= (2022, 4):
-            dt_delete = dt_sub.add_parser(
-                "delete", help="delete the device-type health-check"
-            )
-            dt_delete.add_argument("name", help="name of the device-type")
-
-        dt_get = dt_sub.add_parser("get", help="get the device-type health-check")
-        dt_get.add_argument("name", help="name of the device-type")
-
-        dt_set = dt_sub.add_parser("set", help="set the device-type health-check")
-        dt_set.add_argument("name", help="name of the device-type")
-        dt_set.add_argument(
-            "definition", type=argparse.FileType("r"), help="health-check definition"
+    # "heath-check"
+    dt_hc = sub.add_parser("health-check", help="device-type health-check")
+    dt_sub = dt_hc.add_subparsers(dest="sub_sub_sub_command", help="Sub commands")
+    dt_sub.required = True
+    if version >= (2022, 4):
+        dt_delete = dt_sub.add_parser(
+            "delete", help="delete the device-type health-check"
         )
+        dt_delete.add_argument("name", help="name of the device-type")
+
+    dt_get = dt_sub.add_parser("get", help="get the device-type health-check")
+    dt_get.add_argument("name", help="name of the device-type")
+
+    dt_set = dt_sub.add_parser("set", help="set the device-type health-check")
+    dt_set.add_argument("name", help="name of the device-type")
+    dt_set.add_argument(
+        "definition", type=argparse.FileType("r"), help="health-check definition"
+    )
 
     # "list"
     dt_list = sub.add_parser("list", help="list available device-types")

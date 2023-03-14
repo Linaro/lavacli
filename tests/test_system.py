@@ -24,7 +24,7 @@ from lavacli import main
 
 
 def test_system_active(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "system", "active"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -59,7 +59,7 @@ def test_system_active(setup, monkeypatch, capsys):
 
 
 def test_system_api(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "system", "api"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -83,7 +83,7 @@ def test_system_export(setup, monkeypatch, capsys, tmpdir):
         xmlrpc.client.ServerProxy,
         "data",
         [
-            {"request": "system.version", "args": (), "ret": "2018.6"},
+            {"request": "system.version", "args": (), "ret": "2019.1"},
             {
                 "request": "scheduler.aliases.list",
                 "args": (),
@@ -290,7 +290,7 @@ def test_system_maintenance(setup, monkeypatch, capsys):
         xmlrpc.client.ServerProxy,
         "data",
         [
-            {"request": "system.version", "args": (), "ret": "2018.6"},
+            {"request": "system.version", "args": (), "ret": "2019.1"},
             {
                 "request": "scheduler.workers.list",
                 "args": (),
@@ -432,7 +432,7 @@ def test_system_maintenance_exclude(setup, monkeypatch, capsys):
         xmlrpc.client.ServerProxy,
         "data",
         [
-            {"request": "system.version", "args": (), "ret": "2018.6"},
+            {"request": "system.version", "args": (), "ret": "2019.1"},
             {
                 "request": "scheduler.workers.list",
                 "args": (),
@@ -555,7 +555,7 @@ def test_system_maintenance_force(setup, monkeypatch, capsys):
         xmlrpc.client.ServerProxy,
         "data",
         [
-            {"request": "system.version", "args": (), "ret": "2018.6"},
+            {"request": "system.version", "args": (), "ret": "2019.1"},
             {
                 "request": "scheduler.workers.list",
                 "args": (),
@@ -671,7 +671,7 @@ def test_system_methods_list(setup, monkeypatch, capsys):
         xmlrpc.client.ServerProxy,
         "data",
         [
-            {"request": "system.version", "args": (), "ret": "2018.6"},
+            {"request": "system.version", "args": (), "ret": "2019.1"},
             {
                 "request": "system.listMethods",
                 "args": (),
@@ -698,7 +698,7 @@ def test_system_methods_help(setup, monkeypatch, capsys):
         xmlrpc.client.ServerProxy,
         "data",
         [
-            {"request": "system.version", "args": (), "ret": "2018.6"},
+            {"request": "system.version", "args": (), "ret": "2019.1"},
             {
                 "request": "system.methodHelp",
                 "args": ("system.version",),
@@ -752,7 +752,7 @@ def test_system_methods_signature(setup, monkeypatch, capsys):
         xmlrpc.client.ServerProxy,
         "data",
         [
-            {"request": "system.version", "args": (), "ret": "2018.6"},
+            {"request": "system.version", "args": (), "ret": "2019.1"},
             {
                 "request": "system.methodSignature",
                 "args": ("system.version",),
@@ -767,7 +767,7 @@ def test_system_methods_signature(setup, monkeypatch, capsys):
 
 
 def test_system_version(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "system", "version"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -779,11 +779,11 @@ def test_system_version(setup, monkeypatch, capsys):
     )
 
     assert main() == 0  # nosec
-    assert capsys.readouterr()[0] == "2018.4\n"  # nosec
+    assert capsys.readouterr()[0] == "2019.1\n"  # nosec
 
 
 def test_system_whoami(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "system", "whoami"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -799,7 +799,7 @@ def test_system_whoami(setup, monkeypatch, capsys):
 
 
 def test_system_whoami_anonymous(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "system", "whoami"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,

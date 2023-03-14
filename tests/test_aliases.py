@@ -60,7 +60,7 @@ def test_aliases_add(setup, monkeypatch, capsys):
 
 
 def test_aliases_delete(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "aliases", "delete", "new_alias"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -79,7 +79,7 @@ def test_aliases_delete(setup, monkeypatch, capsys):
 
 
 def test_aliases_list_empty(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "aliases", "list"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -94,7 +94,7 @@ def test_aliases_list_empty(setup, monkeypatch, capsys):
 
 
 def test_aliases_list(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "aliases", "list"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -115,7 +115,7 @@ def test_aliases_list(setup, monkeypatch, capsys):
 
 
 def test_aliases_list_json(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "aliases", "list", "--json"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -134,7 +134,7 @@ def test_aliases_list_json(setup, monkeypatch, capsys):
 
 
 def test_aliases_list_yaml(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "aliases", "list", "--yaml"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -220,7 +220,7 @@ def test_aliases_show_json_before_2019_05(setup, monkeypatch, capsys):
 
 
 def test_aliases_show_json(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "aliases", "show", "kvm", "--json"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,

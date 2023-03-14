@@ -192,30 +192,13 @@ def configure_parser(parser, version):
     update_parser.add_argument(
         "--description", type=str, default=None, help="worker description"
     )
-    if version >= (2017, 12):
-        update_parser.add_argument(
-            "--health",
-            type=str,
-            default=None,
-            choices=["ACTIVE", "MAINTENANCE", "RETIRED"],
-            help="worker health",
-        )
-    else:
-        display = update_parser.add_mutually_exclusive_group()
-        display.add_argument(
-            "--disable",
-            action="store_false",
-            default=None,
-            dest="display",
-            help="disable the worker",
-        )
-        display.add_argument(
-            "--enable",
-            action="store_true",
-            default=None,
-            dest="display",
-            help="enable the worker",
-        )
+    update_parser.add_argument(
+        "--health",
+        type=str,
+        default=None,
+        choices=["ACTIVE", "MAINTENANCE", "RETIRED"],
+        help="worker health",
+    )
     if version >= (2020, 1):
         update_parser.add_argument(
             "--job-limit", type=positive_integer, default=None, help="job limit"
@@ -339,19 +322,10 @@ def handle_show(proxy, options, config):
     else:
         print("hostname    : %s" % worker["hostname"])
         print("description : %s" % worker["description"])
-
-        if config["version"] >= (2017, 12):
-            print("state       : %s" % worker["state"])
-            print("health      : %s" % worker["health"])
-        else:
-            print("master      : %s" % worker["master"])
-            print("hidden      : %s" % worker["hidden"])
-
-        if config["version"] >= (2018, 1):
-            print("devices     : %s" % ", ".join(worker["devices"]))
-            print("last ping   : %s" % worker["last_ping"])
-        else:
-            print("devices     : %d" % worker["devices"])
+        print("state       : %s" % worker["state"])
+        print("health      : %s" % worker["health"])
+        print("devices     : %s" % ", ".join(worker["devices"]))
+        print("last ping   : %s" % worker["last_ping"])
 
         if config["version"] >= (2020, 1):
             print("job limit   : %d" % worker["job_limit"])
@@ -369,13 +343,9 @@ def handle_update(proxy, options, config):
         proxy.scheduler.workers.update(
             options.name, options.description, options.health, options.job_limit
         )
-    elif config["version"] >= (2017, 12):
-        proxy.scheduler.workers.update(
-            options.name, options.description, options.health
-        )
     else:
         proxy.scheduler.workers.update(
-            options.name, options.description, not options.display
+            options.name, options.description, options.health
         )
     return 0
 

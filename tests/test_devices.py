@@ -24,140 +24,8 @@ import xmlrpc.client
 from lavacli import main
 
 
-def test_devices_add_before_2018_1(setup, monkeypatch, capsys):
-    version = "2017.12"
-    monkeypatch.setattr(
-        sys,
-        "argv",
-        [
-            "lavacli",
-            "devices",
-            "add",
-            "qemu01",
-            "--type",
-            "qemu",
-            "--worker",
-            "worker01",
-        ],
-    )
-    monkeypatch.setattr(
-        xmlrpc.client.ServerProxy,
-        "data",
-        [
-            {"request": "system.version", "args": (), "ret": version},
-            {
-                "request": "scheduler.devices.add",
-                "args": (
-                    "qemu01",
-                    "qemu",
-                    "worker01",
-                    None,
-                    None,
-                    True,
-                    None,
-                    None,
-                    None,
-                ),
-                "ret": None,
-            },
-        ],
-    )
-    assert main() == 0  # nosec
-    assert capsys.readouterr()[0] == ""  # nosec
-
-
-def test_devices_add_1_before_2018_1(setup, monkeypatch, capsys):
-    version = "2017.12"
-    monkeypatch.setattr(
-        sys,
-        "argv",
-        [
-            "lavacli",
-            "devices",
-            "add",
-            "qemu01",
-            "--type",
-            "qemu",
-            "--worker",
-            "worker01",
-            "--status",
-            "IDLE",
-            "--health",
-            "PASS",
-        ],
-    )
-    monkeypatch.setattr(
-        xmlrpc.client.ServerProxy,
-        "data",
-        [
-            {"request": "system.version", "args": (), "ret": version},
-            {
-                "request": "scheduler.devices.add",
-                "args": (
-                    "qemu01",
-                    "qemu",
-                    "worker01",
-                    None,
-                    None,
-                    True,
-                    "IDLE",
-                    "PASS",
-                    None,
-                ),
-                "ret": None,
-            },
-        ],
-    )
-    assert main() == 0  # nosec
-    assert capsys.readouterr()[0] == ""  # nosec
-
-
-def test_devices_add_2_before_2018_1(setup, monkeypatch, capsys):
-    version = "2017.12"
-    monkeypatch.setattr(
-        sys,
-        "argv",
-        [
-            "lavacli",
-            "devices",
-            "add",
-            "qemu01",
-            "--type",
-            "qemu",
-            "--worker",
-            "worker01",
-            "--user",
-            "self",
-        ],
-    )
-    monkeypatch.setattr(
-        xmlrpc.client.ServerProxy,
-        "data",
-        [
-            {"request": "system.version", "args": (), "ret": version},
-            {
-                "request": "scheduler.devices.add",
-                "args": (
-                    "qemu01",
-                    "qemu",
-                    "worker01",
-                    "self",
-                    None,
-                    True,
-                    None,
-                    None,
-                    None,
-                ),
-                "ret": None,
-            },
-        ],
-    )
-    assert main() == 0  # nosec
-    assert capsys.readouterr()[0] == ""  # nosec
-
-
-def test_devices_add_after_2018_1(setup, monkeypatch, capsys):
-    version = "2018.4"
+def test_devices_add(setup, monkeypatch, capsys):
+    version = "2019.1"
     monkeypatch.setattr(
         sys,
         "argv",
@@ -188,8 +56,8 @@ def test_devices_add_after_2018_1(setup, monkeypatch, capsys):
     assert capsys.readouterr()[0] == ""  # nosec
 
 
-def test_devices_add_1_after_2018_1(setup, monkeypatch, capsys):
-    version = "2018.4"
+def test_devices_add_1(setup, monkeypatch, capsys):
+    version = "2019.1"
     monkeypatch.setattr(
         sys,
         "argv",
@@ -222,8 +90,8 @@ def test_devices_add_1_after_2018_1(setup, monkeypatch, capsys):
     assert capsys.readouterr()[0] == ""  # nosec
 
 
-def test_devices_add_2_after_2018_1(setup, monkeypatch, capsys):
-    version = "2018.4"
+def test_devices_add_2(setup, monkeypatch, capsys):
+    version = "2019.1"
     monkeypatch.setattr(
         sys,
         "argv",
@@ -276,7 +144,7 @@ def test_devices_dict_delete(setup, monkeypatch, capsys):
 
 
 def test_devices_dict_get(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "devices", "dict", "get", "qemu01"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -295,7 +163,7 @@ def test_devices_dict_get(setup, monkeypatch, capsys):
 
 
 def test_devices_dict_get_render_field(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(
         sys,
         "argv",
@@ -318,7 +186,7 @@ def test_devices_dict_get_render_field(setup, monkeypatch, capsys):
 
 
 def test_devices_dict_get_render_field_out_of_range(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(
         sys,
         "argv",
@@ -341,7 +209,7 @@ def test_devices_dict_get_render_field_out_of_range(setup, monkeypatch, capsys):
 
 
 def test_devices_dict_get_render_field_missing(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(
         sys,
         "argv",
@@ -366,7 +234,7 @@ def test_devices_dict_get_render_field_missing(setup, monkeypatch, capsys):
 
 
 def test_devices_dict_get_render_field_missing_1(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(
         sys,
         "argv",
@@ -391,7 +259,7 @@ def test_devices_dict_get_render_field_missing_1(setup, monkeypatch, capsys):
 
 
 def test_devices_dict_get_render_field_missing_2(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(
         sys,
         "argv",
@@ -424,7 +292,7 @@ def test_devices_dict_get_render_field_missing_2(setup, monkeypatch, capsys):
 
 
 def test_devices_dict_get_jinja2_field(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(
         sys, "argv", ["lavacli", "devices", "dict", "get", "qemu01", "hello"]
     )
@@ -445,7 +313,7 @@ def test_devices_dict_get_jinja2_field(setup, monkeypatch, capsys):
 
 
 def test_devices_dict_get_jinja2_field_2(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(
         sys, "argv", ["lavacli", "devices", "dict", "get", "qemu01", "hello.0.bla"]
     )
@@ -466,7 +334,7 @@ def test_devices_dict_get_jinja2_field_2(setup, monkeypatch, capsys):
 
 
 def test_devices_dict_get_jinja2_field_missing(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(
         sys, "argv", ["lavacli", "devices", "dict", "get", "qemu01", "world"]
     )
@@ -487,7 +355,7 @@ def test_devices_dict_get_jinja2_field_missing(setup, monkeypatch, capsys):
 
 
 def test_devices_dict_set(setup, monkeypatch, capsys, tmpdir):
-    version = "2018.4"
+    version = "2019.1"
     with (tmpdir / "dict.jinja2").open("w") as f_conf:
         f_conf.write("{% set exclusive = True %}")
     monkeypatch.setattr(
@@ -512,7 +380,7 @@ def test_devices_dict_set(setup, monkeypatch, capsys, tmpdir):
 
 
 def test_devices_dict_set_error(setup, monkeypatch, capsys, tmpdir):
-    version = "2018.4"
+    version = "2019.1"
     with (tmpdir / "dict.jinja2").open("w") as f_conf:
         f_conf.write("{% set exclusive = True %}")
     monkeypatch.setattr(
@@ -537,7 +405,7 @@ def test_devices_dict_set_error(setup, monkeypatch, capsys, tmpdir):
 
 
 def test_devices_list(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "devices", "list"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -588,7 +456,7 @@ def test_devices_list(setup, monkeypatch, capsys):
 
 
 def test_devices_list_json(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "devices", "list", "--json"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -657,7 +525,7 @@ def test_devices_list_json(setup, monkeypatch, capsys):
 
 
 def test_devices_list_yaml(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "devices", "list", "--yaml"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -709,56 +577,8 @@ def test_devices_list_yaml(setup, monkeypatch, capsys):
     )
 
 
-def test_devices_list_before_2018_1(setup, monkeypatch, capsys, tmpdir):
-    version = "2017.12"
-    monkeypatch.setattr(sys, "argv", ["lavacli", "devices", "list"])
-    monkeypatch.setattr(
-        xmlrpc.client.ServerProxy,
-        "data",
-        [
-            {"request": "system.version", "args": (), "ret": version},
-            {
-                "request": "scheduler.devices.list",
-                "args": (False,),
-                "ret": [
-                    {
-                        "hostname": "qemu01",
-                        "type": "qemu",
-                        "status": "Idle",
-                        "current_job": None,
-                        "pipeline": True,
-                    },
-                    {
-                        "hostname": "qemu02",
-                        "type": "qemu",
-                        "status": "Running",
-                        "current_job": 1234,
-                        "pipeline": True,
-                    },
-                    {
-                        "hostname": "bbb01",
-                        "type": "bbb",
-                        "status": "Maintenance",
-                        "current_job": None,
-                        "pipeline": True,
-                    },
-                ],
-            },
-        ],
-    )
-    assert main() == 0  # nosec
-    assert (  # nosec
-        capsys.readouterr()[0]
-        == """Devices:
-* qemu01 (qemu): Idle
-* qemu02 (qemu): Running
-* bbb01 (bbb): Maintenance
-"""
-    )
-
-
 def test_devices_maintenance(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     last_ping = xmlrpc.client.DateTime("20180128T01:01:01")
 
     def sleep(duration):
@@ -845,7 +665,7 @@ def test_devices_maintenance(setup, monkeypatch, capsys):
 
 
 def test_devices_maintenance_force(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     last_ping = xmlrpc.client.DateTime("20180128T01:01:01")
     monkeypatch.setattr(
         sys, "argv", ["lavacli", "devices", "maintenance", "qemu01", "--force"]
@@ -909,7 +729,7 @@ def test_devices_maintenance_force(setup, monkeypatch, capsys):
 
 
 def test_devices_maintenance_without_current_job(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(
         sys, "argv", ["lavacli", "devices", "maintenance", "qemu01", "--force"]
     )
@@ -950,7 +770,7 @@ def test_devices_maintenance_without_current_job(setup, monkeypatch, capsys):
 
 
 def test_devices_show(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "devices", "show", "qemu01"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -1001,7 +821,7 @@ tags        : ['a', 'b']
 
 
 def test_devices_show_json(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "devices", "show", "qemu01", "--json"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -1050,7 +870,7 @@ def test_devices_show_json(setup, monkeypatch, capsys):
 
 
 def test_devices_show_yaml(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "devices", "show", "qemu01", "--yaml"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -1100,57 +920,8 @@ worker: worker01
     )
 
 
-def test_devices_show_before_2018_1(setup, monkeypatch, capsys):
-    version = "2017.12"
-    monkeypatch.setattr(sys, "argv", ["lavacli", "devices", "show", "qemu01"])
-    monkeypatch.setattr(
-        xmlrpc.client.ServerProxy,
-        "data",
-        [
-            {"request": "system.version", "args": (), "ret": version},
-            {
-                "request": "scheduler.devices.show",
-                "args": ("qemu01",),
-                "ret": {
-                    "hostname": "qemu01",
-                    "device_type": "qemu",
-                    "status": "Idle",
-                    "health_job": True,
-                    "description": None,
-                    "public": True,
-                    "pipeline": True,
-                    "has_device_dict": True,
-                    "worker": "worker01",
-                    "user": None,
-                    "group": "group01",
-                    "current_job": None,
-                    "tags": ["a", "b"],
-                },
-            },
-        ],
-    )
-    assert main() == 0  # nosec
-    assert (  # nosec
-        capsys.readouterr()[0]
-        == """name        : qemu01
-device-type : qemu
-status      : Idle
-user        : None
-group       : group01
-health job  : True
-description : None
-public      : True
-pipeline    : True
-device-dict : True
-worker      : worker01
-current job : None
-tags        : ['a', 'b']
-"""
-    )
-
-
 def test_devices_tags_add(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(
         sys, "argv", ["lavacli", "devices", "tags", "add", "qemu01", "hdd"]
     )
@@ -1171,7 +942,7 @@ def test_devices_tags_add(setup, monkeypatch, capsys):
 
 
 def test_devices_tags_delete(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(
         sys, "argv", ["lavacli", "devices", "tags", "delete", "qemu01", "hdd"]
     )
@@ -1192,7 +963,7 @@ def test_devices_tags_delete(setup, monkeypatch, capsys):
 
 
 def test_devices_tags_list(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(sys, "argv", ["lavacli", "devices", "tags", "list", "qemu01"])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -1211,7 +982,7 @@ def test_devices_tags_list(setup, monkeypatch, capsys):
 
 
 def test_devices_tags_list_json(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(
         sys, "argv", ["lavacli", "devices", "tags", "list", "--json", "qemu01"]
     )
@@ -1232,7 +1003,7 @@ def test_devices_tags_list_json(setup, monkeypatch, capsys):
 
 
 def test_devices_tags_list_yaml(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(
         sys, "argv", ["lavacli", "devices", "tags", "list", "--yaml", "qemu01"]
     )
@@ -1253,7 +1024,7 @@ def test_devices_tags_list_yaml(setup, monkeypatch, capsys):
 
 
 def test_devices_update(setup, monkeypatch, capsys):
-    version = "2018.4"
+    version = "2019.1"
     monkeypatch.setattr(
         sys,
         "argv",
@@ -1276,49 +1047,6 @@ def test_devices_update(setup, monkeypatch, capsys):
             {
                 "request": "scheduler.devices.update",
                 "args": ("qemu01", "worker01", None, None, None, "UNKNOWN", None),
-                "ret": None,
-            },
-        ],
-    )
-    assert main() == 0  # nosec
-    assert capsys.readouterr()[0] == ""  # nosec
-
-
-def test_devices_update_before_2018_1(setup, monkeypatch, capsys):
-    version = "2017.12"
-    monkeypatch.setattr(
-        sys,
-        "argv",
-        [
-            "lavacli",
-            "devices",
-            "update",
-            "qemu01",
-            "--worker",
-            "worker01",
-            "--status",
-            "IDLE",
-            "--health",
-            "UNKNOWN",
-        ],
-    )
-    monkeypatch.setattr(
-        xmlrpc.client.ServerProxy,
-        "data",
-        [
-            {"request": "system.version", "args": (), "ret": version},
-            {
-                "request": "scheduler.devices.update",
-                "args": (
-                    "qemu01",
-                    "worker01",
-                    None,
-                    None,
-                    None,
-                    "IDLE",
-                    "UNKNOWN",
-                    None,
-                ),
                 "ret": None,
             },
         ],

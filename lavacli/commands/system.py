@@ -30,8 +30,7 @@ def configure_parser(parser, version):
     sub.required = True
 
     # "active"
-    if version >= (2017, 12):
-        sub.add_parser("active", help="activate the system")
+    sub.add_parser("active", help="activate the system")
 
     #  "api"
     sub.add_parser("api", help="print server API version")
@@ -54,19 +53,18 @@ def configure_parser(parser, version):
     # sub.add_parser("import", help="import server configuration")
 
     # "maintenance"
-    if version >= (2017, 12):
-        sys_maintenance = sub.add_parser("maintenance", help="maintenance the system")
-        sys_maintenance.add_argument(
-            "--force",
-            default=False,
-            action="store_true",
-            help="force maintenance by canceling jobs",
-        )
-        sys_maintenance.add_argument(
-            "--exclude",
-            default=None,
-            help="comma separated list of workers to keep untouched",
-        )
+    sys_maintenance = sub.add_parser("maintenance", help="maintenance the system")
+    sys_maintenance.add_argument(
+        "--force",
+        default=False,
+        action="store_true",
+        help="force maintenance by canceling jobs",
+    )
+    sys_maintenance.add_argument(
+        "--exclude",
+        default=None,
+        help="comma separated list of workers to keep untouched",
+    )
 
     # "methods"
     sys_methods = sub.add_parser("methods", help="list methods")
@@ -132,24 +130,14 @@ def handle_export(proxy, options, config):
     for worker in proxy.scheduler.workers.list():
         print("* %s" % worker)
         w = proxy.scheduler.workers.show(worker)
-        if config["version"] >= (2017, 12):
-            workers.append(
-                {
-                    "hostname": w["hostname"],
-                    "description": w["description"],
-                    "state": w["state"],
-                    "health": w["health"],
-                }
-            )
-        else:
-            workers.append(
-                {
-                    "hostname": w["hostname"],
-                    "description": w["description"],
-                    "master": w["master"],
-                    "hidden": w["hidden"],
-                }
-            )
+        workers.append(
+            {
+                "hostname": w["hostname"],
+                "description": w["description"],
+                "state": w["state"],
+                "health": w["health"],
+            }
+        )
 
     print("Listing device-types")
     (dest / "device-types").mkdir(mode=0o755)
