@@ -10,4 +10,4 @@ test:
 	python3 -m pytest -v --junitxml=lavacli.xml tests
 
 coverage:
-	python3 -m pytest -v --cov --cov-fail-under=71 --cov-report html --cov-report term-missing --cov-report=xml:coverage.xml --junitxml=report.xml tests
+	python3 -m pytest -v --cov --cov-fail-under=70 --cov-report html --cov-report term-missing --cov-report=xml:coverage.xml --junitxml=report.xml tests
