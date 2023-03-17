@@ -20,8 +20,6 @@ import json
 import sys
 import xmlrpc.client
 
-import pytest
-
 from lavacli import main
 
 

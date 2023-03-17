@@ -148,8 +148,8 @@ def print_event(options, config, topic, dt, username, data):
 
 
 def loop_zmq_events(proxy, options, config, func):
-    import zmq
-    from zmq.utils.strtypes import b, u
+    import zmq  # pylint: disable=import-outside-toplevel
+    from zmq.utils.strtypes import b, u  # pylint: disable=import-outside-toplevel
 
     # Try to find the socket url
     url = _get_zmq_url(proxy, options, config)
