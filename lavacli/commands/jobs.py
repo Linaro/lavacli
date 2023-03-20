@@ -635,14 +635,14 @@ def handle_show(proxy, options, config):
     job = proxy.scheduler.jobs.show(options.job_id)
 
     if options.output_format == "json":
-        job["submit_time"] = job["submit_time"].value if job["submit_time"] else None
-        job["start_time"] = job["start_time"].value if job["start_time"] else None
-        job["end_time"] = job["end_time"].value if job["end_time"] else None
+        job["submit_time"] = job["submit_time"].value or None
+        job["start_time"] = job["start_time"].value or None
+        job["end_time"] = job["end_time"].value or None
         print(json.dumps(job))
     elif options.output_format == "yaml":
-        job["submit_time"] = job["submit_time"].value if job["submit_time"] else None
-        job["start_time"] = job["start_time"].value if job["start_time"] else None
-        job["end_time"] = job["end_time"].value if job["end_time"] else None
+        job["submit_time"] = job["submit_time"].value or None
+        job["start_time"] = job["start_time"].value or None
+        job["end_time"] = job["end_time"].value or None
         safe_yaml.dump(job, sys.stdout)
     else:
         print("id          : %s" % job["id"])
