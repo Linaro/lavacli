@@ -130,6 +130,44 @@ def configure_parser(parser, version):
         help="do not wait for the device to be idle",
     )
 
+    # "perms"
+    if version >= (2023, 3):
+        devices_perms = sub.add_parser("perms", help="permissions")
+        perms_sub = devices_perms.add_subparsers(
+            dest="sub_sub_sub_command", help="Sub commands"
+        )
+        perms_sub.required = True
+
+        perms_add = perms_sub.add_parser("add", help="add permissions")
+        perms_add.add_argument("name", help="name of the device")
+        perms_add.add_argument("group", help="group")
+        perms_add.add_argument("permission", help="permission")
+
+        perms_delete = perms_sub.add_parser("delete", help="delete permissions")
+        perms_delete.add_argument("name", help="name of the device")
+        perms_delete.add_argument("group", help="group")
+        perms_delete.add_argument("permission", help="permission")
+
+        perms_list = perms_sub.add_parser("list", help="list permissions")
+        perms_list.add_argument("name", help="name of the device")
+        out_format = perms_list.add_mutually_exclusive_group()
+        out_format.add_argument(
+            "--json",
+            dest="output_format",
+            default=None,
+            action="store_const",
+            const="json",
+            help="print as json",
+        )
+        out_format.add_argument(
+            "--yaml",
+            dest="output_format",
+            default=None,
+            action="store_const",
+            const="yaml",
+            help="print as yaml",
+        )
+
     # "show"
     devices_show = sub.add_parser("show", help="show device details")
     devices_show.add_argument("name", help="device name")
@@ -337,6 +375,28 @@ def handle_maintenance(proxy, options, _):
     return 0
 
 
+def handle_perms(proxy, options, _):
+    if options.sub_sub_sub_command == "add":
+        proxy.scheduler.devices.perms_add(
+            options.name, options.group, options.permission
+        )
+    elif options.sub_sub_sub_command == "delete":
+        proxy.scheduler.devices.perms_delete(
+            options.name, options.group, options.permission
+        )
+    elif options.sub_sub_sub_command == "list":
+        perms = proxy.scheduler.devices.perms_list(options.name)
+        if options.output_format == "json":
+            print(json.dumps(perms))
+        elif options.output_format == "yaml":
+            safe_yaml.dump(perms, sys.stdout)
+        else:
+            print("Permissions:")
+            for perm in perms:
+                print("* %s %s" % (perm["group"], perm["name"]))
+    return 0
+
+
 def handle_show(proxy, options, config):
     device = proxy.scheduler.devices.show(options.name)
 
@@ -401,6 +461,7 @@ def handle(proxy, options, config):
         "dict": handle_dict,
         "list": handle_list,
         "maintenance": handle_maintenance,
+        "perms": handle_perms,
         "show": handle_show,
         "tags": handle_tags,
         "update": handle_update,
