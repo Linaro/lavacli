@@ -74,7 +74,7 @@ def test_workers_add_1(setup, monkeypatch, capsys):
     assert capsys.readouterr()[0] == ""  # nosec
 
 
-def test_workers_config_delete(setup, monkeypatch, capsys, tmpdir):
+def test_workers_config_delete(setup, monkeypatch, capsys, tmp_path):
     version = "2022.4"
     monkeypatch.setattr(
         sys,
@@ -124,9 +124,9 @@ def test_workers_config_get(setup, monkeypatch, capsys):
     assert capsys.readouterr()[0] == "config content\n"  # nosec
 
 
-def test_workers_config_set(setup, monkeypatch, capsys, tmpdir):
+def test_workers_config_set(setup, monkeypatch, capsys, tmp_path):
     version = "2019.1"
-    with (tmpdir / "config.yaml").open("w") as f_conf:
+    with (tmp_path / "config.yaml").open("w") as f_conf:
         f_conf.write("config content")
     monkeypatch.setattr(
         sys,
@@ -137,7 +137,7 @@ def test_workers_config_set(setup, monkeypatch, capsys, tmpdir):
             "config",
             "set",
             "worker01",
-            str(tmpdir / "config.yaml"),
+            str(tmp_path / "config.yaml"),
         ],
     )
     monkeypatch.setattr(
@@ -156,9 +156,9 @@ def test_workers_config_set(setup, monkeypatch, capsys, tmpdir):
     assert capsys.readouterr()[0] == ""  # nosec
 
 
-def test_workers_config_set_error(setup, monkeypatch, capsys, tmpdir):
+def test_workers_config_set_error(setup, monkeypatch, capsys, tmp_path):
     version = "2019.1"
-    with (tmpdir / "config.yaml").open("w") as f_conf:
+    with (tmp_path / "config.yaml").open("w") as f_conf:
         f_conf.write("config content")
     monkeypatch.setattr(
         sys,
@@ -169,7 +169,7 @@ def test_workers_config_set_error(setup, monkeypatch, capsys, tmpdir):
             "config",
             "set",
             "worker01",
-            str(tmpdir / "config.yaml"),
+            str(tmp_path / "config.yaml"),
         ],
     )
     monkeypatch.setattr(
@@ -188,7 +188,7 @@ def test_workers_config_set_error(setup, monkeypatch, capsys, tmpdir):
     assert capsys.readouterr()[1] == "Unable to store worker configuration\n"  # nosec
 
 
-def test_workers_env_delete(setup, monkeypatch, capsys, tmpdir):
+def test_workers_env_delete(setup, monkeypatch, capsys, tmp_path):
     version = "2022.4"
     monkeypatch.setattr(
         sys,
@@ -230,14 +230,14 @@ def test_workers_env_get(setup, monkeypatch, capsys):
     assert capsys.readouterr()[0] == "env content\n"  # nosec
 
 
-def test_workers_env_set(setup, monkeypatch, capsys, tmpdir):
+def test_workers_env_set(setup, monkeypatch, capsys, tmp_path):
     version = "2019.6"
-    with (tmpdir / "env.yaml").open("w") as f_conf:
+    with (tmp_path / "env.yaml").open("w") as f_conf:
         f_conf.write("env content")
     monkeypatch.setattr(
         sys,
         "argv",
-        ["lavacli", "workers", "env", "set", "worker01", str(tmpdir / "env.yaml")],
+        ["lavacli", "workers", "env", "set", "worker01", str(tmp_path / "env.yaml")],
     )
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -255,14 +255,14 @@ def test_workers_env_set(setup, monkeypatch, capsys, tmpdir):
     assert capsys.readouterr()[0] == ""  # nosec
 
 
-def test_workers_env_set_error(setup, monkeypatch, capsys, tmpdir):
+def test_workers_env_set_error(setup, monkeypatch, capsys, tmp_path):
     version = "2019.6"
-    with (tmpdir / "env.yaml").open("w") as f_conf:
+    with (tmp_path / "env.yaml").open("w") as f_conf:
         f_conf.write("env content")
     monkeypatch.setattr(
         sys,
         "argv",
-        ["lavacli", "workers", "env", "set", "worker01", str(tmpdir / "env.yaml")],
+        ["lavacli", "workers", "env", "set", "worker01", str(tmp_path / "env.yaml")],
     )
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -280,7 +280,7 @@ def test_workers_env_set_error(setup, monkeypatch, capsys, tmpdir):
     assert capsys.readouterr()[1] == "Unable to store worker environment\n"  # nosec
 
 
-def test_workers_env_dut_delete(setup, monkeypatch, capsys, tmpdir):
+def test_workers_env_dut_delete(setup, monkeypatch, capsys, tmp_path):
     version = "2022.4"
     monkeypatch.setattr(
         sys,
@@ -324,14 +324,21 @@ def test_workers_env_dut_get(setup, monkeypatch, capsys):
     assert capsys.readouterr()[0] == "env-dut content\n"  # nosec
 
 
-def test_workers_env_dut_set(setup, monkeypatch, capsys, tmpdir):
+def test_workers_env_dut_set(setup, monkeypatch, capsys, tmp_path):
     version = "2022.4"
-    with (tmpdir / "env.yaml").open("w") as f_conf:
+    with (tmp_path / "env.yaml").open("w") as f_conf:
         f_conf.write("env-dut content")
     monkeypatch.setattr(
         sys,
         "argv",
-        ["lavacli", "workers", "env-dut", "set", "worker01", str(tmpdir / "env.yaml")],
+        [
+            "lavacli",
+            "workers",
+            "env-dut",
+            "set",
+            "worker01",
+            str(tmp_path / "env.yaml"),
+        ],
     )
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -349,14 +356,21 @@ def test_workers_env_dut_set(setup, monkeypatch, capsys, tmpdir):
     assert capsys.readouterr()[0] == ""  # nosec
 
 
-def test_workers_env_dut_set_error(setup, monkeypatch, capsys, tmpdir):
+def test_workers_env_dut_set_error(setup, monkeypatch, capsys, tmp_path):
     version = "2022.4"
-    with (tmpdir / "env.yaml").open("w") as f_conf:
+    with (tmp_path / "env.yaml").open("w") as f_conf:
         f_conf.write("env-dut content")
     monkeypatch.setattr(
         sys,
         "argv",
-        ["lavacli", "workers", "env-dut", "set", "worker01", str(tmpdir / "env.yaml")],
+        [
+            "lavacli",
+            "workers",
+            "env-dut",
+            "set",
+            "worker01",
+            str(tmp_path / "env.yaml"),
+        ],
     )
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,

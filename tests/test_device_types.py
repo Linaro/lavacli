@@ -206,7 +206,7 @@ def test_dt_aliases_list_empty(setup, monkeypatch, capsys):
     assert capsys.readouterr()[0] == "Aliases:\n"  # nosec
 
 
-def test_dt_hc_delete(setup, monkeypatch, capsys, tmpdir):
+def test_dt_hc_delete(setup, monkeypatch, capsys, tmp_path):
     version = "2022.4"
     monkeypatch.setattr(
         sys,
@@ -256,9 +256,9 @@ def test_dt_hc_get_after_2019_1(setup, monkeypatch, capsys):
     assert capsys.readouterr()[0] == "definition.yaml\n"  # nosec
 
 
-def test_dt_hc_set_after_2019_1(setup, monkeypatch, capsys, tmpdir):
+def test_dt_hc_set_after_2019_1(setup, monkeypatch, capsys, tmp_path):
     version = "2019.1"
-    with (tmpdir / "hc.yaml").open("w") as f_hc:
+    with (tmp_path / "hc.yaml").open("w") as f_hc:
         f_hc.write("definition")
     monkeypatch.setattr(
         sys,
@@ -269,7 +269,7 @@ def test_dt_hc_set_after_2019_1(setup, monkeypatch, capsys, tmpdir):
             "health-check",
             "set",
             "mydt",
-            str(tmpdir / "hc.yaml"),
+            str(tmp_path / "hc.yaml"),
         ],
     )
     monkeypatch.setattr(
@@ -497,7 +497,7 @@ owners_only: false
     )
 
 
-def test_dt_template_delete(setup, monkeypatch, capsys, tmpdir):
+def test_dt_template_delete(setup, monkeypatch, capsys, tmp_path):
     version = "2022.4"
     monkeypatch.setattr(
         sys,
@@ -547,9 +547,9 @@ def test_dt_template_get(setup, monkeypatch, capsys):
     assert capsys.readouterr()[0] == "template content\n"  # nosec
 
 
-def test_dt_template_set(setup, monkeypatch, capsys, tmpdir):
+def test_dt_template_set(setup, monkeypatch, capsys, tmp_path):
     version = "2019.1"
-    with (tmpdir / "template.jinja2").open("w") as f_hc:
+    with (tmp_path / "template.jinja2").open("w") as f_hc:
         f_hc.write("template definition")
     monkeypatch.setattr(
         sys,
@@ -560,7 +560,7 @@ def test_dt_template_set(setup, monkeypatch, capsys, tmpdir):
             "template",
             "set",
             "bbb",
-            str(tmpdir / "template.jinja2"),
+            str(tmp_path / "template.jinja2"),
         ],
     )
     monkeypatch.setattr(

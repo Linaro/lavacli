@@ -40,10 +40,10 @@ def test_jobs_cancel(setup, monkeypatch, capsys):
     assert capsys.readouterr()[0] == ""  # nosec
 
 
-def test_jobs_config(setup, monkeypatch, capsys, tmpdir):
+def test_jobs_config(setup, monkeypatch, capsys, tmp_path):
     version = "2019.1"
     monkeypatch.setattr(
-        sys, "argv", ["lavacli", "jobs", "config", "1234", "--dest", str(tmpdir)]
+        sys, "argv", ["lavacli", "jobs", "config", "1234", "--dest", str(tmp_path)]
     )
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -59,15 +59,15 @@ def test_jobs_config(setup, monkeypatch, capsys, tmpdir):
     )
     assert main() == 0  # nosec
     assert capsys.readouterr()[0] == ""  # nosec
-    with (tmpdir / "definition.yaml").open() as f_in:
+    with (tmp_path / "definition.yaml").open() as f_in:
         assert f_in.read() == "definition"  # nosec
-    with (tmpdir / "device.yaml").open() as f_in:
+    with (tmp_path / "device.yaml").open() as f_in:
         assert f_in.read() == "device"  # nosec
-    with (tmpdir / "dispatcher.yaml").open() as f_in:
+    with (tmp_path / "dispatcher.yaml").open() as f_in:
         assert f_in.read() == "dispatcher"  # nosec
-    with (tmpdir / "env.yaml").open() as f_in:
+    with (tmp_path / "env.yaml").open() as f_in:
         assert f_in.read() == "env"  # nosec
-    with (tmpdir / "env.dut.yaml").open() as f_in:
+    with (tmp_path / "env.dut.yaml").open() as f_in:
         assert f_in.read() == "env.dut"  # nosec
 
 
@@ -1067,18 +1067,18 @@ def test_jobs_resubmit_follow(setup, monkeypatch, capsys):
     )
 
 
-def test_jobs_run(setup, monkeypatch, capsys, tmpdir):
+def test_jobs_run(setup, monkeypatch, capsys, tmp_path):
     version = "2019.1"
     now = xmlrpc.client.DateTime("20180128T01:01:01")
 
     def sleep(duration):
         assert duration == 5  # nosec
 
-    with (tmpdir / "job.yaml").open("w") as f_out:
+    with (tmp_path / "job.yaml").open("w") as f_out:
         f_out.write("job definition")
     monkeypatch.setattr(time, "sleep", sleep)
     monkeypatch.setattr(
-        sys, "argv", ["lavacli", "jobs", "run", str(tmpdir / "job.yaml")]
+        sys, "argv", ["lavacli", "jobs", "run", str(tmp_path / "job.yaml")]
     )
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -1362,12 +1362,12 @@ visibility: Publicly visible
     )
 
 
-def test_jobs_submit(setup, monkeypatch, capsys, tmpdir):
+def test_jobs_submit(setup, monkeypatch, capsys, tmp_path):
     version = "2019.1"
-    with (tmpdir / "job.yaml").open("w") as f_out:
+    with (tmp_path / "job.yaml").open("w") as f_out:
         f_out.write("job definition as yaml")
     monkeypatch.setattr(
-        sys, "argv", ["lavacli", "jobs", "submit", str(tmpdir / "job.yaml")]
+        sys, "argv", ["lavacli", "jobs", "submit", str(tmp_path / "job.yaml")]
     )
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -1385,9 +1385,9 @@ def test_jobs_submit(setup, monkeypatch, capsys, tmpdir):
     assert capsys.readouterr()[0] == "5689\n"  # nosec
 
 
-def test_jobs_submit_url(setup, monkeypatch, capsys, tmpdir):
+def test_jobs_submit_url(setup, monkeypatch, capsys, tmp_path):
     version = "2019.1"
-    with (tmpdir / "job.yaml").open("w") as f_out:
+    with (tmp_path / "job.yaml").open("w") as f_out:
         f_out.write("job definition as yaml")
     monkeypatch.setattr(
         sys,
@@ -1398,7 +1398,7 @@ def test_jobs_submit_url(setup, monkeypatch, capsys, tmpdir):
             "https://localhost:8000/RPC2",
             "jobs",
             "submit",
-            str(tmpdir / "job.yaml"),
+            str(tmp_path / "job.yaml"),
             "--url",
         ],
     )
@@ -1420,12 +1420,12 @@ def test_jobs_submit_url(setup, monkeypatch, capsys, tmpdir):
     )
 
 
-def test_jobs_submit_url_identity_default(setup, monkeypatch, capsys, tmpdir):
+def test_jobs_submit_url_identity_default(setup, monkeypatch, capsys, tmp_path):
     version = "2019.1"
-    with (tmpdir / "job.yaml").open("w") as f_out:
+    with (tmp_path / "job.yaml").open("w") as f_out:
         f_out.write("job definition as yaml")
     monkeypatch.setattr(
-        sys, "argv", ["lavacli", "jobs", "submit", str(tmpdir / "job.yaml"), "--url"]
+        sys, "argv", ["lavacli", "jobs", "submit", str(tmp_path / "job.yaml"), "--url"]
     )
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -1445,11 +1445,11 @@ def test_jobs_submit_url_identity_default(setup, monkeypatch, capsys, tmpdir):
     )
 
 
-def test_jobs_submit_url_identity_admin(setup, monkeypatch, capsys, tmpdir):
+def test_jobs_submit_url_identity_admin(setup, monkeypatch, capsys, tmp_path):
     version = "2019.1"
-    with (tmpdir / "job.yaml").open("w") as f_out:
+    with (tmp_path / "job.yaml").open("w") as f_out:
         f_out.write("job definition as yaml")
-    with (tmpdir / "lavacli.yaml").open("w") as f_conf:
+    with (tmp_path / "lavacli.yaml").open("w") as f_conf:
         safe_yaml.dump(
             {
                 "default": {"uri": "https://lava.example.com/RPC2"},
@@ -1460,7 +1460,15 @@ def test_jobs_submit_url_identity_admin(setup, monkeypatch, capsys, tmpdir):
     monkeypatch.setattr(
         sys,
         "argv",
-        ["lavacli", "-i", "admin", "jobs", "submit", str(tmpdir / "job.yaml"), "--url"],
+        [
+            "lavacli",
+            "-i",
+            "admin",
+            "jobs",
+            "submit",
+            str(tmp_path / "job.yaml"),
+            "--url",
+        ],
     )
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -1480,13 +1488,13 @@ def test_jobs_submit_url_identity_admin(setup, monkeypatch, capsys, tmpdir):
     )
 
 
-def test_jobs_submit_multiple(setup, monkeypatch, capsys, tmpdir):
+def test_jobs_submit_multiple(setup, monkeypatch, capsys, tmp_path):
     version = "2019.1"
-    with (tmpdir / "job1.yaml").open("w") as f_out:
+    with (tmp_path / "job1.yaml").open("w") as f_out:
         f_out.write("first job definition as yaml")
-    with (tmpdir / "job2.yaml").open("w") as f_out:
+    with (tmp_path / "job2.yaml").open("w") as f_out:
         f_out.write("second job definition as yaml")
-    with (tmpdir / "job3.yaml").open("w") as f_out:
+    with (tmp_path / "job3.yaml").open("w") as f_out:
         f_out.write("third job definition as yaml")
     monkeypatch.setattr(
         sys,
@@ -1495,9 +1503,9 @@ def test_jobs_submit_multiple(setup, monkeypatch, capsys, tmpdir):
             "lavacli",
             "jobs",
             "submit",
-            str(tmpdir / "job1.yaml"),
-            str(tmpdir / "job2.yaml"),
-            str(tmpdir / "job3.yaml"),
+            str(tmp_path / "job1.yaml"),
+            str(tmp_path / "job2.yaml"),
+            str(tmp_path / "job3.yaml"),
         ],
     )
     monkeypatch.setattr(
@@ -1526,12 +1534,12 @@ def test_jobs_submit_multiple(setup, monkeypatch, capsys, tmpdir):
     assert capsys.readouterr()[0] == "5689\n5690\n5691\n5692\n"  # nosec
 
 
-def test_jobs_submit_multinode(setup, monkeypatch, capsys, tmpdir):
+def test_jobs_submit_multinode(setup, monkeypatch, capsys, tmp_path):
     version = "2019.1"
-    with (tmpdir / "job.yaml").open("w") as f_out:
+    with (tmp_path / "job.yaml").open("w") as f_out:
         f_out.write("job definition as yaml")
     monkeypatch.setattr(
-        sys, "argv", ["lavacli", "jobs", "submit", str(tmpdir / "job.yaml")]
+        sys, "argv", ["lavacli", "jobs", "submit", str(tmp_path / "job.yaml")]
     )
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -1549,9 +1557,9 @@ def test_jobs_submit_multinode(setup, monkeypatch, capsys, tmpdir):
     assert capsys.readouterr()[0] == "5689\n5698\n"  # nosec
 
 
-def test_jobs_submit_multinode_url(setup, monkeypatch, capsys, tmpdir):
+def test_jobs_submit_multinode_url(setup, monkeypatch, capsys, tmp_path):
     version = "2019.1"
-    with (tmpdir / "job.yaml").open("w") as f_out:
+    with (tmp_path / "job.yaml").open("w") as f_out:
         f_out.write("job definition as yaml")
     monkeypatch.setattr(
         sys,
@@ -1562,7 +1570,7 @@ def test_jobs_submit_multinode_url(setup, monkeypatch, capsys, tmpdir):
             "https://localhost:8000/RPC2",
             "jobs",
             "submit",
-            str(tmpdir / "job.yaml"),
+            str(tmp_path / "job.yaml"),
             "--url",
         ],
     )
@@ -1690,12 +1698,14 @@ def test_jobs_wait(setup, monkeypatch, capsys):
     assert capsys.readouterr()[0] == "Submitted\nRunning.\n"  # nosec
 
 
-def test_jobs_submit_follow(setup, monkeypatch, capsys, tmpdir):
+def test_jobs_submit_follow(setup, monkeypatch, capsys, tmp_path):
     version = "2019.1"
-    with (tmpdir / "job.yaml").open("w") as f_out:
+    with (tmp_path / "job.yaml").open("w") as f_out:
         f_out.write("job definition as yaml")
     monkeypatch.setattr(
-        sys, "argv", ["lavacli", "jobs", "submit", "--follow", str(tmpdir / "job.yaml")]
+        sys,
+        "argv",
+        ["lavacli", "jobs", "submit", "--follow", str(tmp_path / "job.yaml")],
     )
     now = xmlrpc.client.DateTime("20180128T01:01:01")
     monkeypatch.setattr(

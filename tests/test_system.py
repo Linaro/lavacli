@@ -74,10 +74,10 @@ def test_system_api(setup, monkeypatch, capsys):
     assert capsys.readouterr()[0] == "2\n"  # nosec
 
 
-def test_system_export(setup, monkeypatch, capsys, tmpdir):
+def test_system_export(setup, monkeypatch, capsys, tmp_path):
     last_ping = xmlrpc.client.DateTime("20180128T01:01:01")
     monkeypatch.setattr(
-        sys, "argv", ["lavacli", "system", "export", str(tmpdir / "export")]
+        sys, "argv", ["lavacli", "system", "export", str(tmp_path / "export")]
     )
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -256,7 +256,7 @@ def test_system_export(setup, monkeypatch, capsys, tmpdir):
     )
     assert main() == 0  # nosec
     lines = capsys.readouterr()[0].split("\n")
-    assert lines[0] == "Export to %s" % str(tmpdir / "export")  # nosec
+    assert lines[0] == "Export to %s" % str(tmp_path / "export")  # nosec
     assert (  # nosec
         "\n".join(lines[1:])
         == """Listing aliases

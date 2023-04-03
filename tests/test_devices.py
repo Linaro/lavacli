@@ -354,14 +354,14 @@ def test_devices_dict_get_jinja2_field_missing(setup, monkeypatch, capsys):
     assert capsys.readouterr()[1] == "Unknown field 'world'\n"  # nosec
 
 
-def test_devices_dict_set(setup, monkeypatch, capsys, tmpdir):
+def test_devices_dict_set(setup, monkeypatch, capsys, tmp_path):
     version = "2019.1"
-    with (tmpdir / "dict.jinja2").open("w") as f_conf:
+    with (tmp_path / "dict.jinja2").open("w") as f_conf:
         f_conf.write("{% set exclusive = True %}")
     monkeypatch.setattr(
         sys,
         "argv",
-        ["lavacli", "devices", "dict", "set", "qemu01", str(tmpdir / "dict.jinja2")],
+        ["lavacli", "devices", "dict", "set", "qemu01", str(tmp_path / "dict.jinja2")],
     )
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -379,14 +379,14 @@ def test_devices_dict_set(setup, monkeypatch, capsys, tmpdir):
     assert capsys.readouterr()[0] == ""  # nosec
 
 
-def test_devices_dict_set_error(setup, monkeypatch, capsys, tmpdir):
+def test_devices_dict_set_error(setup, monkeypatch, capsys, tmp_path):
     version = "2019.1"
-    with (tmpdir / "dict.jinja2").open("w") as f_conf:
+    with (tmp_path / "dict.jinja2").open("w") as f_conf:
         f_conf.write("{% set exclusive = True %}")
     monkeypatch.setattr(
         sys,
         "argv",
-        ["lavacli", "devices", "dict", "set", "qemu01", str(tmpdir / "dict.jinja2")],
+        ["lavacli", "devices", "dict", "set", "qemu01", str(tmp_path / "dict.jinja2")],
     )
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
