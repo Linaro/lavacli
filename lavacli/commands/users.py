@@ -16,7 +16,6 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
-import argparse
 import json
 import sys
 
@@ -181,19 +180,19 @@ def configure_parser(parser, version):
     users_update.add_argument("--last-name", default=None, help="last name")
     users_update.add_argument(
         "--active",
-        action=argparse.BooleanOptionalAction,
+        action="store_true",
         dest="is_active",
         help="active user",
     )
     users_update.add_argument(
         "--staff",
-        action=argparse.BooleanOptionalAction,
+        action="store_true",
         dest="is_staff",
         help="staff user",
     )
     users_update.add_argument(
         "--superuser",
-        action=argparse.BooleanOptionalAction,
+        action="store_true",
         dest="is_superuser",
         help="superuser",
     )

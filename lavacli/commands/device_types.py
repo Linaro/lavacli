@@ -147,7 +147,9 @@ def configure_parser(parser, version):
     # "perms"
     if version >= (2023, 3):
         dt_perms = sub.add_parser("perms", help="permissions")
-        perms_sub = dt_perms.add_subparsers(dest="sub_sub_sub_command", help="Sub commands")
+        perms_sub = dt_perms.add_subparsers(
+            dest="sub_sub_sub_command", help="Sub commands"
+        )
         perms_sub.required = True
 
         perms_add = perms_sub.add_parser("add", help="add permissions")

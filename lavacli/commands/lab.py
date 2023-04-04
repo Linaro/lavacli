@@ -73,8 +73,10 @@ class Device(Base):
     def diff(self, data: Dict[str, Any]) -> List[str]:
         data = data.copy()
         data["tags"] = set(data["tags"])
-        if data["description"] in ["", None]:
-            data["description"] = self.description
+        if data["description"] is None:
+            data["description"] = ""
+        if self.description is None:
+            self.description = ""
         return super().diff(data)
 
     def dump(self):
@@ -126,8 +128,10 @@ class DeviceType(Base):
     def diff(self, data: Dict[str, Any]) -> List[str]:
         data = data.copy()
         data["aliases"] = set(data["aliases"])
-        if data["description"] in ["", None]:
-            data["description"] = self.description
+        if data["description"] is None:
+            data["description"] = ""
+        if self.description is None:
+            self.description = ""
         return super().diff(data)
 
     def dump(self):
@@ -264,8 +268,10 @@ class Worker(Base):
 
     def diff(self, data: Dict[str, Any]) -> List[str]:
         data = data.copy()
-        if data["description"] in ["", None]:
-            data["description"] = self.description
+        if data["description"] is None:
+            data["description"] = ""
+        if self.description is None:
+            self.description = ""
         return super().diff(data)
 
     def dump(self):
@@ -468,7 +474,7 @@ def handle_apply(proxy, options, config):
                         user.last_name if "last_name" in diff else None,
                         user.email if "email" in diff else None,
                         user.is_active if "is_active" in diff else None,
-                        use.is_staff if "is_staff" in diff else None,
+                        user.is_staff if "is_staff" in diff else None,
                         user.is_superuser if "is_superuser" in diff else None,
                     )
                 if "groups" in diff:
@@ -511,14 +517,24 @@ def handle_apply(proxy, options, config):
                 print(f"  {colors.green}* {dt.name}{colors.reset}")
             else:
                 print(f"  {colors.yellow}* {dt.name}{colors.reset}")
-                raise NotImplementedError("Unable to create the device-type")
+                if not options.dry_run:
+                    proxy.scheduler.device_types.add(
+                        dt.name,
+                        dt.description or None,
+                        dt.display or True,
+                        # owners_only is deprecated.
+                        None,
+                        dt.health_frequency or 24,
+                        dt.health_denominator or "hours",
+                    )
             data = proxy.scheduler.device_types.show(dt.name)
             diff = dt.diff(data)
-            for name in (n for n in diff if n != "aliases"):
-                print(
-                    f"    {colors.yellow}-> {name}: '{data[name]}' => '{getattr(dt, name)}'{colors.reset}"
-                )
-            if diff:
+            dt_diff = [n for n in diff if n != "aliases"]
+            if dt_diff:
+                for name in dt_diff:
+                    print(
+                        f"    {colors.yellow}-> {name}: '{data[name]}' => '{getattr(dt, name)}'{colors.reset}"
+                    )
                 if not options.dry_run:
                     proxy.scheduler.device_types.update(
                         dt.name,
@@ -529,18 +545,18 @@ def handle_apply(proxy, options, config):
                         dt.health_denominator if "health_denominator" in diff else None,
                         dt.health_disabled if "health_disabled" in diff else None,
                     )
-                if "aliases" in diff:
-                    print(f"    {colors.yellow}-> aliases{colors.reset}")
-                    missing = dt.aliases.difference(set(data["aliases"]))
-                    for alias in missing:
-                        print(f"      {colors.green}+ {alias}{colors.reset}")
-                        if not options.dry_run:
-                            proxy.scheduler.device_types.aliases.add(dt.name, alias)
-                    missing = set(data["aliases"]).difference(dt.aliases)
-                    for alias in missing:
-                        print(f"      {colors.red}- {alias}{colors.reset}")
-                        if not options.dry_run:
-                            proxy.scheduler.device_types.aliases.delete(dt.name, alias)
+            if "aliases" in diff:
+                print(f"    {colors.yellow}-> aliases{colors.reset}")
+                missing = dt.aliases.difference(set(data["aliases"]))
+                for alias in missing:
+                    print(f"      {colors.green}+ {alias}{colors.reset}")
+                    if not options.dry_run:
+                        proxy.scheduler.device_types.aliases.add(dt.name, alias)
+                missing = set(data["aliases"]).difference(dt.aliases)
+                for alias in missing:
+                    print(f"      {colors.red}- {alias}{colors.reset}")
+                    if not options.dry_run:
+                        proxy.scheduler.device_types.aliases.delete(dt.name, alias)
 
             try:
                 hc = str(proxy.scheduler.device_types.get_health_check(dt.name))
@@ -667,11 +683,12 @@ def handle_apply(proxy, options, config):
                     )
             data = proxy.scheduler.devices.show(device.hostname)
             diff = device.diff(data)
-            for name in (n for n in diff if n != "tags"):
-                print(
-                    f"    {colors.yellow}-> {name}: '{data[name]}' => '{getattr(device, name)}'{colors.reset}"
-                )
-            if diff:
+            device_diff = [n for n in diff if n != "tags"]
+            if device_diff:
+                for name in device_diff:
+                    print(
+                        f"    {colors.yellow}-> {name}: '{data[name]}' => '{getattr(device, name)}'{colors.reset}"
+                    )
                 if not options.dry_run:
                     proxy.scheduler.devices.update(
                         device.hostname,
@@ -683,18 +700,18 @@ def handle_apply(proxy, options, config):
                         device.description if "description" in diff else None,
                         device.device_type if "device_type" in diff else None,
                     )
-                if "tags" in diff:
-                    print(f"    {colors.yellow}-> tags{colors.reset}")
-                    missing = device.tags.difference(set(data["tags"]))
-                    for tag in missing:
-                        print(f"      {colors.green}+ {tag}{colors.reset}")
-                        if not options.dry_run:
-                            proxy.scheduler.devices.tags.add(device.hostname, tag)
-                    missing = set(data["tags"]).difference(device.tags)
-                    for tag in missing:
-                        print(f"      {colors.red}- {tag}{colors.reset}")
-                        if not options.dry_run:
-                            proxy.scheduler.devices.tags.delete(device.hostname, tag)
+            if "tags" in diff:
+                print(f"    {colors.yellow}-> tags{colors.reset}")
+                missing = device.tags.difference(set(data["tags"]))
+                for tag in missing:
+                    print(f"      {colors.green}+ {tag}{colors.reset}")
+                    if not options.dry_run:
+                        proxy.scheduler.devices.tags.add(device.hostname, tag)
+                missing = set(data["tags"]).difference(device.tags)
+                for tag in missing:
+                    print(f"      {colors.red}- {tag}{colors.reset}")
+                    if not options.dry_run:
+                        proxy.scheduler.devices.tags.delete(device.hostname, tag)
 
             try:
                 ddict = str(proxy.scheduler.devices.get_dictionary(device.hostname))
@@ -710,6 +727,8 @@ def handle_apply(proxy, options, config):
                     proxy.scheduler.devices.set_dictionary(
                         device.hostname, device.get_dict(base)
                     )
+
+    return 0
 
 
 def handle_import(proxy, options, config):
