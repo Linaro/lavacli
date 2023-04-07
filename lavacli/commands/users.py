@@ -40,7 +40,7 @@ def configure_parser(parser, version):
         action="store_false",
         dest="is_active",
         default=True,
-        help="active user",
+        help="no active user",
     )
     users_add.add_argument(
         "--staff",
@@ -182,19 +182,43 @@ def configure_parser(parser, version):
         "--active",
         action="store_true",
         dest="is_active",
+        default=None,
         help="active user",
+    )
+    users_update.add_argument(
+        "--no-active",
+        action="store_false",
+        dest="is_active",
+        default=None,
+        help="no active user",
     )
     users_update.add_argument(
         "--staff",
         action="store_true",
         dest="is_staff",
+        default=None,
         help="staff user",
+    )
+    users_update.add_argument(
+        "--no-staff",
+        action="store_false",
+        dest="is_staff",
+        default=None,
+        help="no staff user",
     )
     users_update.add_argument(
         "--superuser",
         action="store_true",
         dest="is_superuser",
+        default=None,
         help="superuser",
+    )
+    users_update.add_argument(
+        "--no-superuser",
+        action="store_false",
+        dest="is_superuser",
+        default=None,
+        help="no superuser",
     )
 
 
