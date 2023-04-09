@@ -56,6 +56,12 @@ def configure_parser(parser, version):
         default=False,
         help="superuser",
     )
+    users_add.add_argument(
+        "--ldap",
+        action="store_true",
+        dest="ldap",
+        help="ldap user",
+    )
 
     # "delete"
     users_del = sub.add_parser("delete", help="delete a user")
@@ -235,6 +241,7 @@ def handle_add(proxy, options, _):
         options.is_active,
         options.is_staff,
         options.is_superuser,
+        options.ldap,
     )
     return 0
 

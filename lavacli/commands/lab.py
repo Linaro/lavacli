@@ -228,6 +228,7 @@ class User(Base):
     is_superuser: bool = False
     is_staff: bool = False
     is_active: bool = True
+    ldap: bool = False
     groups: Set[str] = field(default_factory=set)
     permissions: Set[Permission] = field(default_factory=set)
 
@@ -238,7 +239,15 @@ class User(Base):
     def diff(self, data: Dict[str, Any]) -> List[str]:
         data = data.copy()
         data["groups"] = set(data["groups"])
-        return super().diff(data)
+        diff = super().diff(data)
+        # ldap is user add only.
+        if "ldap" in diff:
+            diff.remove("ldap")
+        # Don't update first_name, last_name and email for ldap user.
+        if self.ldap:
+            diff = [d for d in diff if d not in ["first_name", "last_name", "email"]]
+
+        return diff
 
     def dump(self):
         defaults = {f.name: f.default for f in fields(self) if f.default != MISSING}
@@ -454,6 +463,7 @@ def handle_apply(proxy, options, config):
                         user.is_active,
                         user.is_staff,
                         user.is_superuser,
+                        user.ldap,
                     )
 
             data = proxy.auth.users.show(user.username)
@@ -461,12 +471,12 @@ def handle_apply(proxy, options, config):
                 [Permission.from_str(p) for p in data["permissions"]]
             )
             diff = user.diff(data)
-            for name in (n for n in diff if n not in ["groups", "permissions"]):
-                print(
-                    f"    {colors.yellow}-> {name}: '{data[name]}' => '{getattr(user, name)}'{colors.reset}"
-                )
-
-            if diff:
+            update_diff = [n for n in diff if n not in ["groups", "permissions"]]
+            if update_diff:
+                for name in update_diff:
+                    print(
+                        f"    {colors.yellow}-> {name}: '{data[name]}' => '{getattr(user, name)}'{colors.reset}"
+                    )
                 if not options.dry_run:
                     proxy.auth.users.update(
                         user.username,
@@ -477,35 +487,35 @@ def handle_apply(proxy, options, config):
                         user.is_staff if "is_staff" in diff else None,
                         user.is_superuser if "is_superuser" in diff else None,
                     )
-                if "groups" in diff:
-                    print(f"    {colors.yellow}-> groups{colors.reset}")
-                    missing = user.groups.difference(set(data["groups"]))
-                    for grp in missing:
-                        print(f"      {colors.green}+ {grp}{colors.reset}")
-                        if not options.dry_run:
-                            proxy.auth.users.groups.add(user.username, grp)
-                    missing = set(data["groups"]).difference(user.groups)
-                    for grp in missing:
-                        print(f"      {colors.red}- {grp}{colors.reset}")
-                        if not options.dry_run:
-                            proxy.auth.users.groups.delete(user.username, grp)
+            if "groups" in diff:
+                print(f"    {colors.yellow}-> groups{colors.reset}")
+                missing = user.groups.difference(set(data["groups"]))
+                for grp in missing:
+                    print(f"      {colors.green}+ {grp}{colors.reset}")
+                    if not options.dry_run:
+                        proxy.auth.users.groups.add(user.username, grp)
+                missing = set(data["groups"]).difference(user.groups)
+                for grp in missing:
+                    print(f"      {colors.red}- {grp}{colors.reset}")
+                    if not options.dry_run:
+                        proxy.auth.users.groups.delete(user.username, grp)
 
-                if "permissions" in diff:
-                    print(f"    {colors.yellow}-> permissions{colors.reset}")
-                    missing = user.permissions.difference(set(data["permissions"]))
-                    for perm in missing:
-                        print(f"      {colors.green}+ {perm}{colors.reset}")
-                        if not options.dry_run:
-                            proxy.auth.users.perms.add(
-                                user.username, perm.app, perm.model, perm.codename
-                            )
-                    missing = set(data["permissions"]).difference(user.permissions)
-                    for perm in missing:
-                        print(f"      {colors.red}- {perm}{colors.reset}")
-                        if not options.dry_run:
-                            proxy.auth.users.perms.delete(
-                                user.username, perm.app, perm.model, perm.codename
-                            )
+            if "permissions" in diff:
+                print(f"    {colors.yellow}-> permissions{colors.reset}")
+                missing = user.permissions.difference(set(data["permissions"]))
+                for perm in missing:
+                    print(f"      {colors.green}+ {perm}{colors.reset}")
+                    if not options.dry_run:
+                        proxy.auth.users.perms.add(
+                            user.username, perm.app, perm.model, perm.codename
+                        )
+                missing = set(data["permissions"]).difference(user.permissions)
+                for perm in missing:
+                    print(f"      {colors.red}- {perm}{colors.reset}")
+                    if not options.dry_run:
+                        proxy.auth.users.perms.delete(
+                            user.username, perm.app, perm.model, perm.codename
+                        )
 
     print(f"{colors.cyan}> device-types{colors.reset}")
     if "device-types" not in options.resources:

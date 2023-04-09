@@ -139,6 +139,23 @@ def mock_get():
                     "username": "user3",
                 },
             }
+            self.auth_users_show_user3_ldap = {
+                "request": "auth.users.show",
+                "args": ("user3",),
+                "ret": {
+                    "email": "first.last@linaro,org",
+                    "first_name": "First",
+                    "groups": ["group3"],
+                    "permissions": [],
+                    "id": 14,
+                    "is_active": True,
+                    "is_staff": False,
+                    "is_superuser": False,
+                    "last_login": None,
+                    "last_name": "Last",
+                    "username": "user3",
+                },
+            }
             self.scheduler_device_types_list_empty = {
                 "request": "scheduler.device_types.list",
                 "args": (False,),
@@ -561,7 +578,12 @@ def mock_post():
             }
             self.auth_users_add_user3 = {
                 "request": "auth.users.add",
-                "args": ("user3", None, None, None, True, False, False),
+                "args": ("user3", None, None, None, True, False, False, False),
+                "ret": None,
+            }
+            self.auth_users_add_user3_ldap = {
+                "request": "auth.users.add",
+                "args": ("user3", None, None, None, True, False, False, True),
                 "ret": None,
             }
             self.auth_users_perms_add_user1 = {
@@ -1136,6 +1158,40 @@ def test_lab_apply_users_add(
     assert err == ""
 
 
+def test_lab_apply_users_add_ldap(
+    setup, monkeypatch, capsys, config_file, config_def, mock_get, mock_post
+):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["lavacli", "lab", "apply", "--resource", "users", str(config_file)],
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            mock_get.system_version_2023_3,
+            mock_get.auth_users_list,
+            mock_get.auth_users_show_user1,
+            mock_get.auth_users_show_user2,
+            mock_post.auth_users_add_user3_ldap,
+            mock_get.auth_users_show_user3_ldap,
+        ],
+    )
+
+    yaml = ruamel.yaml.YAML(typ="safe")
+    data = yaml.load(config_def)
+    data["users"]["user3"] = {"ldap": True, "groups": ["group3"], "permissions": []}
+    with open(config_file, "w") as f:
+        yaml.dump(data, f)
+    expected_out = "\x1b[36m> groups\x1b[0m\n  \x1b[33m-> SKIP\x1b[0m\n\x1b[36m> users\x1b[0m\n  \x1b[32m* user1\x1b[0m\n  \x1b[32m* user2\x1b[0m\n  \x1b[33m* user3\x1b[0m\n\x1b[36m> device-types\x1b[0m\n  \x1b[33m-> SKIP\x1b[0m\n\x1b[36m> workers\x1b[0m\n  \x1b[33m-> SKIP\x1b[0m\n\x1b[36m> devices\x1b[0m\n  \x1b[33m-> SKIP\x1b[0m\n"
+
+    assert main() == 0
+    out, err = capsys.readouterr()
+    assert out == expected_out
+    assert err == ""
+
+
 def test_lab_apply_users_update(
     setup, monkeypatch, capsys, config_file, config_def, mock_get, mock_post
 ):
@@ -1189,7 +1245,6 @@ def test_lab_apply_users_groups_add(
             mock_get.system_version_2023_3,
             mock_get.auth_users_list,
             mock_get.auth_users_show_user1,
-            mock_post.auth_users_update_user1,
             mock_post.auth_users_groups_add_user1_group2,
             mock_get.auth_users_show_user2,
         ],
@@ -1223,7 +1278,6 @@ def test_lab_apply_users_groups_delete(
             mock_get.system_version_2023_3,
             mock_get.auth_users_list,
             mock_get.auth_users_show_user1,
-            mock_post.auth_users_update_user1,
             mock_post.auth_users_groups_delete_user1_group1,
             mock_get.auth_users_show_user2,
         ],
@@ -1257,7 +1311,6 @@ def test_lab_apply_users_perms_add(
             mock_get.system_version_2023_3,
             mock_get.auth_users_list,
             mock_get.auth_users_show_user1,
-            mock_post.auth_users_update_user1,
             mock_post.auth_users_perms_add_user1,
             mock_get.auth_users_show_user2,
         ],
@@ -1293,7 +1346,6 @@ def test_lab_apply_users_perms_delete(
             mock_get.system_version_2023_3,
             mock_get.auth_users_list,
             mock_get.auth_users_show_user1,
-            mock_post.auth_users_update_user1,
             mock_post.auth_users_perms_delete_user1,
             mock_get.auth_users_show_user2,
         ],

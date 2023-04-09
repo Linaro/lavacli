@@ -43,7 +43,7 @@ def test_users_add_active_staff_superuser(setup, monkeypatch, capsys):
             {"request": "system.version", "args": (), "ret": version},
             {
                 "request": "auth.users.add",
-                "args": ("user1", None, None, None, True, True, True),
+                "args": ("user1", None, None, None, True, True, True, False),
                 "ret": None,
             },
         ],
@@ -74,7 +74,38 @@ def test_users_add_no_active(setup, monkeypatch, capsys):
             {"request": "system.version", "args": (), "ret": version},
             {
                 "request": "auth.users.add",
-                "args": ("user1", None, None, None, False, False, False),
+                "args": ("user1", None, None, None, False, False, False, False),
+                "ret": None,
+            },
+        ],
+    )
+    assert main() == 0
+    out, err = capsys.readouterr()
+    assert out == ""
+    assert err == ""
+
+
+def test_users_add_ldap(setup, monkeypatch, capsys):
+    version = "2023.03"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "lavacli",
+            "users",
+            "add",
+            "--ldap",
+            "user1",
+        ],
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            {"request": "system.version", "args": (), "ret": version},
+            {
+                "request": "auth.users.add",
+                "args": ("user1", None, None, None, True, False, False, True),
                 "ret": None,
             },
         ],
