@@ -337,9 +337,9 @@ class Worker(Base):
 class Config:
     device_types: Dict[str, DeviceType]
     devices: Dict[str, Device]
-    groups: Dict[str, Group]
-    users: Dict[str, User]
     workers: Dict[str, Worker]
+    groups: Dict[str, Group] = field(default_factory=dict)
+    users: Dict[str, User] = field(default_factory=dict)
 
     def __post_init__(self):
         self.devices = {n: Device(hostname=n, **d) for n, d in self.devices.items()}
