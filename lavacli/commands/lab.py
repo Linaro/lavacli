@@ -58,6 +58,19 @@ class Base:
         ]
 
 
+@dataclass(frozen=True, order=True)
+class GroupDevicePermission:
+    name: str
+    group: str
+
+    def dump(self):
+        data = {k: v for k, v in asdict(self).items()}
+        return data if data else None
+
+    def __repr__(self):
+        return f"{self.name:<25}{self.group}"
+
+
 @dataclass
 class Device(Base):
     hostname: str
@@ -65,10 +78,11 @@ class Device(Base):
     worker: str
     description: str = None
     tags: Set[str] = field(default_factory=set)
-    # TODO: add permissions
+    permissions: Set[GroupDevicePermission] = field(default_factory=set)
 
     def __post_init__(self):
         self.tags = set(self.tags)
+        self.permissions = set([GroupDevicePermission(**p) for p in self.permissions])
 
     def diff(self, data: Dict[str, Any]) -> List[str]:
         data = data.copy()
@@ -94,6 +108,10 @@ class Device(Base):
         else:
             data["tags"] = sorted(data["tags"])
         del data["hostname"]
+        if not data["permissions"]:
+            del data["permissions"]
+        else:
+            data["permissions"] = [p.dump() for p in sorted(data["permissions"])]
         return data if data else None
 
     def get_dict(self, base):
@@ -120,10 +138,11 @@ class DeviceType(Base):
     health_frequency: int = 24
     aliases: Set[str] = field(default_factory=set)
     display: bool = True
-    # TODO: add permissions
+    permissions: Set[GroupDevicePermission] = field(default_factory=set)
 
     def __post_init__(self):
         self.aliases = set(self.aliases)
+        self.permissions = set([GroupDevicePermission(**p) for p in self.permissions])
 
     def diff(self, data: Dict[str, Any]) -> List[str]:
         data = data.copy()
@@ -149,6 +168,10 @@ class DeviceType(Base):
         if "description" in data and data["description"] in ["", None]:
             del data["description"]
         del data["name"]
+        if not data["permissions"]:
+            del data["permissions"]
+        else:
+            data["permissions"] = [p.dump() for p in sorted(data["permissions"])]
         return data if data else None
 
     def get_health_check(self, base):
@@ -538,8 +561,12 @@ def handle_apply(proxy, options, config):
                         dt.health_denominator or "hours",
                     )
             data = proxy.scheduler.device_types.show(dt.name)
+            if config["version"] >= (2023, 3):
+                data["permissions"] = set(
+                    [GroupDevicePermission(**p) for p in data.get("permissions", [])]
+                )
             diff = dt.diff(data)
-            dt_diff = [n for n in diff if n != "aliases"]
+            dt_diff = [n for n in diff if n not in ["aliases", "permissions"]]
             if dt_diff:
                 for name in dt_diff:
                     print(
@@ -567,6 +594,23 @@ def handle_apply(proxy, options, config):
                     print(f"      {colors.red}- {alias}{colors.reset}")
                     if not options.dry_run:
                         proxy.scheduler.device_types.aliases.delete(dt.name, alias)
+
+            if config["version"] >= (2023, 3) and "permissions" in diff:
+                print(f"    {colors.yellow}->  {'permission':<25}group{colors.reset}")
+                missing = sorted(dt.permissions.difference(set(data["permissions"])))
+                for perm in missing:
+                    print(f"      {colors.green}+ {perm}{colors.reset}")
+                    if not options.dry_run:
+                        proxy.scheduler.device_types.perms_add(
+                            dt.name, perm.group, perm.name
+                        )
+                missing = sorted(set(data["permissions"]).difference(dt.permissions))
+                for perm in missing:
+                    print(f"      {colors.red}- {perm}{colors.reset}")
+                    if not options.dry_run:
+                        proxy.scheduler.device_types.perms_delete(
+                            dt.name, perm.group, perm.name
+                        )
 
             try:
                 hc = str(proxy.scheduler.device_types.get_health_check(dt.name))
@@ -692,8 +736,12 @@ def handle_apply(proxy, options, config):
                         device.description,
                     )
             data = proxy.scheduler.devices.show(device.hostname)
+            if config["version"] >= (2023, 3):
+                data["permissions"] = set(
+                    [GroupDevicePermission(**p) for p in data.get("permissions", [])]
+                )
             diff = device.diff(data)
-            device_diff = [n for n in diff if n != "tags"]
+            device_diff = [n for n in diff if n not in ["tags", "permissions"]]
             if device_diff:
                 for name in device_diff:
                     print(
@@ -722,6 +770,27 @@ def handle_apply(proxy, options, config):
                     print(f"      {colors.red}- {tag}{colors.reset}")
                     if not options.dry_run:
                         proxy.scheduler.devices.tags.delete(device.hostname, tag)
+
+            if config["version"] >= (2023, 3) and "permissions" in diff:
+                print(f"    {colors.yellow}->  {'permission':<25}group{colors.reset}")
+                missing = sorted(
+                    device.permissions.difference(set(data["permissions"]))
+                )
+                for perm in missing:
+                    print(f"      {colors.green}+ {perm}{colors.reset}")
+                    if not options.dry_run:
+                        proxy.scheduler.devices.perms_add(
+                            device.hostname, perm.group, perm.name
+                        )
+                missing = sorted(
+                    set(data["permissions"]).difference(device.permissions)
+                )
+                for perm in missing:
+                    print(f"      {colors.red}- {perm}{colors.reset}")
+                    if not options.dry_run:
+                        proxy.scheduler.devices.perms_delete(
+                            device.hostname, perm.group, perm.name
+                        )
 
             try:
                 ddict = str(proxy.scheduler.devices.get_dictionary(device.hostname))
