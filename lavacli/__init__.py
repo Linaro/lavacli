@@ -223,8 +223,11 @@ def main():
     version = VERSION_LATEST
     config = {}
 
-    # Skip when sub_command is "identities"
-    if remaining[0] not in ["identities", "utils"]:
+    lab_validate = False
+    if len(remaining) > 2 and remaining[0] == "lab" and remaining[1] == "validate":
+        lab_validate = True
+    # Skip when not needed.
+    if remaining[0] not in ["identities", "utils"] and not lab_validate:
         if uri is None:
             config = load_config(options.identity)
             if config.get("uri") is None:

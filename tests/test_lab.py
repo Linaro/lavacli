@@ -1186,6 +1186,7 @@ def test_lab_apply_users_add(
     yaml = ruamel.yaml.YAML(typ="safe")
     data = yaml.load(config_def)
     data["users"]["user3"] = {"groups": ["group3"], "permissions": []}
+    data["groups"]["group3"] = None
     with open(config_file, "w") as f:
         yaml.dump(data, f)
     expected_out = "\x1b[36m> groups\x1b[0m\n  \x1b[33m-> SKIP\x1b[0m\n\x1b[36m> users\x1b[0m\n  \x1b[32m* user1\x1b[0m\n  \x1b[32m* user2\x1b[0m\n  \x1b[33m* user3\x1b[0m\n\x1b[36m> device-types\x1b[0m\n  \x1b[33m-> SKIP\x1b[0m\n\x1b[36m> workers\x1b[0m\n  \x1b[33m-> SKIP\x1b[0m\n\x1b[36m> devices\x1b[0m\n  \x1b[33m-> SKIP\x1b[0m\n"
@@ -1220,6 +1221,7 @@ def test_lab_apply_users_add_ldap(
     yaml = ruamel.yaml.YAML(typ="safe")
     data = yaml.load(config_def)
     data["users"]["user3"] = {"ldap": True, "groups": ["group3"], "permissions": []}
+    data["groups"]["group3"] = None
     with open(config_file, "w") as f:
         yaml.dump(data, f)
     expected_out = "\x1b[36m> groups\x1b[0m\n  \x1b[33m-> SKIP\x1b[0m\n\x1b[36m> users\x1b[0m\n  \x1b[32m* user1\x1b[0m\n  \x1b[32m* user2\x1b[0m\n  \x1b[33m* user3\x1b[0m\n\x1b[36m> device-types\x1b[0m\n  \x1b[33m-> SKIP\x1b[0m\n\x1b[36m> workers\x1b[0m\n  \x1b[33m-> SKIP\x1b[0m\n\x1b[36m> devices\x1b[0m\n  \x1b[33m-> SKIP\x1b[0m\n"
@@ -2107,6 +2109,7 @@ def test_lab_apply_devices_update(
         "worker": "worker02",
         "description": "qemu01",
     }
+    data["device_types"]["qemu-aarch64"] = None
     with open(config_file, "w") as f:
         yaml.dump(data, f)
     expected_out = "\x1b[36m> groups\x1b[0m\n  \x1b[33m-> SKIP\x1b[0m\n\x1b[36m> users\x1b[0m\n  \x1b[33m-> SKIP\x1b[0m\n\x1b[36m> device-types\x1b[0m\n  \x1b[33m-> SKIP\x1b[0m\n\x1b[36m> workers\x1b[0m\n  \x1b[33m-> SKIP\x1b[0m\n\x1b[36m> devices\x1b[0m\n  \x1b[32m* docker-01\x1b[0m\n  \x1b[32m* docker-02\x1b[0m\n  \x1b[32m* qemu-01\x1b[0m\n    \x1b[33m-> device_type: 'qemu' => 'qemu-aarch64'\x1b[0m\n    \x1b[33m-> worker: 'worker01' => 'worker02'\x1b[0m\n    \x1b[33m-> description: 'Created automatically by LAVA.' => 'qemu01'\x1b[0m\n  \x1b[32m* qemu-02\x1b[0m\n"

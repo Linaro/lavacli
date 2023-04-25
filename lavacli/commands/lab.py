@@ -24,8 +24,9 @@ from pathlib import Path
 from typing import Any, Dict, List, Set
 
 import ruamel.yaml
+from voluptuous import MultipleInvalid
 
-from lavacli import colors
+from lavacli import colors, schemas
 
 
 def print_file_diff(src, dst):
@@ -133,7 +134,7 @@ class Device(Base):
 class DeviceType(Base):
     name: str
     description: str = ""
-    health_disabled: str = False
+    health_disabled: bool = False
     health_denominator: str = "hours"
     health_frequency: int = 24
     aliases: Set[str] = field(default_factory=set)
@@ -420,16 +421,33 @@ def configure_parser(parser, version):
     lab_apply = sub.add_parser("import", help="import configuration")
     lab_apply.add_argument("config", type=Path, help="configuration file")
 
+    # validate
+    lab_validate = sub.add_parser("validate", help="validate configuration")
+    lab_validate.add_argument("config", type=Path, help="configuration file")
+
 
 def help_string():
     return "manage lab configuration"
+
+
+def validate(data: dict) -> bool:
+    try:
+        schemas.config_schema(data)
+        return True
+    except MultipleInvalid as exc:
+        print(str(exc))
+        print(f"{colors.red}Config invalid!{colors.reset}")
+        return False
 
 
 def handle_apply(proxy, options, config):
     if not options.resources:
         options.resources = ["devices", "device-types", "groups", "users", "workers"]
 
-    lab = Config(**ruamel.yaml.safe_load(options.config.read_text(encoding="utf-8")))
+    data = ruamel.yaml.safe_load(options.config.read_text(encoding="utf-8"))
+    if not validate(data):
+        return 1
+    lab = Config(**data)
     base = (options.config / ".." / options.config.stem).resolve()
 
     print(f"{colors.cyan}> groups{colors.reset}")
@@ -929,9 +947,18 @@ def handle_import(proxy, options, config):
     return 0
 
 
+def handle_validate(proxy, options, config):
+    data = ruamel.yaml.safe_load(options.config.read_text(encoding="utf-8"))
+    if validate(data):
+        print(f"{colors.green}Config valid.{colors.reset}")
+        return 0
+    return 1
+
+
 def handle(proxy, options, config):
     handlers = {
         "apply": handle_apply,
         "import": handle_import,
+        "validate": handle_validate,
     }
     return handlers[options.sub_sub_command](proxy, options, config)
