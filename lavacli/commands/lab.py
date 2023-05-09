@@ -425,6 +425,91 @@ class Config:
             "workers": {k: self.workers[k].dump() for k in self.workers},
         }
 
+    def dump_device_types(self):
+        return {
+            "device_types": {k: self.device_types[k].dump() for k in self.device_types}
+        }
+
+    def dump_devices(self):
+        return {
+            "devices": {k: self.devices[k].dump() for k in self.devices},
+        }
+
+    def dump_groups(self):
+        return {
+            "groups": {k: self.groups[k].dump() for k in self.groups},
+        }
+
+    def dump_users(self):
+        return {
+            "users": {k: self.users[k].dump() for k in self.users},
+        }
+
+    def dump_workers(self):
+        return {
+            "workers": {k: self.workers[k].dump() for k in self.workers},
+        }
+
+
+class ConfigFile:
+    def __init__(self, filepath):
+        self.filepath = filepath
+
+    @property
+    def filepath(self):
+        return self._filepath
+
+    @filepath.setter
+    def filepath(self, value):
+        if not isinstance(value, Path):
+            raise ValueError("filepath must be a pathlib.Path object!")
+        self._filepath = value.resolve()
+
+    def is_yaml_file(self):
+        with contextlib.suppress(AttributeError):
+            if self.filepath.suffix == ".yaml":
+                return True
+        return False
+
+    def is_dir(self):
+        """Treat non yaml file as a directory"""
+        if self.is_yaml_file():
+            return False
+        return True
+
+    @property
+    def base_dir(self):
+        base_dir = self.filepath
+        if self.is_yaml_file():
+            base_dir = (self.filepath / ".." / self.filepath.stem).resolve()
+        return base_dir
+
+    def write(self, filename, data):
+        print(f"{colors.yellow}> {filename}{colors.reset}")
+        filename.write_text(ruamel.yaml.round_trip_dump(data), encoding="utf-8")
+
+    def load(self):
+        if self.is_yaml_file():
+            return ruamel.yaml.safe_load(self.filepath.read_text(encoding="utf-8"))
+        if self.is_dir():
+            data = {}
+            files = [*sorted(self.filepath.glob("*.yaml"))]
+            for _file in files:
+                _config = ruamel.yaml.safe_load(_file.read_text(encoding="utf-8"))
+                data.update(_config)
+            return data
+        return {}
+
+    def dump(self, lab):
+        if self.is_yaml_file():
+            self.write(self.filepath, lab.dump())
+        if self.is_dir():
+            self.write((self.base_dir / "groups.yaml"), lab.dump_groups())
+            self.write((self.base_dir / "users.yaml"), lab.dump_users())
+            self.write((self.base_dir / "device-types.yaml"), lab.dump_device_types())
+            self.write((self.base_dir / "workers.yaml"), lab.dump_workers())
+            self.write((self.base_dir / "devices.yaml"), lab.dump_devices())
+
 
 def configure_parser(parser, version):
     sub = parser.add_subparsers(dest="sub_sub_command", help="Sub commands")
@@ -453,11 +538,19 @@ def configure_parser(parser, version):
         default=False,
         help="Delete resource that not found in config file",
     )
-    lab_apply.add_argument("config", type=Path, help="configuration file")
+    lab_apply.add_argument(
+        "config",
+        type=Path,
+        help="Path to a single config file using '.yaml' extension or a directory containing a set of config files",
+    )
 
     # "import"
     lab_apply = sub.add_parser("import", help="import configuration")
-    lab_apply.add_argument("config", type=Path, help="configuration file")
+    lab_apply.add_argument(
+        "config",
+        type=Path,
+        help="Path to a single config file using '.yaml' extension or a directory containing a set of config files",
+    )
 
     # validate
     lab_validate = sub.add_parser("validate", help="validate configuration")
@@ -482,11 +575,12 @@ def handle_apply(proxy, options, config):
     if not options.resources:
         options.resources = ["devices", "device-types", "groups", "users", "workers"]
 
-    data = ruamel.yaml.safe_load(options.config.read_text(encoding="utf-8"))
+    config_file = ConfigFile(options.config)
+    data = config_file.load()
     if not validate(data):
         return 1
     lab = Config(**data)
-    base = (options.config / ".." / options.config.stem).resolve()
+    base = config_file.base_dir
 
     print(f"{colors.cyan}> groups{colors.reset}")
     if "groups" not in options.resources:
@@ -917,7 +1011,10 @@ def handle_apply(proxy, options, config):
 
 def handle_import(proxy, options, config):
     lab = Config({}, {}, {}, {}, {})
-    base = (options.config / ".." / options.config.stem).resolve()
+
+    config_file = ConfigFile(options.config)
+    base = config_file.base_dir
+    base.mkdir(parents=True, exist_ok=True)
 
     if config["version"] >= (2023, 3):
         print(f"{colors.cyan}> groups{colors.reset}")
@@ -1028,14 +1125,14 @@ def handle_import(proxy, options, config):
             print(f"  {colors.green}  -> dictionary{colors.reset}")
             lab.devices[device].set_dict(base, ddict)
 
-    print(f"{colors.yellow}> {options.config}{colors.reset}")
-    options.config.write_text(ruamel.yaml.round_trip_dump(lab.dump()), encoding="utf-8")
+    config_file.dump(lab)
 
     return 0
 
 
 def handle_validate(proxy, options, config):
-    data = ruamel.yaml.safe_load(options.config.read_text(encoding="utf-8"))
+    config_file = ConfigFile(options.config)
+    data = config_file.load()
     if validate(data):
         print(f"{colors.green}Config valid.{colors.reset}")
         return 0

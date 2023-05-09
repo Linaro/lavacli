@@ -5,6 +5,7 @@ import pytest
 import ruamel.yaml
 
 from lavacli import main
+from lavacli.commands.lab import ConfigFile
 from lavacli.utils import safe_yaml
 
 
@@ -298,7 +299,7 @@ def mock_get():
             }
             self.scheduler_workers_list = {
                 "request": "scheduler.workers.list",
-                "args": (),
+                "args": (True,),
                 "ret": ["worker01", "worker02"],
             }
             self.scheduler_workers_list_all = {
@@ -850,6 +851,11 @@ def config_file(tmp_path):
 
 
 @pytest.fixture
+def config_dir(tmp_path):
+    return tmp_path / "lab"
+
+
+@pytest.fixture
 def config_def():
     return """device_types:
   docker:
@@ -967,7 +973,9 @@ workers: {}
     assert yaml.load(config_file.read_text()) == yaml.load(expected_def)
 
 
-def test_lab_import_all(setup, monkeypatch, capsys, config_file, config_def, mock_get):
+def test_lab_import_config_file(
+    setup, monkeypatch, capsys, config_file, config_def, mock_get
+):
     monkeypatch.setattr(sys, "argv", ["lavacli", "lab", "import", str(config_file)])
     monkeypatch.setattr(
         xmlrpc.client.ServerProxy,
@@ -1016,6 +1024,62 @@ def test_lab_import_all(setup, monkeypatch, capsys, config_file, config_def, moc
     assert not (config_dir / "device-types/qemu.jinja2").exists()
     assert (config_dir / "health-checks/docker.yaml").exists()
     assert (config_dir / "health-checks/qemu.yaml").exists()
+
+    config = ConfigFile(config_file)
+    assert config.is_yaml_file()
+    assert not config.is_dir()
+    assert config.load() == safe_yaml.load(config_def)
+
+
+def test_lab_import_config_dir(
+    setup, monkeypatch, capsys, config_dir, config_def, mock_get
+):
+    monkeypatch.setattr(sys, "argv", ["lavacli", "lab", "import", str(config_dir)])
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            mock_get.system_version_2023_3,
+            mock_get.auth_groups_list,
+            mock_get.auth_groups_show_group1,
+            mock_get.auth_groups_show_group2,
+            mock_get.auth_users_list,
+            mock_get.auth_users_show_user1,
+            mock_get.auth_users_show_user2,
+            mock_get.scheduler_device_types_list,
+            mock_get.scheduler_device_types_show_docker,
+            mock_get.scheduler_device_types_get_health_check_docker,
+            mock_get.scheduler_device_types_show_qemu,
+            mock_get.scheduler_device_types_get_health_check_qemu,
+            mock_get.scheduler_workers_list,
+            mock_get.scheduler_workers_show_worker01,
+            mock_get.scheduler_workers_show_worker02,
+            mock_get.scheduler_devices_list,
+            mock_get.scheduler_devices_show_docker_01,
+            mock_get.scheduler_devices_get_dictionary_docker_01,
+            mock_get.scheduler_devices_show_docker_02,
+            mock_get.scheduler_devices_get_dictionary_docker_02,
+            mock_get.scheduler_devices_show_qemu_01,
+            mock_get.scheduler_devices_get_dictionary_qemu_01,
+            mock_get.scheduler_devices_show_qemu_02,
+            mock_get.scheduler_devices_get_dictionary_qemu_02,
+        ],
+    )
+
+    assert main() == 0
+    assert capsys.readouterr()[1] == ""
+
+    assert config_dir.exists()
+    assert (config_dir / "device-types.yaml").exists()
+    assert (config_dir / "devices.yaml").exists()
+    assert (config_dir / "groups.yaml").exists()
+    assert (config_dir / "users.yaml").exists()
+    assert (config_dir / "workers.yaml").exists()
+
+    config = ConfigFile(config_dir)
+    assert config.is_dir()
+    assert not config.is_yaml_file()
+    assert config.load() == safe_yaml.load(config_def)
 
 
 def test_lab_import_custom_template(setup, monkeypatch, capsys, config_file, mock_get):
@@ -2929,3 +2993,27 @@ def test_lab_apply_devices_perms_unsupported(
     out, err = capsys.readouterr()
     assert out == expected_out
     assert err == ""
+
+
+class TestConfigFile:
+    def test_filepath_setter(self, tmp_path):
+        with pytest.raises(ValueError) as exc:
+            _config = ConfigFile("path_str")
+        assert str(exc.value) == "filepath must be a pathlib.Path object!"
+
+    def test_is_dir(self, tmp_path):
+        config = ConfigFile(tmp_path / "lab")
+        assert config.is_dir()
+
+    def test_is_yaml_file(self, tmp_path):
+        config = ConfigFile(tmp_path / "lab.yaml")
+        assert config.is_yaml_file()
+
+    def test_base_dir(self, tmp_path):
+        """
+        Test 'lab.yaml/../lab' is resolved to 'lab'. If not, 'lab.yaml'
+        will be created as an parent dir of 'lab' which leads to file
+        writing error.
+        """
+        config = ConfigFile(tmp_path / "lab.yaml")
+        assert str(config.base_dir) == str(config.filepath).split(".")[0]
