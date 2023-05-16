@@ -5,6 +5,7 @@ import pytest
 import ruamel.yaml
 
 from lavacli import main
+from lavacli.utils import safe_yaml
 
 
 @pytest.fixture
@@ -287,12 +288,17 @@ def mock_get():
             }
             self.scheduler_workers_list_empty = {
                 "request": "scheduler.workers.list",
-                "args": (),
+                "args": (True,),
                 "ret": [],
             }
             self.scheduler_workers_list = {
                 "request": "scheduler.workers.list",
                 "args": (),
+                "ret": ["worker01", "worker02"],
+            }
+            self.scheduler_workers_list_all = {
+                "request": "scheduler.workers.list",
+                "args": (True,),
                 "ret": ["worker01", "worker02"],
             }
             self.scheduler_workers_show_worker01 = {
@@ -303,6 +309,22 @@ def mock_get():
                     "description": "",
                     "state": "Online",
                     "health": "Active",
+                    "devices": ["docker-01", "qemu-01"],
+                    "job_limit": 0,
+                    "version": "2023.03",
+                    "default_config": True,
+                    "default_env": True,
+                    "default_env_dut": True,
+                },
+            }
+            self.scheduler_workers_show_retired_worker01 = {
+                "request": "scheduler.workers.show",
+                "args": ("worker01",),
+                "ret": {
+                    "hostname": "worker01",
+                    "description": "",
+                    "state": "Online",
+                    "health": "Retired",
                     "devices": ["docker-01", "qemu-01"],
                     "job_limit": 0,
                     "version": "2023.03",
@@ -513,6 +535,23 @@ def mock_get():
                     "tags": [],
                 },
             }
+            self.scheduler_devices_show_retired_qemu_01 = {
+                "request": "scheduler.devices.show",
+                "args": ("qemu-01",),
+                "ret": {
+                    "hostname": "qemu-01",
+                    "device_type": "qemu",
+                    "health": "Retired",
+                    "state": "Idle",
+                    "health_job": True,
+                    "description": "Created automatically by LAVA.",
+                    "pipeline": True,
+                    "has_device_dict": True,
+                    "worker": "worker01",
+                    "current_job": None,
+                    "tags": [],
+                },
+            }
             self.scheduler_devices_get_dictionary_qemu_01 = {
                 "request": "scheduler.devices.get_dictionary",
                 "args": ("qemu-01",),
@@ -665,6 +704,16 @@ def mock_post():
                 "args": ("worker01", "new", None, 10),
                 "ret": None,
             }
+            self.scheduler_workers_retire_worker01 = {
+                "request": "scheduler.workers.update",
+                "args": ("worker01", None, "RETIRED", None),
+                "ret": None,
+            }
+            self.scheduler_workers_unretire_worker01 = {
+                "request": "scheduler.workers.update",
+                "args": ("worker01", None, "ACTIVE", None),
+                "ret": None,
+            }
             self.scheduler_workers_set_config_worker01 = {
                 "request": "scheduler.workers.set_config",
                 "args": ("worker01", "local config content"),
@@ -705,6 +754,34 @@ def mock_post():
                     None,
                     "qemu01",
                     "qemu-aarch64",
+                ),
+                "ret": None,
+            }
+            self.scheduler_devices_retire_qemu_01 = {
+                "request": "scheduler.devices.update",
+                "args": (
+                    "qemu-01",
+                    None,
+                    None,
+                    None,
+                    None,
+                    "RETIRED",
+                    None,
+                    None,
+                ),
+                "ret": None,
+            }
+            self.scheduler_devices_unretire_qemu_01 = {
+                "request": "scheduler.devices.update",
+                "args": (
+                    "qemu-01",
+                    None,
+                    None,
+                    None,
+                    None,
+                    "UNKNOWN",
+                    None,
+                    None,
                 ),
                 "ret": None,
             }
@@ -878,7 +955,7 @@ def test_lab_import_all(setup, monkeypatch, capsys, config_file, config_def, moc
             mock_get.scheduler_device_types_get_health_check_docker,
             mock_get.scheduler_device_types_show_qemu,
             mock_get.scheduler_device_types_get_health_check_qemu,
-            mock_get.scheduler_workers_list,
+            mock_get.scheduler_workers_list_all,
             mock_get.scheduler_workers_show_worker01,
             mock_get.scheduler_workers_show_worker02,
             mock_get.scheduler_devices_list,
@@ -1759,7 +1836,7 @@ def test_lab_apply_workers_no_change(
         "data",
         [
             mock_get.system_version_2023_3,
-            mock_get.scheduler_workers_list,
+            mock_get.scheduler_workers_list_all,
             mock_get.scheduler_workers_show_worker01,
             mock_get.scheduler_workers_show_worker02,
         ],
@@ -1787,7 +1864,7 @@ def test_lab_apply_workers_add(
         "data",
         [
             mock_get.system_version_2023_3,
-            mock_get.scheduler_workers_list,
+            mock_get.scheduler_workers_list_all,
             mock_get.scheduler_workers_show_worker01,
             mock_get.scheduler_workers_show_worker02,
             mock_post.scheduler_workers_add_worker03,
@@ -1821,7 +1898,7 @@ def test_lab_apply_workers_update(
         "data",
         [
             mock_get.system_version_2023_3,
-            mock_get.scheduler_workers_list,
+            mock_get.scheduler_workers_list_all,
             mock_get.scheduler_workers_show_worker01,
             mock_post.scheduler_workers_update_worker01,
             mock_get.scheduler_workers_show_worker02,
@@ -1841,6 +1918,72 @@ def test_lab_apply_workers_update(
     assert main() == 0
     out, err = capsys.readouterr()
     assert out == expected_out
+    assert err == ""
+
+
+def test_lab_apply_workers_retire(
+    setup, monkeypatch, capsys, config_file, config_def, mock_get, mock_post
+):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["lavacli", "lab", "apply", "--resource", "workers", str(config_file)],
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            mock_get.system_version_2023_3,
+            mock_get.scheduler_workers_list_all,
+            mock_get.scheduler_workers_show_worker01,
+            mock_post.scheduler_workers_retire_worker01,
+            mock_get.scheduler_workers_show_worker02,
+        ],
+    )
+
+    data = safe_yaml.load(config_def)
+    if data["workers"]["worker01"] is None:
+        data["workers"]["worker01"] = {}
+    data["workers"]["worker01"]["retire"] = True
+    with open(config_file, "w") as f:
+        safe_yaml.dump(data, f)
+
+    assert main() == 0
+    out, err = capsys.readouterr()
+    assert "    \x1b[33m-> health: 'ACTIVE' => 'RETIRED'\x1b[0m\n" in out
+    assert err == ""
+
+
+def test_lab_apply_workers_unretire(
+    setup, monkeypatch, capsys, config_file, config_def, mock_get, mock_post
+):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["lavacli", "lab", "apply", "--resource", "workers", str(config_file)],
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            mock_get.system_version_2023_3,
+            mock_get.scheduler_workers_list_all,
+            mock_get.scheduler_workers_show_retired_worker01,
+            mock_post.scheduler_workers_unretire_worker01,
+            mock_get.scheduler_workers_show_worker02,
+        ],
+    )
+
+    data = safe_yaml.load(config_def)
+    if data["workers"]["worker01"] is None:
+        data["workers"]["worker01"] = {}
+    data["workers"]["worker01"]["retire"] = False
+    with open(config_file, "w") as f:
+        safe_yaml.dump(data, f)
+
+    assert main() == 0
+    out, err = capsys.readouterr()
+    assert "    \x1b[33m-> health: 'RETIRED' => 'ACTIVE'\x1b[0m\n" in out
     assert err == ""
 
 
@@ -1872,7 +2015,7 @@ def test_lab_apply_workers_set_config(
         "data",
         [
             mock_get.system_version_2023_3,
-            mock_get.scheduler_workers_list,
+            mock_get.scheduler_workers_list_all,
             mock_get.scheduler_workers_show_worker01_custom_config,
             mock_get.scheduler_workers_get_config_worker01,
             mock_post.scheduler_workers_set_config_worker01,
@@ -1912,7 +2055,7 @@ def test_lab_apply_workers_env_update(
         "data",
         [
             mock_get.system_version_2023_3,
-            mock_get.scheduler_workers_list,
+            mock_get.scheduler_workers_list_all,
             mock_get.scheduler_workers_show_worker01_custom_env,
             mock_get.scheduler_workers_get_env_worker01,
             mock_post.scheduler_workers_set_env_worker01,
@@ -1950,7 +2093,7 @@ def test_lab_apply_workers_set_env_dut(
         "data",
         [
             mock_get.system_version_2023_3,
-            mock_get.scheduler_workers_list,
+            mock_get.scheduler_workers_list_all,
             mock_get.scheduler_workers_show_worker01_custom_env_dut,
             mock_get.scheduler_workers_get_env_dut_worker01,
             mock_post.scheduler_workers_set_env_dut_worker01,
@@ -2117,6 +2260,94 @@ def test_lab_apply_devices_update(
     assert main() == 0
     out, err = capsys.readouterr()
     assert out == expected_out
+    assert err == ""
+
+
+def test_lab_apply_devices_retire(
+    setup,
+    monkeypatch,
+    capsys,
+    config_file,
+    config_def,
+    mock_get,
+    mock_post,
+    device_dict,
+):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["lavacli", "lab", "apply", "--resource", "devices", str(config_file)],
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            mock_get.system_version_2023_3,
+            mock_get.scheduler_devices_list,
+            mock_get.scheduler_devices_show_docker_01,
+            mock_get.scheduler_devices_get_dictionary_docker_01,
+            mock_get.scheduler_devices_show_docker_02,
+            mock_get.scheduler_devices_get_dictionary_docker_02,
+            mock_get.scheduler_devices_show_qemu_01,
+            mock_post.scheduler_devices_retire_qemu_01,
+            mock_get.scheduler_devices_get_dictionary_qemu_01,
+            mock_get.scheduler_devices_show_qemu_02,
+            mock_get.scheduler_devices_get_dictionary_qemu_02,
+        ],
+    )
+
+    data = safe_yaml.load(config_def)
+    data["devices"]["qemu-01"]["retire"] = True
+    with open(config_file, "w") as f:
+        safe_yaml.dump(data, f)
+
+    assert main() == 0
+    out, err = capsys.readouterr()
+    assert "    \x1b[33m-> health: 'GOOD' => 'RETIRED'\x1b[0m\n" in out
+    assert err == ""
+
+
+def test_lab_apply_devices_unretire(
+    setup,
+    monkeypatch,
+    capsys,
+    config_file,
+    config_def,
+    mock_get,
+    mock_post,
+    device_dict,
+):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["lavacli", "lab", "apply", "--resource", "devices", str(config_file)],
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            mock_get.system_version_2023_3,
+            mock_get.scheduler_devices_list,
+            mock_get.scheduler_devices_show_docker_01,
+            mock_get.scheduler_devices_get_dictionary_docker_01,
+            mock_get.scheduler_devices_show_docker_02,
+            mock_get.scheduler_devices_get_dictionary_docker_02,
+            mock_get.scheduler_devices_show_retired_qemu_01,
+            mock_post.scheduler_devices_unretire_qemu_01,
+            mock_get.scheduler_devices_get_dictionary_qemu_01,
+            mock_get.scheduler_devices_show_qemu_02,
+            mock_get.scheduler_devices_get_dictionary_qemu_02,
+        ],
+    )
+
+    data = safe_yaml.load(config_def)
+    data["devices"]["qemu-01"]["retire"] = False
+    with open(config_file, "w") as f:
+        safe_yaml.dump(data, f)
+
+    assert main() == 0
+    out, err = capsys.readouterr()
+    assert "    \x1b[33m-> health: 'RETIRED' => 'UNKNOWN'\x1b[0m\n" in out
     assert err == ""
 
 

@@ -34,6 +34,7 @@ device_schema = Schema(
         "description": str,
         "tags": list,
         "permissions": [group_device_permission],
+        "retire": bool,
     },
 )
 
@@ -80,6 +81,7 @@ worker_schema = Schema(
             "hostname": str,
             "description": str,
             "job_limit": All(int, Range(min=1)),
+            "retire": bool,
         },
         None,
     )
