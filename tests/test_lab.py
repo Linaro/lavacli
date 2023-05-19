@@ -22,6 +22,11 @@ def mock_get():
                 "args": (),
                 "ret": 2023.3,
             }
+            self.system_version_2023_4 = {
+                "request": "system.version",
+                "args": (),
+                "ret": 2023.4,
+            }
             self.auth_groups_list_empty = {
                 "request": "auth.groups.list",
                 "args": (),
@@ -614,6 +619,11 @@ def mock_post():
                 "args": ("group3",),
                 "ret": None,
             }
+            self.auth_groups_delete_group2 = {
+                "request": "auth.groups.delete",
+                "args": ("group2",),
+                "ret": None,
+            }
             self.auth_groups_perms_add_group1 = {
                 "request": "auth.groups.perms.add",
                 "args": ("group1", "auth", "user", "delete_user"),
@@ -632,6 +642,11 @@ def mock_post():
             self.auth_users_add_user3_ldap = {
                 "request": "auth.users.add",
                 "args": ("user3", None, None, None, True, False, False, True),
+                "ret": None,
+            }
+            self.auth_users_delete_user2 = {
+                "request": "auth.users.delete",
+                "args": ("user2",),
                 "ret": None,
             }
             self.auth_users_perms_add_user1 = {
@@ -669,6 +684,11 @@ def mock_post():
                 "args": ("bbb", None, True, None, 24, "hours"),
                 "ret": None,
             }
+            self.scheduler_device_types_hide_qemu = {
+                "request": "scheduler.device_types.update",
+                "args": ("qemu", None, False, None, None, None, None),
+                "ret": None,
+            }
             self.scheduler_device_types_update_docker = {
                 "request": "scheduler.device_types.update",
                 "args": ("docker", "new", False, None, 12, "jobs", True),
@@ -697,6 +717,11 @@ def mock_post():
             self.scheduler_workers_add_worker03 = {
                 "request": "scheduler.workers.add",
                 "args": ("worker03", "", False),
+                "ret": None,
+            }
+            self.scheduler_workers_delete_worker02 = {
+                "request": "scheduler.workers.delete",
+                "args": ("worker02",),
                 "ret": None,
             }
             self.scheduler_workers_update_worker01 = {
@@ -741,6 +766,11 @@ def mock_post():
                     None,
                     "qemu03",
                 ),
+                "ret": None,
+            }
+            self.scheduler_devices_delete_qemu_02 = {
+                "request": "scheduler.devices.delete",
+                "args": ("qemu-02",),
                 "ret": None,
             }
             self.scheduler_devices_update_qemu_01 = {
@@ -1120,6 +1150,45 @@ def test_lab_apply_groups_add(
     assert err == ""
 
 
+def test_lab_apply_groups_delete(
+    setup, monkeypatch, capsys, config_file, config_def, mock_get, mock_post
+):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "lavacli",
+            "lab",
+            "apply",
+            "--resource",
+            "groups",
+            "--delete",
+            str(config_file),
+        ],
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            mock_get.system_version_2023_3,
+            mock_get.auth_groups_list,
+            mock_get.auth_groups_show_group1,
+            mock_post.auth_groups_delete_group2,
+        ],
+    )
+
+    data = safe_yaml.load(config_def)
+    del data["groups"]["group2"]
+    del data["users"]["user2"]["groups"]
+    with open(config_file, "w") as f:
+        safe_yaml.dump(data, f)
+
+    assert main() == 0
+    out, err = capsys.readouterr()
+    assert "  \x1b[91m* group2\x1b[0m\n" in out
+    assert err == ""
+
+
 def test_lab_apply_groups_perms_add(
     setup, monkeypatch, capsys, config_file, config_def, mock_get, mock_post
 ):
@@ -1306,6 +1375,44 @@ def test_lab_apply_users_add_ldap(
     assert main() == 0
     out, err = capsys.readouterr()
     assert out == expected_out
+    assert err == ""
+
+
+def test_lab_apply_users_delete(
+    setup, monkeypatch, capsys, config_file, config_def, mock_get, mock_post
+):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "lavacli",
+            "lab",
+            "apply",
+            "--resource",
+            "users",
+            "--delete",
+            str(config_file),
+        ],
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            mock_get.system_version_2023_3,
+            mock_get.auth_users_list,
+            mock_get.auth_users_show_user1,
+            mock_post.auth_users_delete_user2,
+        ],
+    )
+
+    data = safe_yaml.load(config_def)
+    del data["users"]["user2"]
+    with open(config_file, "w") as f:
+        safe_yaml.dump(data, f)
+
+    assert main() == 0
+    out, err = capsys.readouterr()
+    assert "  \x1b[91m* user2\x1b[0m\n" in out
     assert err == ""
 
 
@@ -1556,6 +1663,48 @@ def test_lab_apply_dt_add(
     assert main() == 0
     out, err = capsys.readouterr()
     assert out == expected_out
+    assert err == ""
+
+
+def test_lab_apply_dt_hide(
+    setup, monkeypatch, capsys, config_file, config_def, mock_get, mock_post, dt_hc
+):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "lavacli",
+            "lab",
+            "apply",
+            "--resource",
+            "device-types",
+            "--delete",
+            str(config_file),
+        ],
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            mock_get.system_version_2023_3,
+            mock_get.scheduler_device_types_list,
+            mock_get.scheduler_device_types_show_docker,
+            mock_get.scheduler_device_types_get_health_check_docker,
+            mock_post.scheduler_device_types_hide_qemu,
+        ],
+    )
+
+    data = safe_yaml.load(config_def)
+    del data["device_types"]["qemu"]
+    # delete devices need the device type.
+    del data["devices"]["qemu-01"]
+    del data["devices"]["qemu-02"]
+    with open(config_file, "w") as f:
+        safe_yaml.dump(data, f)
+
+    assert main() == 0
+    out, err = capsys.readouterr()
+    assert "  \x1b[91m* qemu\x1b[0m\n" in out
     assert err == ""
 
 
@@ -1885,6 +2034,47 @@ def test_lab_apply_workers_add(
     assert err == ""
 
 
+def test_lab_apply_workers_delete(
+    setup, monkeypatch, capsys, config_file, config_def, mock_get, mock_post
+):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "lavacli",
+            "lab",
+            "apply",
+            "--resource",
+            "workers",
+            "--delete",
+            str(config_file),
+        ],
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            mock_get.system_version_2023_4,
+            mock_get.scheduler_workers_list_all,
+            mock_get.scheduler_workers_show_worker01,
+            mock_post.scheduler_workers_delete_worker02,
+        ],
+    )
+
+    data = safe_yaml.load(config_def)
+    del data["workers"]["worker02"]
+    # delete devices need the worker.
+    del data["devices"]["docker-02"]
+    del data["devices"]["qemu-02"]
+    with open(config_file, "w") as f:
+        safe_yaml.dump(data, f)
+
+    assert main() == 0
+    out, err = capsys.readouterr()
+    assert "  \x1b[91m* worker02\x1b[0m\n" in out
+    assert err == ""
+
+
 def test_lab_apply_workers_update(
     setup, monkeypatch, capsys, config_file, config_def, mock_get, mock_post
 ):
@@ -2209,6 +2399,56 @@ def test_lab_apply_devices_add(
     assert main() == 0
     out, err = capsys.readouterr()
     assert out == expected_out
+    assert err == ""
+
+
+def test_lab_apply_devices_delete(
+    setup,
+    monkeypatch,
+    capsys,
+    config_file,
+    config_def,
+    mock_get,
+    mock_post,
+    device_dict,
+):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "lavacli",
+            "lab",
+            "apply",
+            "--resource",
+            "devices",
+            "--delete",
+            str(config_file),
+        ],
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            mock_get.system_version_2023_4,
+            mock_get.scheduler_devices_list,
+            mock_get.scheduler_devices_show_docker_01,
+            mock_get.scheduler_devices_get_dictionary_docker_01,
+            mock_get.scheduler_devices_show_docker_02,
+            mock_get.scheduler_devices_get_dictionary_docker_02,
+            mock_get.scheduler_devices_show_qemu_01,
+            mock_get.scheduler_devices_get_dictionary_qemu_01,
+            mock_post.scheduler_devices_delete_qemu_02,
+        ],
+    )
+
+    data = safe_yaml.load(config_def)
+    del data["devices"]["qemu-02"]
+    with open(config_file, "w") as f:
+        safe_yaml.dump(data, f)
+
+    assert main() == 0
+    out, err = capsys.readouterr()
+    assert "  \x1b[91m* qemu-02\x1b[0m\n" in out
     assert err == ""
 
 

@@ -124,7 +124,7 @@ class Device(Base):
             del data["permissions"]
         else:
             data["permissions"] = [p.dump() for p in sorted(data["permissions"])]
-        # Add `retire: true` for retired workers.
+        # Add `retire: true` for retired device.
         if data["health"] == "Retired":
             data["retire"] = True
         del data["health"]
@@ -346,7 +346,7 @@ class Worker(Base):
         if "description" in data and data["description"] in ["", None]:
             del data["description"]
         del data["hostname"]
-        # Add `retire: true` for retired workers.
+        # Add `retire: true` for retired worker.
         if data["health"] == "Retired":
             data["retire"] = True
         del data["health"]
@@ -447,6 +447,12 @@ def configure_parser(parser, version):
         action="append",
         help="resources to sync",
     )
+    lab_apply.add_argument(
+        "--delete",
+        action="store_true",
+        default=False,
+        help="Delete resource that not found in config file",
+    )
     lab_apply.add_argument("config", type=Path, help="configuration file")
 
     # "import"
@@ -516,6 +522,13 @@ def handle_apply(proxy, options, config):
                         proxy.auth.groups.perms.delete(
                             group.name, perm.app, perm.model, perm.codename
                         )
+
+        if options.delete:
+            for group in groups:
+                if group not in lab.groups:
+                    print(f"  {colors.red}* {group}{colors.reset}")
+                    if not options.dry_run:
+                        proxy.auth.groups.delete(group)
 
     print(f"{colors.cyan}> users{colors.reset}")
     if "users" not in options.resources:
@@ -589,6 +602,13 @@ def handle_apply(proxy, options, config):
                         proxy.auth.users.perms.delete(
                             user.username, perm.app, perm.model, perm.codename
                         )
+
+        if options.delete:
+            for user in users:
+                if user not in lab.users:
+                    print(f"  {colors.red}* {user}{colors.reset}")
+                    if not options.dry_run:
+                        proxy.auth.users.delete(user)
 
     print(f"{colors.cyan}> device-types{colors.reset}")
     if "device-types" not in options.resources:
@@ -691,6 +711,22 @@ def handle_apply(proxy, options, config):
                             dt.name, dt.get_template(base)
                         )
 
+        if options.delete:
+            for dt in device_types:
+                if dt not in lab.device_types:
+                    print(f"  {colors.red}* {dt}{colors.reset}")
+                    if not options.dry_run:
+                        # Hide the device type in the GUI.
+                        proxy.scheduler.device_types.update(
+                            dt,
+                            None,
+                            False,
+                            None,
+                            None,
+                            None,
+                            None,
+                        )
+
     print(f"{colors.cyan}> workers{colors.reset}")
     if "workers" not in options.resources:
         print(f"  {colors.yellow}-> SKIP{colors.reset}")
@@ -766,6 +802,13 @@ def handle_apply(proxy, options, config):
                             worker.hostname, worker.get_env_dut(base)
                         )
 
+        if options.delete and config["version"] >= (2023, 4):
+            for worker in workers:
+                if worker not in lab.workers:
+                    print(f"  {colors.red}* {worker}{colors.reset}")
+                    if not options.dry_run:
+                        proxy.scheduler.workers.delete(worker)
+
     print(f"{colors.cyan}> devices{colors.reset}")
     if "devices" not in options.resources:
         print(f"  {colors.yellow}-> SKIP{colors.reset}")
@@ -784,7 +827,7 @@ def handle_apply(proxy, options, config):
                         None,
                         None,
                         None,
-                        device.health if device.health else None,
+                        None,
                         device.description,
                     )
             data = proxy.scheduler.devices.show(device.hostname)
@@ -861,6 +904,13 @@ def handle_apply(proxy, options, config):
                     proxy.scheduler.devices.set_dictionary(
                         device.hostname, device.get_dict(base)
                     )
+
+        if options.delete and config["version"] >= (2023, 4):
+            for device in devices:
+                if device not in lab.devices:
+                    print(f"  {colors.red}* {device}{colors.reset}")
+                    if not options.dry_run:
+                        proxy.scheduler.devices.delete(device)
 
     return 0
 
