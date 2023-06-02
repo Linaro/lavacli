@@ -41,14 +41,14 @@ test-ubuntu-22.04:
 ###########
 pylint:
   stage: analyze
-  image: hub.lavasoftware.org/lava/ci-images/amd64/analyze
+  image: registry.gitlab.com/lava/ci-images/amd64/analyze
   tags: [amd64]
   script:
   - make pylint
 
 black:
   stage: analyze
-  image: hub.lavasoftware.org/lava/ci-images/amd64/analyze
+  image: registry.gitlab.com/lava/ci-images/amd64/analyze
   tags: [amd64]
   script:
   - make black
