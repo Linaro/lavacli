@@ -802,7 +802,7 @@ def handle_apply(proxy, options, config):
                             worker.hostname, worker.get_env_dut(base)
                         )
 
-        if options.delete and config["version"] >= (2023, 4):
+        if options.delete and config["version"] >= (2023, 5):
             for worker in workers:
                 if worker not in lab.workers:
                     print(f"  {colors.red}* {worker}{colors.reset}")
@@ -905,7 +905,7 @@ def handle_apply(proxy, options, config):
                         device.hostname, device.get_dict(base)
                     )
 
-        if options.delete and config["version"] >= (2023, 4):
+        if options.delete and config["version"] >= (2023, 5):
             for device in devices:
                 if device not in lab.devices:
                     print(f"  {colors.red}* {device}{colors.reset}")
