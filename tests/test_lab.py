@@ -22,10 +22,10 @@ def mock_get():
                 "args": (),
                 "ret": 2023.3,
             }
-            self.system_version_2023_4 = {
+            self.system_version_2023_05 = {
                 "request": "system.version",
                 "args": (),
-                "ret": 2023.4,
+                "ret": 2023.05,
             }
             self.auth_groups_list_empty = {
                 "request": "auth.groups.list",
@@ -2054,7 +2054,7 @@ def test_lab_apply_workers_delete(
         xmlrpc.client.ServerProxy,
         "data",
         [
-            mock_get.system_version_2023_4,
+            mock_get.system_version_2023_05,
             mock_get.scheduler_workers_list_all,
             mock_get.scheduler_workers_show_worker01,
             mock_post.scheduler_workers_delete_worker02,
@@ -2429,7 +2429,7 @@ def test_lab_apply_devices_delete(
         xmlrpc.client.ServerProxy,
         "data",
         [
-            mock_get.system_version_2023_4,
+            mock_get.system_version_2023_05,
             mock_get.scheduler_devices_list,
             mock_get.scheduler_devices_show_docker_01,
             mock_get.scheduler_devices_get_dictionary_docker_01,
