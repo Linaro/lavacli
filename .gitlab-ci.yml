@@ -97,21 +97,3 @@ doc:
   artifacts:
     paths:
     - doc/_build/html
-
-##########
-# Deploy #
-##########
-doc-deploy:
-  stage: deploy
-  tags: [deploy]
-  only:
-    refs:
-    - tags
-  dependencies:
-  - doc
-  script:
-  - mkdir -p ${HOME}/docs/lavacli
-  - rsync -av --delete doc/_build/html ${HOME}/docs/lavacli/
-  environment:
-    name: doc
-    url: https://docs.lavasoftware.org/lavacli
