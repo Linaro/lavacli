@@ -121,9 +121,9 @@ then
   read
   git push --tags origin master
   # Uploading to pypi.org
-  echo "* twine upload dist"
+  echo "* twine upload --repository lavacli dist"
   read
-  twine upload dist/*
+  twine upload --repository lavacli dist/*
   echo "done"
   echo
 fi
