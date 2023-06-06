@@ -1,3 +1,3 @@
 version=4
 
-https://git.lavasoftware.org/lava/lavacli/tags /lava/lavacli/-/archive/v(.+)/lavacli-v.+\.tar\.gz
+https://gitlab.com/lava/lavacli/tags /lava/lavacli/-/archive/v(.+)/lavacli-v.+\.tar\.gz

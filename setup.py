@@ -34,9 +34,8 @@ setup(
     license=metadata["__license__"],
     url=metadata["__url__"],
     project_urls={
-        "Bug Tracker": "https://git.lavasoftware.org/lava/lavacli/issues/",
-        "Documentation": "https://docs.lavasoftware.org/lavacli/",
-        "Source Code": "https://git.lavasoftware.org/lava/lavacli/",
+        "Bug Tracker": "https://gitlab.com/lava/lavacli/issues/",
+        "Source Code": "https://gitlab.com/lava/lavacli/",
     },
     python_requires=">=3.7",
     classifiers=[

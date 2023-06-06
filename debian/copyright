@@ -1,6 +1,6 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: lavacli
-Source: https://git.lavasoftware.org/lava/lavacli
+Source: https://gitlab.com/lava/lavacli
 
 Files: *
 Copyright: 2018 Linaro Limited
