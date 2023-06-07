@@ -297,6 +297,11 @@ def mock_get():
                 "args": (True,),
                 "ret": [],
             }
+            self.scheduler_workers_list_empty_2023_2 = {
+                "request": "scheduler.workers.list",
+                "args": (),
+                "ret": [],
+            }
             self.scheduler_workers_list = {
                 "request": "scheduler.workers.list",
                 "args": (True,),
@@ -958,7 +963,7 @@ def test_lab_import_groups_users_unsupported(
         [
             mock_get.system_version_2023_2,
             mock_get.scheduler_device_types_list_empty,
-            mock_get.scheduler_workers_list_empty,
+            mock_get.scheduler_workers_list_empty_2023_2,
             mock_get.scheduler_devices_list_empty,
         ],
     )

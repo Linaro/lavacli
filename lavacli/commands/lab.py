@@ -1067,7 +1067,10 @@ def handle_import(proxy, options, config):
                 lab.device_types[dt].set_template(base, template)
 
     print(f"{colors.cyan}> workers{colors.reset}")
-    workers = proxy.scheduler.workers.list(True)
+    if config["version"] >= (2023, 3):
+        workers = proxy.scheduler.workers.list(True)
+    else:
+        workers = proxy.scheduler.workers.list()
     for worker in workers:
         print(f"  {colors.green}* {worker}{colors.reset}")
         data = proxy.scheduler.workers.show(worker)
