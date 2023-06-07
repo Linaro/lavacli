@@ -307,6 +307,11 @@ def mock_get():
                 "args": (True,),
                 "ret": ["worker01", "worker02"],
             }
+            self.scheduler_workers_list_all_2023_2 = {
+                "request": "scheduler.workers.list",
+                "args": (),
+                "ret": ["worker01", "worker02"],
+            }
             self.scheduler_workers_show_worker01 = {
                 "request": "scheduler.workers.show",
                 "args": ("worker01",),
@@ -2050,6 +2055,26 @@ def test_lab_apply_workers_no_change(
         [
             mock_get.system_version_2023_3,
             mock_get.scheduler_workers_list_all,
+            mock_get.scheduler_workers_show_worker01,
+            mock_get.scheduler_workers_show_worker02,
+        ],
+    )
+
+
+def test_lab_apply_workers_list_2023_2(
+    setup, monkeypatch, capsys, config_file, config_def, mock_get
+):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["lavacli", "lab", "apply", "--resource", "workers", str(config_file)],
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            mock_get.system_version_2023_2,
+            mock_get.scheduler_workers_list_all_2023_2,
             mock_get.scheduler_workers_show_worker01,
             mock_get.scheduler_workers_show_worker02,
         ],

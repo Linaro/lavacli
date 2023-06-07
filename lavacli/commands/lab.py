@@ -825,7 +825,10 @@ def handle_apply(proxy, options, config):
     if "workers" not in options.resources:
         print(f"  {colors.yellow}-> SKIP{colors.reset}")
     else:
-        workers = proxy.scheduler.workers.list(True)
+        if config["version"] >= (2023, 3):
+            workers = proxy.scheduler.workers.list(True)
+        else:
+            workers = proxy.scheduler.workers.list()
         for worker in lab.workers.values():
             if worker.hostname in workers:
                 print(f"  {colors.green}* {worker.hostname}{colors.reset}")
