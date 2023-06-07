@@ -34,6 +34,12 @@ test-ubuntu-20.04:
 test-ubuntu-22.04:
   <<: *test
   image: ubuntu:22.04
+test-ubuntu-22.10:
+  <<: *test
+  image: ubuntu:22.10
+test-ubuntu-23.04:
+  <<: *test
+  image: ubuntu:23.04
 
 ###########
 # Analyze #
