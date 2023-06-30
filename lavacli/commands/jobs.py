@@ -655,6 +655,8 @@ def handle_show(proxy, options, config):
         print("Health      : %s" % job["health"])
         if job.get("failure_comment"):
             print("failure     : %s" % job["failure_comment"])
+        if job.get("error_type"):
+            print("error       : %s: %s" % (job["error_type"], job["error_msg"]))
         print("pipeline    : %s" % job["pipeline"])
         print("tags        : %s" % str(job["tags"]))
         print("visibility  : %s" % job["visibility"])
