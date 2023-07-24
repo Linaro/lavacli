@@ -37,7 +37,10 @@ class RecordingProxyFactory:
                 data = self.data.pop(0)
                 assert request == data["request"]  # nosec
                 assert args == data["args"]  # nosec
-                return data["ret"]
+                ret = data["ret"]
+                if isinstance(ret, dict) and ret.get("fault_code"):
+                    raise xmlrpc.client.Fault(ret.get("fault_code"), "fault string")
+                return ret
 
             def __getattr__(self, attr):
                 self.request.append(attr)

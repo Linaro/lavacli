@@ -225,7 +225,7 @@ def mock_get():
             self.scheduler_device_types_get_health_check_docker_empty = {
                 "request": "scheduler.device_types.get_health_check",
                 "args": ("docker",),
-                "ret": "",
+                "ret": {"fault_code": 404},
             }
             self.scheduler_device_types_get_template_docker = {
                 "request": "scheduler.device_types.get_template",
@@ -705,9 +705,19 @@ def mock_post():
                 "args": ("docker", "new", False, None, 12, "jobs", True),
                 "ret": None,
             }
-            self.scheduler_device_types_set_health_check_docker = {
+            self.scheduler_device_types_set_health_check_docker_add = {
                 "request": "scheduler.device_types.set_health_check",
                 "args": ("docker", "hc-definition"),
+                "ret": None,
+            }
+            self.scheduler_device_types_set_health_check_docker_del = {
+                "request": "scheduler.device_types.set_health_check",
+                "args": ("docker", None),
+                "ret": None,
+            }
+            self.scheduler_device_types_set_health_check_docker_update = {
+                "request": "scheduler.device_types.set_health_check",
+                "args": ("docker", "new-hc-definition"),
                 "ret": None,
             }
             self.scheduler_device_types_set_template_docker = {
@@ -1824,7 +1834,7 @@ def test_lab_apply_dt_update(
     assert err == ""
 
 
-def test_lab_apply_dt_set_hc(
+def test_lab_apply_dt_set_hc_add(
     setup, monkeypatch, capsys, config_file, config_def, mock_get, mock_post, dt_hc
 ):
     monkeypatch.setattr(
@@ -1840,18 +1850,86 @@ def test_lab_apply_dt_set_hc(
             mock_get.scheduler_device_types_list,
             mock_get.scheduler_device_types_show_docker,
             mock_get.scheduler_device_types_get_health_check_docker_empty,
-            mock_post.scheduler_device_types_set_health_check_docker,
+            mock_post.scheduler_device_types_set_health_check_docker_add,
             mock_get.scheduler_device_types_show_qemu,
             mock_get.scheduler_device_types_get_health_check_qemu,
         ],
     )
 
     config_file.write_text(config_def, encoding="utf-8")
-    expected_out = "\x1b[36m> groups\x1b[0m\n  \x1b[33m-> SKIP\x1b[0m\n\x1b[36m> users\x1b[0m\n  \x1b[33m-> SKIP\x1b[0m\n\x1b[36m> device-types\x1b[0m\n  \x1b[32m* docker\x1b[0m\n    \x1b[33m-> health-check\x1b[0m\n    | @@ -1 +1 @@\n    | -\n    | +hc-definition\n  \x1b[32m* qemu\x1b[0m\n\x1b[36m> workers\x1b[0m\n  \x1b[33m-> SKIP\x1b[0m\n\x1b[36m> devices\x1b[0m\n  \x1b[33m-> SKIP\x1b[0m\n"
 
     assert main() == 0
     out, err = capsys.readouterr()
-    assert out == expected_out
+    diff = "  \x1b[32m* docker\x1b[0m\n    \x1b[33m-> health-check\x1b[0m\n    | @@ -0,0 +1 @@\n    | +hc-definition\n"
+    assert diff in out
+    assert err == ""
+
+
+def test_lab_apply_dt_set_hc_del(
+    setup, monkeypatch, capsys, config_file, config_def, mock_get, mock_post, dt_hc
+):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["lavacli", "lab", "apply", "--resource", "device-types", str(config_file)],
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            mock_get.system_version_2023_3,
+            mock_get.scheduler_device_types_list,
+            mock_get.scheduler_device_types_show_docker,
+            mock_get.scheduler_device_types_get_health_check_docker,
+            mock_post.scheduler_device_types_set_health_check_docker_del,
+            mock_get.scheduler_device_types_show_qemu,
+            mock_get.scheduler_device_types_get_health_check_qemu,
+        ],
+    )
+
+    config_file.write_text(config_def, encoding="utf-8")
+    config_dir = config_file.parent / config_file.name.split(".")[0]
+    hc_path = config_dir / "health-checks" / "docker.yaml"
+    hc_path.unlink()
+
+    assert main() == 0
+    out, err = capsys.readouterr()
+    diff = "  \x1b[32m* docker\x1b[0m\n    \x1b[33m-> health-check\x1b[0m\n    | @@ -1 +0,0 @@\n    | -hc-definition\n"
+    assert diff in out
+    assert err == ""
+
+
+def test_lab_apply_dt_set_hc_update(
+    setup, monkeypatch, capsys, config_file, config_def, mock_get, mock_post, dt_hc
+):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["lavacli", "lab", "apply", "--resource", "device-types", str(config_file)],
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            mock_get.system_version_2023_3,
+            mock_get.scheduler_device_types_list,
+            mock_get.scheduler_device_types_show_docker,
+            mock_get.scheduler_device_types_get_health_check_docker,
+            mock_post.scheduler_device_types_set_health_check_docker_update,
+            mock_get.scheduler_device_types_show_qemu,
+            mock_get.scheduler_device_types_get_health_check_qemu,
+        ],
+    )
+
+    config_file.write_text(config_def, encoding="utf-8")
+    config_dir = config_file.parent / config_file.name.split(".")[0]
+    hc_path = config_dir / "health-checks" / "docker.yaml"
+    hc_path.write_text("new-hc-definition", encoding="utf-8")
+
+    assert main() == 0
+    out, err = capsys.readouterr()
+    diff = "  \x1b[32m* docker\x1b[0m\n    \x1b[33m-> health-check\x1b[0m\n    | @@ -1 +1 @@\n    | -hc-definition\n    | +new-hc-definition\n"
+    assert diff in out
     assert err == ""
 
 

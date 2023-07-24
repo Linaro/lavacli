@@ -31,12 +31,13 @@ from lavacli import colors, schemas
 
 def print_file_diff(src, dst):
     if src is None:
-        print("    | + None")
+        diffs = difflib.unified_diff([], dst.split("\n"), lineterm="")
     elif dst is None:
-        print("    | - None")
+        diffs = difflib.unified_diff(src.split("\n"), [], lineterm="")
     else:
         diffs = difflib.unified_diff(src.split("\n"), dst.split("\n"), lineterm="")
-        print("    | " + "\n    | ".join(list(diffs)[2:]))
+
+    print("    | " + "\n    | ".join(list(diffs)[2:]))
 
 
 class Base:
