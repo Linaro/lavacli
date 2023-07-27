@@ -20,6 +20,7 @@ import argparse
 import os
 import socket
 import sys
+import xml
 import xmlrpc.client
 from urllib.parse import urlparse
 
@@ -107,6 +108,10 @@ class RequestsTransport(xmlrpc.client.Transport):
                 raise xmlrpc.client.ProtocolError(
                     url, response.status_code, str(e), response.headers
                 )
+        except xml.parsers.expat.ExpatError as e:
+            raise xmlrpc.client.ProtocolError(
+                url, 500, f"Invalid response format, check your endpoint URL: {e}", ""
+            )
 
     def parse_response(self, response):
         """
