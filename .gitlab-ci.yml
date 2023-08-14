@@ -103,3 +103,19 @@ doc:
   artifacts:
     paths:
     - doc/_build/html
+
+##########
+# Deploy #
+##########
+pages:
+  stage: deploy
+  #only:
+    #refs:
+    #- tags
+  dependencies:
+    - doc
+  script:
+    - mv doc/_build/html public
+  artifacts:
+    paths:
+      - public
