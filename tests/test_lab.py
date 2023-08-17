@@ -1102,6 +1102,282 @@ def test_lab_import_config_dir(
     assert config.load() == safe_yaml.load(config_def)
 
 
+def test_lab_import_config_file_exclude_groups(
+    setup, monkeypatch, capsys, config_file, mock_get
+):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["lavacli", "lab", "import", "--exclude", "groups", str(config_file)],
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            mock_get.system_version_2023_3,
+            mock_get.auth_users_list,
+            mock_get.auth_users_show_user1,
+            mock_get.auth_users_show_user2,
+            mock_get.scheduler_device_types_list,
+            mock_get.scheduler_device_types_show_docker,
+            mock_get.scheduler_device_types_get_health_check_docker,
+            mock_get.scheduler_device_types_show_qemu,
+            mock_get.scheduler_device_types_get_health_check_qemu,
+            mock_get.scheduler_workers_list,
+            mock_get.scheduler_workers_show_worker01,
+            mock_get.scheduler_workers_show_worker02,
+            mock_get.scheduler_devices_list,
+            mock_get.scheduler_devices_show_docker_01,
+            mock_get.scheduler_devices_get_dictionary_docker_01,
+            mock_get.scheduler_devices_show_docker_02,
+            mock_get.scheduler_devices_get_dictionary_docker_02,
+            mock_get.scheduler_devices_show_qemu_01,
+            mock_get.scheduler_devices_get_dictionary_qemu_01,
+            mock_get.scheduler_devices_show_qemu_02,
+            mock_get.scheduler_devices_get_dictionary_qemu_02,
+        ],
+    )
+
+    assert main() == 0
+    assert capsys.readouterr()[1] == ""
+
+    config = ConfigFile(config_file).load()
+    assert "groups" not in config
+    assert "groups" not in config["users"]["user1"]
+    assert config["device_types"]["docker"] is None
+    assert "permissions" not in config["devices"]["docker-01"]
+
+
+def test_lab_import_config_file_exclude_users(
+    setup, monkeypatch, capsys, config_file, mock_get
+):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["lavacli", "lab", "import", "--exclude", "users", str(config_file)],
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            mock_get.system_version_2023_3,
+            mock_get.auth_groups_list,
+            mock_get.auth_groups_show_group1,
+            mock_get.auth_groups_show_group2,
+            mock_get.scheduler_device_types_list,
+            mock_get.scheduler_device_types_show_docker,
+            mock_get.scheduler_device_types_get_health_check_docker,
+            mock_get.scheduler_device_types_show_qemu,
+            mock_get.scheduler_device_types_get_health_check_qemu,
+            mock_get.scheduler_workers_list,
+            mock_get.scheduler_workers_show_worker01,
+            mock_get.scheduler_workers_show_worker02,
+            mock_get.scheduler_devices_list,
+            mock_get.scheduler_devices_show_docker_01,
+            mock_get.scheduler_devices_get_dictionary_docker_01,
+            mock_get.scheduler_devices_show_docker_02,
+            mock_get.scheduler_devices_get_dictionary_docker_02,
+            mock_get.scheduler_devices_show_qemu_01,
+            mock_get.scheduler_devices_get_dictionary_qemu_01,
+            mock_get.scheduler_devices_show_qemu_02,
+            mock_get.scheduler_devices_get_dictionary_qemu_02,
+        ],
+    )
+
+    assert main() == 0
+    assert capsys.readouterr()[1] == ""
+
+    config = ConfigFile(config_file).load()
+    assert "users" not in config
+
+
+def test_lab_import_config_file_exclude_permissions(
+    setup, monkeypatch, capsys, config_file, mock_get
+):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["lavacli", "lab", "import", "--exclude", "permissions", str(config_file)],
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            mock_get.system_version_2023_3,
+            mock_get.auth_groups_list,
+            mock_get.auth_groups_show_group1,
+            mock_get.auth_groups_show_group2,
+            mock_get.auth_users_list,
+            mock_get.auth_users_show_user1,
+            mock_get.auth_users_show_user2,
+            mock_get.scheduler_device_types_list,
+            mock_get.scheduler_device_types_show_docker,
+            mock_get.scheduler_device_types_get_health_check_docker,
+            mock_get.scheduler_device_types_show_qemu,
+            mock_get.scheduler_device_types_get_health_check_qemu,
+            mock_get.scheduler_workers_list,
+            mock_get.scheduler_workers_show_worker01,
+            mock_get.scheduler_workers_show_worker02,
+            mock_get.scheduler_devices_list,
+            mock_get.scheduler_devices_show_docker_01,
+            mock_get.scheduler_devices_get_dictionary_docker_01,
+            mock_get.scheduler_devices_show_docker_02,
+            mock_get.scheduler_devices_get_dictionary_docker_02,
+            mock_get.scheduler_devices_show_qemu_01,
+            mock_get.scheduler_devices_get_dictionary_qemu_01,
+            mock_get.scheduler_devices_show_qemu_02,
+            mock_get.scheduler_devices_get_dictionary_qemu_02,
+        ],
+    )
+
+    assert main() == 0
+    assert capsys.readouterr()[1] == ""
+
+    config = ConfigFile(config_file).load()
+    assert config["groups"]["group1"] is None
+    assert "permissions" not in config["users"]["user1"]
+    assert config["device_types"]["docker"] is None
+    assert "permissions" not in config["devices"]["docker-01"]
+
+
+def test_lab_import_config_dir_exclude_groups(
+    setup, monkeypatch, capsys, config_dir, mock_get
+):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["lavacli", "lab", "import", "--exclude", "groups", str(config_dir)],
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            mock_get.system_version_2023_3,
+            mock_get.auth_users_list,
+            mock_get.auth_users_show_user1,
+            mock_get.auth_users_show_user2,
+            mock_get.scheduler_device_types_list,
+            mock_get.scheduler_device_types_show_docker,
+            mock_get.scheduler_device_types_get_health_check_docker,
+            mock_get.scheduler_device_types_show_qemu,
+            mock_get.scheduler_device_types_get_health_check_qemu,
+            mock_get.scheduler_workers_list,
+            mock_get.scheduler_workers_show_worker01,
+            mock_get.scheduler_workers_show_worker02,
+            mock_get.scheduler_devices_list,
+            mock_get.scheduler_devices_show_docker_01,
+            mock_get.scheduler_devices_get_dictionary_docker_01,
+            mock_get.scheduler_devices_show_docker_02,
+            mock_get.scheduler_devices_get_dictionary_docker_02,
+            mock_get.scheduler_devices_show_qemu_01,
+            mock_get.scheduler_devices_get_dictionary_qemu_01,
+            mock_get.scheduler_devices_show_qemu_02,
+            mock_get.scheduler_devices_get_dictionary_qemu_02,
+        ],
+    )
+
+    assert main() == 0
+    assert capsys.readouterr()[1] == ""
+
+    config = ConfigFile(config_dir).load()
+    assert "groups" not in config
+    assert "groups" not in config["users"]["user1"]
+    assert config["device_types"]["docker"] is None
+    assert "permissions" not in config["devices"]["docker-01"]
+
+
+def test_lab_import_config_dir_exclude_users(
+    setup, monkeypatch, capsys, config_dir, mock_get
+):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["lavacli", "lab", "import", "--exclude", "users", str(config_dir)],
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            mock_get.system_version_2023_3,
+            mock_get.auth_groups_list,
+            mock_get.auth_groups_show_group1,
+            mock_get.auth_groups_show_group2,
+            mock_get.scheduler_device_types_list,
+            mock_get.scheduler_device_types_show_docker,
+            mock_get.scheduler_device_types_get_health_check_docker,
+            mock_get.scheduler_device_types_show_qemu,
+            mock_get.scheduler_device_types_get_health_check_qemu,
+            mock_get.scheduler_workers_list,
+            mock_get.scheduler_workers_show_worker01,
+            mock_get.scheduler_workers_show_worker02,
+            mock_get.scheduler_devices_list,
+            mock_get.scheduler_devices_show_docker_01,
+            mock_get.scheduler_devices_get_dictionary_docker_01,
+            mock_get.scheduler_devices_show_docker_02,
+            mock_get.scheduler_devices_get_dictionary_docker_02,
+            mock_get.scheduler_devices_show_qemu_01,
+            mock_get.scheduler_devices_get_dictionary_qemu_01,
+            mock_get.scheduler_devices_show_qemu_02,
+            mock_get.scheduler_devices_get_dictionary_qemu_02,
+        ],
+    )
+
+    assert main() == 0
+    assert capsys.readouterr()[1] == ""
+
+    config = ConfigFile(config_dir).load()
+    assert "users" not in config
+
+
+def test_lab_import_config_dir_exclude_permissions(
+    setup, monkeypatch, capsys, config_dir, mock_get
+):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["lavacli", "lab", "import", "--exclude", "permissions", str(config_dir)],
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            mock_get.system_version_2023_3,
+            mock_get.auth_groups_list,
+            mock_get.auth_groups_show_group1,
+            mock_get.auth_groups_show_group2,
+            mock_get.auth_users_list,
+            mock_get.auth_users_show_user1,
+            mock_get.auth_users_show_user2,
+            mock_get.scheduler_device_types_list,
+            mock_get.scheduler_device_types_show_docker,
+            mock_get.scheduler_device_types_get_health_check_docker,
+            mock_get.scheduler_device_types_show_qemu,
+            mock_get.scheduler_device_types_get_health_check_qemu,
+            mock_get.scheduler_workers_list,
+            mock_get.scheduler_workers_show_worker01,
+            mock_get.scheduler_workers_show_worker02,
+            mock_get.scheduler_devices_list,
+            mock_get.scheduler_devices_show_docker_01,
+            mock_get.scheduler_devices_get_dictionary_docker_01,
+            mock_get.scheduler_devices_show_docker_02,
+            mock_get.scheduler_devices_get_dictionary_docker_02,
+            mock_get.scheduler_devices_show_qemu_01,
+            mock_get.scheduler_devices_get_dictionary_qemu_01,
+            mock_get.scheduler_devices_show_qemu_02,
+            mock_get.scheduler_devices_get_dictionary_qemu_02,
+        ],
+    )
+
+    assert main() == 0
+    assert capsys.readouterr()[1] == ""
+
+    config = ConfigFile(config_dir).load()
+    assert config["groups"]["group1"] is None
+    assert "permissions" not in config["users"]["user1"]
+    assert config["device_types"]["docker"] is None
+    assert "permissions" not in config["devices"]["docker-01"]
+
+
 def test_lab_import_custom_template(setup, monkeypatch, capsys, config_file, mock_get):
     monkeypatch.setattr(sys, "argv", ["lavacli", "lab", "import", str(config_file)])
     monkeypatch.setattr(

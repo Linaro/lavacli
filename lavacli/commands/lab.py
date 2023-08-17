@@ -106,7 +106,7 @@ class Device(Base):
             self.health = "UNKNOWN"
         return super().diff(data)
 
-    def dump(self):
+    def dump(self, exclude):
         defaults = {f.name: f.default for f in fields(self) if f.default != MISSING}
         data = {}
         for k, v in asdict(self).items():
@@ -121,7 +121,7 @@ class Device(Base):
         else:
             data["tags"] = sorted(data["tags"])
         del data["hostname"]
-        if not data["permissions"]:
+        if not data["permissions"] or "permissions" in exclude or "groups" in exclude:
             del data["permissions"]
         else:
             data["permissions"] = [p.dump() for p in sorted(data["permissions"])]
@@ -170,7 +170,7 @@ class DeviceType(Base):
             self.description = ""
         return super().diff(data)
 
-    def dump(self):
+    def dump(self, exclude):
         defaults = {f.name: f.default for f in fields(self) if f.default != MISSING}
         data = {}
         for k, v in asdict(self).items():
@@ -185,7 +185,7 @@ class DeviceType(Base):
         if "description" in data and data["description"] in ["", None]:
             del data["description"]
         del data["name"]
-        if not data["permissions"]:
+        if not data["permissions"] or "permissions" in exclude or "groups" in exclude:
             del data["permissions"]
         else:
             data["permissions"] = [p.dump() for p in sorted(data["permissions"])]
@@ -243,7 +243,7 @@ class Group(Base):
     def __post_init__(self):
         self.permissions = set([Permission.from_str(p) for p in self.permissions])
 
-    def dump(self):
+    def dump(self, exclude):
         defaults = {f.name: f.default for f in fields(self) if f.default != MISSING}
         data = {}
         for k, v in asdict(self).items():
@@ -251,7 +251,7 @@ class Group(Base):
                 continue
             data[k] = v
 
-        if not data["permissions"]:
+        if not data["permissions"] or "permissions" in exclude:
             del data["permissions"]
         else:
             data["permissions"] = [p.dump() for p in sorted(data["permissions"])]
@@ -289,7 +289,7 @@ class User(Base):
 
         return diff
 
-    def dump(self):
+    def dump(self, exclude):
         defaults = {f.name: f.default for f in fields(self) if f.default != MISSING}
         data = {}
         for k, v in asdict(self).items():
@@ -297,11 +297,11 @@ class User(Base):
                 continue
             data[k] = v
 
-        if not data["groups"]:
+        if not data["groups"] or "groups" in exclude:
             del data["groups"]
         else:
             data["groups"] = sorted(data["groups"])
-        if not data["permissions"]:
+        if not data["permissions"] or "permissions" in exclude:
             del data["permissions"]
         else:
             data["permissions"] = [p.dump() for p in sorted(data["permissions"])]
@@ -417,39 +417,48 @@ class Config:
             for h, w in self.workers.items()
         }
 
-    def dump(self):
-        return {
-            "device_types": {k: self.device_types[k].dump() for k in self.device_types},
-            "devices": {k: self.devices[k].dump() for k in self.devices},
-            "groups": {k: self.groups[k].dump() for k in self.groups},
-            "users": {k: self.users[k].dump() for k in self.users},
-            "workers": {k: self.workers[k].dump() for k in self.workers},
-        }
+    def _groups(self, exclude):
+        return {k: self.groups[k].dump(exclude) for k in self.groups}
 
-    def dump_device_types(self):
-        return {
-            "device_types": {k: self.device_types[k].dump() for k in self.device_types}
-        }
+    def _users(self, exclude):
+        return {k: self.users[k].dump(exclude) for k in self.users}
 
-    def dump_devices(self):
-        return {
-            "devices": {k: self.devices[k].dump() for k in self.devices},
-        }
+    def _device_types(self, exclude):
+        return {k: self.device_types[k].dump(exclude) for k in self.device_types}
 
-    def dump_groups(self):
-        return {
-            "groups": {k: self.groups[k].dump() for k in self.groups},
-        }
+    def _workers(self):
+        return {k: self.workers[k].dump() for k in self.workers}
 
-    def dump_users(self):
-        return {
-            "users": {k: self.users[k].dump() for k in self.users},
+    def _devices(self, exclude):
+        return {k: self.devices[k].dump(exclude) for k in self.devices}
+
+    def dump(self, exclude):
+        data = {
+            "device_types": self._device_types(exclude),
+            "devices": self._devices(exclude),
+            "workers": self._workers(),
         }
+        if "groups" not in exclude:
+            data["groups"] = self._groups(exclude)
+        if "users" not in exclude:
+            data["users"] = self._users(exclude)
+
+        return data
+
+    def dump_device_types(self, exclude):
+        return {"device_types": self._device_types(exclude)}
+
+    def dump_devices(self, exclude):
+        return {"devices": self._devices(exclude)}
+
+    def dump_groups(self, exclude):
+        return {"groups": self._groups(exclude)}
+
+    def dump_users(self, exclude):
+        return {"users": self._users(exclude)}
 
     def dump_workers(self):
-        return {
-            "workers": {k: self.workers[k].dump() for k in self.workers},
-        }
+        return {"workers": self._workers()}
 
 
 class ConfigFile:
@@ -501,15 +510,19 @@ class ConfigFile:
             return data
         return {}
 
-    def dump(self, lab):
+    def dump(self, lab, exclude=[]):
         if self.is_yaml_file():
-            self.write(self.filepath, lab.dump())
+            self.write(self.filepath, lab.dump(exclude))
         if self.is_dir():
-            self.write((self.base_dir / "groups.yaml"), lab.dump_groups())
-            self.write((self.base_dir / "users.yaml"), lab.dump_users())
-            self.write((self.base_dir / "device-types.yaml"), lab.dump_device_types())
+            if "groups" not in exclude:
+                self.write((self.base_dir / "groups.yaml"), lab.dump_groups(exclude))
+            if "users" not in exclude:
+                self.write((self.base_dir / "users.yaml"), lab.dump_users(exclude))
+            self.write(
+                (self.base_dir / "device-types.yaml"), lab.dump_device_types(exclude)
+            )
+            self.write((self.base_dir / "devices.yaml"), lab.dump_devices(exclude))
             self.write((self.base_dir / "workers.yaml"), lab.dump_workers())
-            self.write((self.base_dir / "devices.yaml"), lab.dump_devices())
 
 
 def configure_parser(parser, version):
@@ -546,8 +559,15 @@ def configure_parser(parser, version):
     )
 
     # "import"
-    lab_apply = sub.add_parser("import", help="import configuration")
-    lab_apply.add_argument(
+    lab_import = sub.add_parser("import", help="import configuration")
+    lab_import.add_argument(
+        "--exclude",
+        default=[],
+        action="append",
+        choices=["groups", "users", "permissions"],
+        help="resource to exclude",
+    )
+    lab_import.add_argument(
         "config",
         type=Path,
         help="Path to a single config file using '.yaml' extension or a directory containing a set of config files",
@@ -1020,22 +1040,30 @@ def handle_import(proxy, options, config):
     base = config_file.base_dir
     base.mkdir(parents=True, exist_ok=True)
 
+    excluded_resources = options.exclude
+
     if config["version"] >= (2023, 3):
         print(f"{colors.cyan}> groups{colors.reset}")
-        groups = [grp for grp in proxy.auth.groups.list()]
-        for grp in groups:
-            print(f"  {colors.green}* {grp}{colors.reset}")
-            data = proxy.auth.groups.show(grp)
-            lab.groups[grp] = Group.new(
-                name=data["name"], permissions=data["permissions"]
-            )
+        if "groups" in excluded_resources:
+            print(f"  {colors.yellow}-> SKIP{colors.reset}")
+        else:
+            groups = [grp for grp in proxy.auth.groups.list()]
+            for grp in groups:
+                print(f"  {colors.green}* {grp}{colors.reset}")
+                data = proxy.auth.groups.show(grp)
+                lab.groups[grp] = Group.new(
+                    name=data["name"], permissions=data["permissions"]
+                )
 
         print(f"{colors.cyan}> users{colors.reset}")
-        users = [user["username"] for user in proxy.auth.users.list()]
-        for user in users:
-            print(f"  {colors.green}* {user}{colors.reset}")
-            data = proxy.auth.users.show(user)
-            lab.users[user] = User.new(**data)
+        if "users" in excluded_resources:
+            print(f"  {colors.yellow}-> SKIP{colors.reset}")
+        else:
+            users = [user["username"] for user in proxy.auth.users.list()]
+            for user in users:
+                print(f"  {colors.green}* {user}{colors.reset}")
+                data = proxy.auth.users.show(user)
+                lab.users[user] = User.new(**data)
 
     print(f"{colors.cyan}> device-types{colors.reset}")
     device_types = [dt["name"] for dt in proxy.scheduler.device_types.list(False)]
@@ -1132,7 +1160,7 @@ def handle_import(proxy, options, config):
             print(f"  {colors.green}  -> dictionary{colors.reset}")
             lab.devices[device].set_dict(base, ddict)
 
-    config_file.dump(lab)
+    config_file.dump(lab, excluded_resources)
 
     return 0
 
