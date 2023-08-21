@@ -18,6 +18,7 @@
 
 import contextlib
 import difflib
+import sys
 import xmlrpc
 from dataclasses import MISSING, InitVar, asdict, dataclass, field, fields
 from pathlib import Path
@@ -432,15 +433,17 @@ class Config:
     def _devices(self, exclude):
         return {k: self.devices[k].dump(exclude) for k in self.devices}
 
-    def dump(self, exclude):
-        data = {
-            "device_types": self._device_types(exclude),
-            "devices": self._devices(exclude),
-            "workers": self._workers(),
-        }
-        if "groups" not in exclude:
+    def dump(self, resources, exclude):
+        data = {}
+        if "device-types" in resources:
+            data["device_types"] = self._device_types(exclude)
+        if "devices" in resources:
+            data["devices"] = self._devices(exclude)
+        if "workers" in resources:
+            data["workers"] = self._workers()
+        if "groups" in resources and "groups" not in exclude:
             data["groups"] = self._groups(exclude)
-        if "users" not in exclude:
+        if "users" in resources and "users" not in exclude:
             data["users"] = self._users(exclude)
 
         return data
@@ -510,19 +513,23 @@ class ConfigFile:
             return data
         return {}
 
-    def dump(self, lab, exclude=[]):
+    def dump(self, lab, resources=[], exclude=[]):
         if self.is_yaml_file():
-            self.write(self.filepath, lab.dump(exclude))
+            self.write(self.filepath, lab.dump(resources, exclude))
         if self.is_dir():
-            if "groups" not in exclude:
+            if "groups" in resources and "groups" not in exclude:
                 self.write((self.base_dir / "groups.yaml"), lab.dump_groups(exclude))
-            if "users" not in exclude:
+            if "users" in resources and "users" not in exclude:
                 self.write((self.base_dir / "users.yaml"), lab.dump_users(exclude))
-            self.write(
-                (self.base_dir / "device-types.yaml"), lab.dump_device_types(exclude)
-            )
-            self.write((self.base_dir / "devices.yaml"), lab.dump_devices(exclude))
-            self.write((self.base_dir / "workers.yaml"), lab.dump_workers())
+            if "device-types" in resources:
+                self.write(
+                    (self.base_dir / "device-types.yaml"),
+                    lab.dump_device_types(exclude),
+                )
+            if "devices" in resources:
+                self.write((self.base_dir / "devices.yaml"), lab.dump_devices(exclude))
+            if "workers" in resources:
+                self.write((self.base_dir / "workers.yaml"), lab.dump_workers())
 
 
 def configure_parser(parser, version):
@@ -544,6 +551,7 @@ def configure_parser(parser, version):
         "--resources",
         default=[],
         action="append",
+        choices=["groups", "users", "devices", "device-types", "workers"],
         help="resources to sync",
     )
     lab_apply.add_argument(
@@ -560,6 +568,13 @@ def configure_parser(parser, version):
 
     # "import"
     lab_import = sub.add_parser("import", help="import configuration")
+    lab_import.add_argument(
+        "--resources",
+        default=[],
+        action="append",
+        choices=["groups", "users", "devices", "device-types", "workers"],
+        help="resources to import",
+    )
     lab_import.add_argument(
         "--exclude",
         default=[],
@@ -1040,127 +1055,167 @@ def handle_import(proxy, options, config):
     base = config_file.base_dir
     base.mkdir(parents=True, exist_ok=True)
 
+    resources = options.resources
+    if resources:
+        if "devices" in resources:
+            if (
+                "device-types" not in resources
+                or "workers" not in resources
+                or "groups" not in resources
+            ):
+                sys.stderr.write(
+                    "'--resources devices' needs '--resources device-types --resources workers --resources groups'\n"
+                )
+                return 1
+        if "device-types" in resources:
+            if "groups" not in resources:
+                sys.stderr.write(
+                    "'--resources device-types' needs '--resources groups'\n"
+                )
+                return 1
+        if "users" in resources:
+            if "groups" not in resources:
+                sys.stderr.write("'--resources users' needs '--resources groups'\n")
+                return 1
+    else:
+        resources = ["devices", "device-types", "groups", "users", "workers"]
+
     excluded_resources = options.exclude
 
     if config["version"] >= (2023, 3):
         print(f"{colors.cyan}> groups{colors.reset}")
-        if "groups" in excluded_resources:
+        if "groups" not in resources:
             print(f"  {colors.yellow}-> SKIP{colors.reset}")
         else:
-            groups = [grp for grp in proxy.auth.groups.list()]
-            for grp in groups:
-                print(f"  {colors.green}* {grp}{colors.reset}")
-                data = proxy.auth.groups.show(grp)
-                lab.groups[grp] = Group.new(
-                    name=data["name"], permissions=data["permissions"]
-                )
+            if "groups" in excluded_resources:
+                print(f"  {colors.yellow}-> SKIP{colors.reset}")
+            else:
+                groups = [grp for grp in proxy.auth.groups.list()]
+                for grp in groups:
+                    print(f"  {colors.green}* {grp}{colors.reset}")
+                    data = proxy.auth.groups.show(grp)
+                    lab.groups[grp] = Group.new(
+                        name=data["name"], permissions=data["permissions"]
+                    )
 
         print(f"{colors.cyan}> users{colors.reset}")
-        if "users" in excluded_resources:
+        if "users" not in resources:
             print(f"  {colors.yellow}-> SKIP{colors.reset}")
         else:
-            users = [user["username"] for user in proxy.auth.users.list()]
-            for user in users:
-                print(f"  {colors.green}* {user}{colors.reset}")
-                data = proxy.auth.users.show(user)
-                lab.users[user] = User.new(**data)
+            if "users" in excluded_resources:
+                print(f"  {colors.yellow}-> SKIP{colors.reset}")
+            else:
+                users = [user["username"] for user in proxy.auth.users.list()]
+                for user in users:
+                    print(f"  {colors.green}* {user}{colors.reset}")
+                    data = proxy.auth.users.show(user)
+                    lab.users[user] = User.new(**data)
 
     print(f"{colors.cyan}> device-types{colors.reset}")
-    device_types = [dt["name"] for dt in proxy.scheduler.device_types.list(False)]
-    for dt in device_types:
-        print(f"  {colors.green}* {dt}{colors.reset}")
-        data = proxy.scheduler.device_types.show(dt)
-        lab.device_types[dt] = DeviceType.new(**data)
+    if "device-types" not in resources:
+        print(f"  {colors.yellow}-> SKIP{colors.reset}")
+    else:
+        device_types = [dt["name"] for dt in proxy.scheduler.device_types.list(False)]
+        for dt in device_types:
+            print(f"  {colors.green}* {dt}{colors.reset}")
+            data = proxy.scheduler.device_types.show(dt)
+            lab.device_types[dt] = DeviceType.new(**data)
 
-        try:
-            hc = str(proxy.scheduler.device_types.get_health_check(dt))
-        except xmlrpc.client.Fault as exc:
-            if exc.faultCode != 404:
-                raise
-            hc = None
-        if hc is not None:
-            print(f"  {colors.green}  -> health-check{colors.reset}")
-            lab.device_types[dt].set_health_check(base, hc)
-
-        if data["default_template"]:
-            print(f"  {colors.green}  -> default template{colors.reset}")
-        else:
             try:
-                template = str(proxy.scheduler.device_types.get_template(dt))
+                hc = str(proxy.scheduler.device_types.get_health_check(dt))
             except xmlrpc.client.Fault as exc:
                 if exc.faultCode != 404:
                     raise
-                template = None
-            if template is not None:
-                print(f"  {colors.green}  -> template{colors.reset}")
-                lab.device_types[dt].set_template(base, template)
+                hc = None
+            if hc is not None:
+                print(f"  {colors.green}  -> health-check{colors.reset}")
+                lab.device_types[dt].set_health_check(base, hc)
+
+            if data["default_template"]:
+                print(f"  {colors.green}  -> default template{colors.reset}")
+            else:
+                try:
+                    template = str(proxy.scheduler.device_types.get_template(dt))
+                except xmlrpc.client.Fault as exc:
+                    if exc.faultCode != 404:
+                        raise
+                    template = None
+                if template is not None:
+                    print(f"  {colors.green}  -> template{colors.reset}")
+                    lab.device_types[dt].set_template(base, template)
 
     print(f"{colors.cyan}> workers{colors.reset}")
-    if config["version"] >= (2023, 3):
-        workers = proxy.scheduler.workers.list(True)
+    if "workers" not in resources:
+        print(f"  {colors.yellow}-> SKIP{colors.reset}")
     else:
-        workers = proxy.scheduler.workers.list()
-    for worker in workers:
-        print(f"  {colors.green}* {worker}{colors.reset}")
-        data = proxy.scheduler.workers.show(worker)
-        lab.workers[worker] = Worker.new(**data)
-
-        if data["default_config"]:
-            print(f"  {colors.green}  -> default config{colors.reset}")
+        if config["version"] >= (2023, 3):
+            workers = proxy.scheduler.workers.list(True)
         else:
-            try:
-                wconfig = str(proxy.scheduler.workers.get_config(worker))
-            except xmlrpc.client.Fault as exc:
-                if exc.faultCode != 404:
-                    raise
-                wconfig = None
-            if wconfig is not None:
-                print(f"  {colors.green}  -> config{colors.reset}")
-                lab.workers[worker].set_config(base, wconfig)
+            workers = proxy.scheduler.workers.list()
+        for worker in workers:
+            print(f"  {colors.green}* {worker}{colors.reset}")
+            data = proxy.scheduler.workers.show(worker)
+            lab.workers[worker] = Worker.new(**data)
 
-        if data["default_env"]:
-            print(f"  {colors.green}  -> default env{colors.reset}")
-        else:
-            try:
-                wenv = str(proxy.scheduler.workers.get_env(worker))
-            except xmlrpc.client.Fault as exc:
-                if exc.faultCode != 404:
-                    raise
-                wenv = None
-            if wenv is not None:
-                print(f"  {colors.green}  -> env{colors.reset}")
-                lab.workers[worker].set_env(base, wenv)
+            if data["default_config"]:
+                print(f"  {colors.green}  -> default config{colors.reset}")
+            else:
+                try:
+                    wconfig = str(proxy.scheduler.workers.get_config(worker))
+                except xmlrpc.client.Fault as exc:
+                    if exc.faultCode != 404:
+                        raise
+                    wconfig = None
+                if wconfig is not None:
+                    print(f"  {colors.green}  -> config{colors.reset}")
+                    lab.workers[worker].set_config(base, wconfig)
 
-        if data["default_env_dut"]:
-            print(f"  {colors.green}  -> default env-dut{colors.reset}")
-        else:
-            try:
-                wenv_dut = str(proxy.scheduler.workers.get_env_dut(worker))
-            except xmlrpc.client.Fault as exc:
-                if exc.faultCode != 404:
-                    raise
-                wenv_dut = None
-            if wenv_dut is not None:
-                print(f"  {colors.green}  -> env-dut{colors.reset}")
-                lab.workers[worker].set_env_dut(base, wenv_dut)
+            if data["default_env"]:
+                print(f"  {colors.green}  -> default env{colors.reset}")
+            else:
+                try:
+                    wenv = str(proxy.scheduler.workers.get_env(worker))
+                except xmlrpc.client.Fault as exc:
+                    if exc.faultCode != 404:
+                        raise
+                    wenv = None
+                if wenv is not None:
+                    print(f"  {colors.green}  -> env{colors.reset}")
+                    lab.workers[worker].set_env(base, wenv)
+
+            if data["default_env_dut"]:
+                print(f"  {colors.green}  -> default env-dut{colors.reset}")
+            else:
+                try:
+                    wenv_dut = str(proxy.scheduler.workers.get_env_dut(worker))
+                except xmlrpc.client.Fault as exc:
+                    if exc.faultCode != 404:
+                        raise
+                    wenv_dut = None
+                if wenv_dut is not None:
+                    print(f"  {colors.green}  -> env-dut{colors.reset}")
+                    lab.workers[worker].set_env_dut(base, wenv_dut)
 
     print(f"{colors.cyan}> devices{colors.reset}")
-    devices = [d["hostname"] for d in proxy.scheduler.devices.list(True)]
-    for device in devices:
-        print(f"  {colors.green}* {device}{colors.reset}")
-        data = proxy.scheduler.devices.show(device)
-        lab.devices[device] = Device.new(**data)
-        try:
-            ddict = str(proxy.scheduler.devices.get_dictionary(device))
-        except xmlrpc.client.Fault as exc:
-            if exc.faultCode != 404:
-                raise
-            ddict = None
-        if ddict is not None:
-            print(f"  {colors.green}  -> dictionary{colors.reset}")
-            lab.devices[device].set_dict(base, ddict)
+    if "devices" not in resources:
+        print(f"  {colors.yellow}-> SKIP{colors.reset}")
+    else:
+        devices = [d["hostname"] for d in proxy.scheduler.devices.list(True)]
+        for device in devices:
+            print(f"  {colors.green}* {device}{colors.reset}")
+            data = proxy.scheduler.devices.show(device)
+            lab.devices[device] = Device.new(**data)
+            try:
+                ddict = str(proxy.scheduler.devices.get_dictionary(device))
+            except xmlrpc.client.Fault as exc:
+                if exc.faultCode != 404:
+                    raise
+                ddict = None
+            if ddict is not None:
+                print(f"  {colors.green}  -> dictionary{colors.reset}")
+                lab.devices[device].set_dict(base, ddict)
 
-    config_file.dump(lab, excluded_resources)
+    config_file.dump(lab, resources, excluded_resources)
 
     return 0
 

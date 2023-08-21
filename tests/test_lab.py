@@ -1423,6 +1423,494 @@ workers: {}
     assert (config_dir / "device-types/qemu.jinja2").exists()
 
 
+def test_lab_import_devices_dependency_error(
+    setup, monkeypatch, capsys, config_file, mock_get
+):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["lavacli", "lab", "import", "--resources", "devices", str(config_file)],
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            mock_get.system_version_2023_3,
+        ],
+    )
+
+    assert main() == 1
+    assert (
+        capsys.readouterr()[1]
+        == "'--resources devices' needs '--resources device-types --resources workers --resources groups'\n"
+    )
+
+
+def test_lab_import_device_types_dependency_error(
+    setup, monkeypatch, capsys, config_file, mock_get
+):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["lavacli", "lab", "import", "--resources", "device-types", str(config_file)],
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            mock_get.system_version_2023_3,
+        ],
+    )
+
+    assert main() == 1
+    assert (
+        capsys.readouterr()[1]
+        == "'--resources device-types' needs '--resources groups'\n"
+    )
+
+
+def test_lab_import_users_dependency_error(
+    setup, monkeypatch, capsys, config_file, mock_get
+):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["lavacli", "lab", "import", "--resources", "users", str(config_file)],
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            mock_get.system_version_2023_3,
+        ],
+    )
+
+    assert main() == 1
+    assert capsys.readouterr()[1] == "'--resources users' needs '--resources groups'\n"
+
+
+def test_lab_import_config_file_groups(
+    setup, monkeypatch, capsys, config_file, mock_get
+):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["lavacli", "lab", "import", "--resources", "groups", str(config_file)],
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            mock_get.system_version_2023_3,
+            mock_get.auth_groups_list,
+            mock_get.auth_groups_show_group1,
+            mock_get.auth_groups_show_group2,
+        ],
+    )
+
+    assert main() == 0
+    assert capsys.readouterr()[1] == ""
+
+    config = ConfigFile(config_file).load()
+    assert "groups" in config
+    assert "users" not in config
+    assert "devices" not in config
+    assert "device_types" not in config
+    assert "workers" not in config
+
+
+def test_lab_import_config_file_users(
+    setup, monkeypatch, capsys, config_file, mock_get
+):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "lavacli",
+            "lab",
+            "import",
+            "--resources",
+            "users",
+            "--resources",
+            "groups",
+            str(config_file),
+        ],
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            mock_get.system_version_2023_3,
+            mock_get.auth_groups_list,
+            mock_get.auth_groups_show_group1,
+            mock_get.auth_groups_show_group2,
+            mock_get.auth_users_list,
+            mock_get.auth_users_show_user1,
+            mock_get.auth_users_show_user2,
+        ],
+    )
+
+    assert main() == 0
+    assert capsys.readouterr()[1] == ""
+
+    config = ConfigFile(config_file).load()
+    assert "users" in config
+    assert "groups" in config
+    assert "devices" not in config
+    assert "device_types" not in config
+    assert "workers" not in config
+
+
+def test_lab_import_config_file_devices(
+    setup, monkeypatch, capsys, config_file, mock_get
+):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "lavacli",
+            "lab",
+            "import",
+            "--resources",
+            "devices",
+            "--resources",
+            "device-types",
+            "--resources",
+            "groups",
+            "--resources",
+            "workers",
+            str(config_file),
+        ],
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            mock_get.system_version_2023_3,
+            mock_get.auth_groups_list,
+            mock_get.auth_groups_show_group1,
+            mock_get.auth_groups_show_group2,
+            mock_get.scheduler_device_types_list,
+            mock_get.scheduler_device_types_show_docker,
+            mock_get.scheduler_device_types_get_health_check_docker,
+            mock_get.scheduler_device_types_show_qemu,
+            mock_get.scheduler_device_types_get_health_check_qemu,
+            mock_get.scheduler_workers_list_all,
+            mock_get.scheduler_workers_show_worker01,
+            mock_get.scheduler_workers_show_worker02,
+            mock_get.scheduler_devices_list,
+            mock_get.scheduler_devices_show_docker_01,
+            mock_get.scheduler_devices_get_dictionary_docker_01,
+            mock_get.scheduler_devices_show_docker_02,
+            mock_get.scheduler_devices_get_dictionary_docker_02,
+            mock_get.scheduler_devices_show_qemu_01,
+            mock_get.scheduler_devices_get_dictionary_qemu_01,
+            mock_get.scheduler_devices_show_qemu_02,
+            mock_get.scheduler_devices_get_dictionary_qemu_02,
+        ],
+    )
+
+    assert main() == 0
+    assert capsys.readouterr()[1] == ""
+
+    config = ConfigFile(config_file).load()
+    assert "devices" in config
+    assert "device_types" in config
+    assert "workers" in config
+    assert "groups" in config
+    assert "users" not in config
+
+
+def test_lab_import_config_file_device_types(
+    setup, monkeypatch, capsys, config_file, mock_get
+):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "lavacli",
+            "lab",
+            "import",
+            "--resources",
+            "device-types",
+            "--resources",
+            "groups",
+            str(config_file),
+        ],
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            mock_get.system_version_2023_3,
+            mock_get.auth_groups_list,
+            mock_get.auth_groups_show_group1,
+            mock_get.auth_groups_show_group2,
+            mock_get.scheduler_device_types_list,
+            mock_get.scheduler_device_types_show_docker,
+            mock_get.scheduler_device_types_get_health_check_docker,
+            mock_get.scheduler_device_types_show_qemu,
+            mock_get.scheduler_device_types_get_health_check_qemu,
+        ],
+    )
+
+    assert main() == 0
+    assert capsys.readouterr()[1] == ""
+
+    config = ConfigFile(config_file).load()
+    assert "device_types" in config
+    assert "groups" in config
+    assert "workers" not in config
+    assert "users" not in config
+    assert "devices" not in config
+
+
+def test_lab_import_config_file_workers(
+    setup, monkeypatch, capsys, config_file, mock_get
+):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "lavacli",
+            "lab",
+            "import",
+            "--resources",
+            "workers",
+            str(config_file),
+        ],
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            mock_get.system_version_2023_3,
+            mock_get.scheduler_workers_list_all,
+            mock_get.scheduler_workers_show_worker01,
+            mock_get.scheduler_workers_show_worker02,
+        ],
+    )
+
+    assert main() == 0
+    assert capsys.readouterr()[1] == ""
+
+    config = ConfigFile(config_file).load()
+    assert "workers" in config
+    assert "users" not in config
+    assert "groups" not in config
+    assert "devices" not in config
+    assert "device_types" not in config
+
+
+def test_lab_import_config_dir_groups(setup, monkeypatch, capsys, config_dir, mock_get):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["lavacli", "lab", "import", "--resources", "groups", str(config_dir)],
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            mock_get.system_version_2023_3,
+            mock_get.auth_groups_list,
+            mock_get.auth_groups_show_group1,
+            mock_get.auth_groups_show_group2,
+        ],
+    )
+
+    assert main() == 0
+    assert capsys.readouterr()[1] == ""
+
+    assert config_dir.exists()
+    assert not (config_dir / "device-types.yaml").exists()
+    assert not (config_dir / "devices.yaml").exists()
+    assert (config_dir / "groups.yaml").exists()
+    assert not (config_dir / "users.yaml").exists()
+    assert not (config_dir / "workers.yaml").exists()
+
+
+def test_lab_import_config_dir_users(setup, monkeypatch, capsys, config_dir, mock_get):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "lavacli",
+            "lab",
+            "import",
+            "--resources",
+            "users",
+            "--resources",
+            "groups",
+            str(config_dir),
+        ],
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            mock_get.system_version_2023_3,
+            mock_get.auth_groups_list,
+            mock_get.auth_groups_show_group1,
+            mock_get.auth_groups_show_group2,
+            mock_get.auth_users_list,
+            mock_get.auth_users_show_user1,
+            mock_get.auth_users_show_user2,
+        ],
+    )
+
+    assert main() == 0
+    assert capsys.readouterr()[1] == ""
+
+    assert config_dir.exists()
+    assert not (config_dir / "device-types.yaml").exists()
+    assert not (config_dir / "devices.yaml").exists()
+    assert (config_dir / "groups.yaml").exists()
+    assert (config_dir / "users.yaml").exists()
+    assert not (config_dir / "workers.yaml").exists()
+
+
+def test_lab_import_config_dir_devices(
+    setup, monkeypatch, capsys, config_dir, mock_get
+):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "lavacli",
+            "lab",
+            "import",
+            "--resources",
+            "devices",
+            "--resources",
+            "device-types",
+            "--resources",
+            "groups",
+            "--resources",
+            "workers",
+            str(config_dir),
+        ],
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            mock_get.system_version_2023_3,
+            mock_get.auth_groups_list,
+            mock_get.auth_groups_show_group1,
+            mock_get.auth_groups_show_group2,
+            mock_get.scheduler_device_types_list,
+            mock_get.scheduler_device_types_show_docker,
+            mock_get.scheduler_device_types_get_health_check_docker,
+            mock_get.scheduler_device_types_show_qemu,
+            mock_get.scheduler_device_types_get_health_check_qemu,
+            mock_get.scheduler_workers_list_all,
+            mock_get.scheduler_workers_show_worker01,
+            mock_get.scheduler_workers_show_worker02,
+            mock_get.scheduler_devices_list,
+            mock_get.scheduler_devices_show_docker_01,
+            mock_get.scheduler_devices_get_dictionary_docker_01,
+            mock_get.scheduler_devices_show_docker_02,
+            mock_get.scheduler_devices_get_dictionary_docker_02,
+            mock_get.scheduler_devices_show_qemu_01,
+            mock_get.scheduler_devices_get_dictionary_qemu_01,
+            mock_get.scheduler_devices_show_qemu_02,
+            mock_get.scheduler_devices_get_dictionary_qemu_02,
+        ],
+    )
+
+    assert main() == 0
+    assert capsys.readouterr()[1] == ""
+
+    assert config_dir.exists()
+    assert (config_dir / "device-types.yaml").exists()
+    assert (config_dir / "devices.yaml").exists()
+    assert (config_dir / "groups.yaml").exists()
+    assert not (config_dir / "users.yaml").exists()
+    assert (config_dir / "workers.yaml").exists()
+
+
+def test_lab_import_config_dir_device_types(
+    setup, monkeypatch, capsys, config_dir, mock_get
+):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "lavacli",
+            "lab",
+            "import",
+            "--resources",
+            "device-types",
+            "--resources",
+            "groups",
+            str(config_dir),
+        ],
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            mock_get.system_version_2023_3,
+            mock_get.auth_groups_list,
+            mock_get.auth_groups_show_group1,
+            mock_get.auth_groups_show_group2,
+            mock_get.scheduler_device_types_list,
+            mock_get.scheduler_device_types_show_docker,
+            mock_get.scheduler_device_types_get_health_check_docker,
+            mock_get.scheduler_device_types_show_qemu,
+            mock_get.scheduler_device_types_get_health_check_qemu,
+        ],
+    )
+
+    assert main() == 0
+    assert capsys.readouterr()[1] == ""
+
+    assert config_dir.exists()
+    assert (config_dir / "device-types.yaml").exists()
+    assert not (config_dir / "devices.yaml").exists()
+    assert (config_dir / "groups.yaml").exists()
+    assert not (config_dir / "users.yaml").exists()
+    assert not (config_dir / "workers.yaml").exists()
+
+
+def test_lab_import_config_dir_workers(
+    setup, monkeypatch, capsys, config_dir, mock_get
+):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "lavacli",
+            "lab",
+            "import",
+            "--resources",
+            "workers",
+            str(config_dir),
+        ],
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            mock_get.system_version_2023_3,
+            mock_get.scheduler_workers_list_all,
+            mock_get.scheduler_workers_show_worker01,
+            mock_get.scheduler_workers_show_worker02,
+        ],
+    )
+
+    assert main() == 0
+    assert capsys.readouterr()[1] == ""
+
+    assert config_dir.exists()
+    assert not (config_dir / "device-types.yaml").exists()
+    assert not (config_dir / "devices.yaml").exists()
+    assert not (config_dir / "groups.yaml").exists()
+    assert not (config_dir / "users.yaml").exists()
+    assert (config_dir / "workers.yaml").exists()
+
+
 def test_lab_apply_groups_unsupported(
     setup, monkeypatch, capsys, config_file, config_def, mock_get
 ):
