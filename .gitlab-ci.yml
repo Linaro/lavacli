@@ -109,9 +109,9 @@ doc:
 ##########
 pages:
   stage: deploy
-  #only:
-    #refs:
-      #- tags
+  only:
+    refs:
+      - tags
   dependencies:
     - doc
   script:
@@ -122,9 +122,9 @@ pages:
 
 publish-pages:
   stage: deploy
-  #only:
-    #refs:
-      #- tags
+  only:
+    refs:
+      - tags
   needs:
     - pages
   trigger: lava/lava-docs
