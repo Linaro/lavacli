@@ -796,21 +796,30 @@ def handle_apply(proxy, options, config):
                         proxy.scheduler.device_types.aliases.delete(dt.name, alias)
 
             if config["version"] >= (2023, 3) and "permissions" in diff:
-                print(f"    {colors.yellow}->  {'permission':<25}group{colors.reset}")
-                missing = sorted(dt.permissions.difference(set(data["permissions"])))
-                for perm in missing:
-                    print(f"      {colors.green}+ {perm}{colors.reset}")
-                    if not options.dry_run:
-                        proxy.scheduler.device_types.perms_add(
-                            dt.name, perm.group, perm.name
-                        )
-                missing = sorted(set(data["permissions"]).difference(dt.permissions))
-                for perm in missing:
-                    print(f"      {colors.red}- {perm}{colors.reset}")
-                    if not options.dry_run:
-                        proxy.scheduler.device_types.perms_delete(
-                            dt.name, perm.group, perm.name
-                        )
+                if "groups" not in options.resources:
+                    print(f"    {colors.yellow}->  SKIP permissions{colors.reset}")
+                else:
+                    print(
+                        f"    {colors.yellow}->  {'permission':<25}group{colors.reset}"
+                    )
+                    missing = sorted(
+                        dt.permissions.difference(set(data["permissions"]))
+                    )
+                    for perm in missing:
+                        print(f"      {colors.green}+ {perm}{colors.reset}")
+                        if not options.dry_run:
+                            proxy.scheduler.device_types.perms_add(
+                                dt.name, perm.group, perm.name
+                            )
+                    missing = sorted(
+                        set(data["permissions"]).difference(dt.permissions)
+                    )
+                    for perm in missing:
+                        print(f"      {colors.red}- {perm}{colors.reset}")
+                        if not options.dry_run:
+                            proxy.scheduler.device_types.perms_delete(
+                                dt.name, perm.group, perm.name
+                            )
 
             try:
                 hc = str(proxy.scheduler.device_types.get_health_check(dt.name))
@@ -1003,25 +1012,30 @@ def handle_apply(proxy, options, config):
                         proxy.scheduler.devices.tags.delete(device.hostname, tag)
 
             if config["version"] >= (2023, 3) and "permissions" in diff:
-                print(f"    {colors.yellow}->  {'permission':<25}group{colors.reset}")
-                missing = sorted(
-                    device.permissions.difference(set(data["permissions"]))
-                )
-                for perm in missing:
-                    print(f"      {colors.green}+ {perm}{colors.reset}")
-                    if not options.dry_run:
-                        proxy.scheduler.devices.perms_add(
-                            device.hostname, perm.group, perm.name
-                        )
-                missing = sorted(
-                    set(data["permissions"]).difference(device.permissions)
-                )
-                for perm in missing:
-                    print(f"      {colors.red}- {perm}{colors.reset}")
-                    if not options.dry_run:
-                        proxy.scheduler.devices.perms_delete(
-                            device.hostname, perm.group, perm.name
-                        )
+                if "groups" not in options.resources:
+                    print(f"    {colors.yellow}->  SKIP permissions{colors.reset}")
+                else:
+                    print(
+                        f"    {colors.yellow}->  {'permission':<25}group{colors.reset}"
+                    )
+                    missing = sorted(
+                        device.permissions.difference(set(data["permissions"]))
+                    )
+                    for perm in missing:
+                        print(f"      {colors.green}+ {perm}{colors.reset}")
+                        if not options.dry_run:
+                            proxy.scheduler.devices.perms_add(
+                                device.hostname, perm.group, perm.name
+                            )
+                    missing = sorted(
+                        set(data["permissions"]).difference(device.permissions)
+                    )
+                    for perm in missing:
+                        print(f"      {colors.red}- {perm}{colors.reset}")
+                        if not options.dry_run:
+                            proxy.scheduler.devices.perms_delete(
+                                device.hostname, perm.group, perm.name
+                            )
 
             try:
                 ddict = str(proxy.scheduler.devices.get_dictionary(device.hostname))
