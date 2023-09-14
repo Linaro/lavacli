@@ -40,6 +40,63 @@ def test_jobs_cancel(setup, monkeypatch, capsys):
     assert capsys.readouterr()[0] == ""  # nosec
 
 
+def test_jobs_autocancel(setup, monkeypatch, capsys):
+    monkeypatch.setattr(
+        sys, "argv", ["lavacli", "jobs", "autocancel", "--duration", "1440"]
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            {"request": "system.version", "args": (), "ret": 2023.9},
+            {
+                "request": "scheduler.jobs.list",
+                "args": ("RUNNING", None, 0, 100, None, False, 1440),
+                "ret": [
+                    {
+                        "id": "16",
+                        "description": "hello",
+                        "device_type": "bbb",
+                        "health": "Unknown",
+                        "state": "Running",
+                        "submitter": "lava",
+                    },
+                    {
+                        "id": "17",
+                        "description": "something",
+                        "device_type": "qemu",
+                        "health": "Unknown",
+                        "state": "Running",
+                        "submitter": "admin",
+                    },
+                ],
+            },
+            {
+                "request": "scheduler.jobs.definition",
+                "args": ("16",),
+                "ret": "timeouts:\n  job:\n    minutes: 720\n",
+            },
+            {"request": "scheduler.jobs.cancel", "args": ("16",), "ret": None},
+            {
+                "request": "scheduler.jobs.definition",
+                "args": ("17",),
+                "ret": "timeouts:\n  job:\n    minutes: 1445\n",
+            },
+            {
+                "request": "scheduler.jobs.list",
+                "args": ("RUNNING", None, 0, 100, None, False, 1440),
+                "ret": [],
+            },
+        ],
+    )
+    assert main() == 0
+    assert (
+        capsys.readouterr()[0]
+        == """[CANCELED] 16: [lava] (hello) - bbb
+[  SKIP  ] 17: [admin] (something) - qemu - timeout not reached yet\n"""
+    )
+
+
 def test_jobs_config(setup, monkeypatch, capsys, tmp_path):
     version = "2019.1"
     monkeypatch.setattr(
@@ -107,7 +164,7 @@ def test_jobs_list(setup, monkeypatch, capsys):
                         "description": "hello",
                         "device_type": "bbb",
                         "health": "Complete",
-                        "state": "Rinished",
+                        "state": "Finished",
                         "submitter": "lava",
                     },
                     {
@@ -126,7 +183,7 @@ def test_jobs_list(setup, monkeypatch, capsys):
     assert (  # nosec
         capsys.readouterr()[0]
         == """Jobs (from 1 to 25):
-* 16: Rinished,Complete [lava] (hello) - bbb
+* 16: Finished,Complete [lava] (hello) - bbb
 * 12: Running,Unknown [admin] (something) - \n"""
     )
 

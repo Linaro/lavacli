@@ -57,6 +57,22 @@ def configure_parser(parser, version):
     jobs_cancel = sub.add_parser("cancel", help="cancel a job")
     jobs_cancel.add_argument("job_id", nargs="+", help="job id")
 
+    if version >= (2023, 9):
+        # "autocancel"
+        jobs_autocancel = sub.add_parser(
+            "autocancel",
+            help="cancel jobs that take longer than job timeout and the specific duration",
+        )
+        jobs_autocancel.add_argument(
+            "--duration", type=int, required=True, help="duration in minutes"
+        )
+        jobs_autocancel.add_argument(
+            "--dry-run",
+            action="store_true",
+            default=False,
+            help="do not cancel the jobs",
+        )
+
     # "config"
     jobs_config = sub.add_parser("config", help="job configuration")
     jobs_config.add_argument("job_id", help="job id")
@@ -300,6 +316,74 @@ def handle_cancel(proxy, options, _):
             )
             ret = 1
     return ret
+
+
+def handle_autocancel(proxy, options, _):
+    # Jobs that still running within its timeout shouldn't be canceled.
+    skip_list = []
+    # A loop is needed as the list api only returns the last 100 jobs.
+    while True:
+        jobs = proxy.scheduler.jobs.list(
+            "RUNNING",
+            None,
+            0,
+            100,
+            None,
+            False,
+            options.duration,
+        )
+
+        if not jobs:
+            break
+
+        job_ids = [job["id"] for job in jobs]
+        if set(job_ids).issubset(skip_list):
+            break
+        jobs = [job for job in jobs if job["id"] not in skip_list]
+
+        duration = datetime.timedelta(minutes=options.duration)
+        for job in jobs:
+            job_id = job["id"]
+            definition = proxy.scheduler.jobs.definition(job_id)
+            data = safe_yaml.load(definition)["timeouts"]["job"]
+            job_timeout = datetime.timedelta(
+                days=data.get("days", 0),
+                hours=data.get("hours", 0),
+                minutes=data.get("minutes", 0),
+                seconds=data.get("seconds", 0),
+            )
+            if duration > job_timeout:
+                try:
+                    if not options.dry_run:
+                        proxy.scheduler.jobs.cancel(job_id)
+                    print(
+                        "[CANCELED] %s: [%s] (%s) - %s"
+                        % (
+                            job_id,
+                            job["submitter"],
+                            job["description"],
+                            job["device_type"],
+                        )
+                    )
+                except xmlrpc.client.Error as exc:
+                    print(
+                        f"Unable to cancel {job_id}: {exc2str(exc, options.uri)}",
+                        file=sys.stderr,
+                    )
+                    return 1
+            else:
+                print(
+                    "[  SKIP  ] %s: [%s] (%s) - %s - timeout not reached yet"
+                    % (
+                        job_id,
+                        job["submitter"],
+                        job["description"],
+                        job["device_type"],
+                    )
+                )
+                skip_list.append(job_id)
+
+    return 0
 
 
 def handle_config(proxy, options, _):
@@ -732,6 +816,7 @@ def handle_wait(proxy, options, _):
 def handle(proxy, options, config):
     handlers = {
         "cancel": handle_cancel,
+        "autocancel": handle_autocancel,
         "config": handle_config,
         "definition": handle_definition,
         "list": handle_list,
