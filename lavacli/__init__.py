@@ -245,7 +245,13 @@ def main():
                 path = "" if p.path == "/" else p.path
                 uri = f"{p.scheme}://{username}:{token}@{p.netloc}{path}"
             else:
-                uri = config["uri"]
+                p = urlparse(config["uri"])
+                path = "" if p.path == "/" else p.path
+                uri = f"{p.scheme}://{p.netloc}{path}"
+        else:
+            p = urlparse(uri)
+            path = "" if p.path == "/" else p.path
+            uri = f"{p.scheme}://{p.netloc}{path}"
 
         try:
             # Create the Transport object
