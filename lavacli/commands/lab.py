@@ -24,10 +24,10 @@ from dataclasses import MISSING, InitVar, asdict, dataclass, field, fields
 from pathlib import Path
 from typing import Any, Dict, List, Set
 
-import ruamel.yaml
 from voluptuous import MultipleInvalid
 
 from lavacli import colors, schemas
+from lavacli.utils import rt_yaml, safe_yaml
 
 
 def print_file_diff(src, dst):
@@ -499,16 +499,17 @@ class ConfigFile:
 
     def write(self, filename, data):
         print(f"{colors.yellow}> {filename}{colors.reset}")
-        filename.write_text(ruamel.yaml.round_trip_dump(data), encoding="utf-8")
+        with filename.open("w") as f:
+            rt_yaml.dump(data, f)
 
     def load(self):
         if self.is_yaml_file():
-            return ruamel.yaml.safe_load(self.filepath.read_text(encoding="utf-8"))
+            return safe_yaml.load(self.filepath.read_text(encoding="utf-8"))
         if self.is_dir():
             data = {}
             files = [*sorted(self.filepath.glob("*.yaml"))]
             for _file in files:
-                _config = ruamel.yaml.safe_load(_file.read_text(encoding="utf-8"))
+                _config = safe_yaml.load(_file.read_text(encoding="utf-8"))
                 data.update(_config)
             return data
         return {}

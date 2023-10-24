@@ -17,8 +17,8 @@
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
 import re
-from urllib.parse import urlparse
 import xmlrpc.client
+from urllib.parse import urlparse
 
 from ruamel.yaml import YAML
 
@@ -32,7 +32,10 @@ log_yaml = YAML(typ="safe")
 log_yaml.default_flow_style = True
 log_yaml.default_style = '"'
 log_yaml.width = 10**6
+# 'safe' -> SafeLoader/SafeDumper
 safe_yaml = YAML(typ="safe")
+# 'rt'/None -> RoundTripLoader/RoundTripDumper (default)
+rt_yaml = YAML(typ="rt")
 
 
 def parse_version(version):
