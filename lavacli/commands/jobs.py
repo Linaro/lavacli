@@ -57,7 +57,7 @@ def configure_parser(parser, version):
     jobs_cancel = sub.add_parser("cancel", help="cancel a job")
     jobs_cancel.add_argument("job_id", nargs="+", help="job id")
 
-    if version >= (2023, 9):
+    if version >= (2023, 10):
         # "autocancel"
         jobs_autocancel = sub.add_parser(
             "autocancel",

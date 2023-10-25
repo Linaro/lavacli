@@ -48,7 +48,7 @@ def test_jobs_autocancel(setup, monkeypatch, capsys):
         xmlrpc.client.ServerProxy,
         "data",
         [
-            {"request": "system.version", "args": (), "ret": 2023.9},
+            {"request": "system.version", "args": (), "ret": "2023.10"},
             {
                 "request": "scheduler.jobs.list",
                 "args": ("RUNNING", None, 0, 100, None, False, 1440),
