@@ -5,8 +5,7 @@ Uploaders: Remi Duraffort <remi.duraffort@linaro.org>,
 Section: admin
 Priority: optional
 Build-Depends: debhelper-compat (= 13),
-               dh-python,
-               python3,
+               dh-sequence-python3,
                python3-all,
                python3-aiohttp,
                python3-jinja2,
