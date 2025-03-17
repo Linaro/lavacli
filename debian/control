@@ -9,13 +9,13 @@ Build-Depends: debhelper-compat (= 13),
                python3-all,
                python3-aiohttp,
                python3-jinja2,
-               python3-pytest,
-               python3-pytest-runner,
+               python3-pytest <!nocheck>,
+               python3-pytest-runner <!nocheck>,
                python3-requests,
                python3-ruamel.yaml,
                python3-setuptools,
                python3-sphinx,
-               python3-voluptuous,
+               python3-voluptuous <!nocheck>,
                python3-zmq
 X-Python-Version: >= 3.7
 Standards-Version: 4.7.2
