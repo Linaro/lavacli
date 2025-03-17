@@ -19,8 +19,8 @@ Build-Depends: debhelper-compat (= 13),
 X-Python-Version: >= 3.6
 Standards-Version: 4.6.0
 Homepage: https://gitlab.com/lava/lavacli
-Vcs-Git: https://gitlab.com/lava/lavacli
-Vcs-Browser: https://gitlab.com/lava/lavacli
+Vcs-Git: https://salsa.debian.org/pkg-lava-team/lavacli.git
+Vcs-Browser: https://salsa.debian.org/pkg-lava-team/lavacli
 
 Package: lavacli
 Architecture: all
