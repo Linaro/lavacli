@@ -31,6 +31,7 @@ Architecture: all
 Depends:
  ${misc:Depends},
  ${python3:Depends},
+ python3-zmq,
 Description: LAVA XML-RPC command line interface
  LAVA is a continuous integration system for deploying operating
  systems onto physical and virtual hardware for running tests.
