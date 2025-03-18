@@ -3,12 +3,17 @@ Upstream-Name: lavacli
 Source: https://gitlab.com/lava/lavacli
 
 Files: *
-Copyright: 2018 Linaro Limited
-           2018 Remi Duraffort <remi.duraffort@linaro.org>
+Copyright: 2017—2023 Linaro Limited
+           2017—2023 Remi Duraffort <remi.duraffort@linaro.org>
 License: AGPL-3.0
 
 Files: debian/*
-Copyright: 2018 Senthil Kumaran S <stylesen@gmail.com>
+Copyright:
+ 2018 Senthil Kumaran S <stylesen@gmail.com>
+ 2018—2019 Neil Williams <codehelp@debian.org>
+ 2019 Steve McIntyre <93sam@debian.org>
+ 2019—2023 Rémi Duraffort <remi.duraffort@linaro.org>
+ 2019—2023 Antonio Terceiro <antonio.terceiro@linaro.org>
 License: MIT
 
 License: AGPL-3.0
