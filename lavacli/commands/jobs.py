@@ -27,6 +27,8 @@ import xmlrpc.client
 from urllib.parse import urlparse
 
 from lavacli.utils import exc2str, log_yaml, safe_yaml
+from lavacli.utils import fetch_jobs, print_error_summary
+from collections import defaultdict
 
 
 def configure_log_options(parser):
@@ -83,6 +85,15 @@ def configure_parser(parser, version):
     # "definition"
     jobs_definition = sub.add_parser("definition", help="job definition")
     jobs_definition.add_argument("job_id", help="job id")
+
+    # "find-errors"
+    jobs_find_errors = sub.add_parser("find-errors", help="Find errors in recent jobs")
+    jobs_find_errors.add_argument(
+        "--limit", type=int, default=100, help="Number of jobs to fetch"
+    )
+    jobs_find_errors.add_argument(
+        "--since", type=int, default=None, help="Jobs from the last N minutes"
+    )
 
     # "list"
     jobs_list = sub.add_parser("list", help="list jobs")
@@ -813,6 +824,40 @@ def handle_wait(proxy, options, _):
     return 0
 
 
+def handle_find_errors(proxy, options, config):
+    """Main function to fetch and process LAVA jobs."""
+
+    parsed = urlparse(options.uri)
+    host = parsed.netloc.split("@")[-1]
+    url = f"{parsed.scheme}://{host}"
+
+    job_numbers = fetch_jobs(proxy, None, "INCOMPLETE", options.limit, options.since)
+    if not job_numbers:
+        print("No jobs found.")
+        return
+
+    print(f"\nTotal jobs found: {len(job_numbers)}")
+
+    error_summary = defaultdict(lambda: defaultdict(list))
+
+    for job_id in job_numbers:
+        try:
+            job = proxy.scheduler.jobs.show(job_id)
+        except xmlrpc.client.Error as exc:
+            print(f"Error fetching job {job_id}: {exc}")
+            continue
+
+        device_name = job.get("device") or job.get("device_type")
+        job_url = f"{url}/scheduler/job/{job_id}"
+
+        error_msg = job.get("error_msg", "").strip()
+        if error_msg:
+            error_summary[error_msg][device_name].append(job_url)
+
+    print_error_summary(error_summary, summary=True)
+    print_error_summary(error_summary, summary=False)
+
+
 def handle(proxy, options, config):
     handlers = {
         "cancel": handle_cancel,
@@ -828,5 +873,6 @@ def handle(proxy, options, config):
         "submit": handle_submit,
         "validate": handle_validate,
         "wait": handle_wait,
+        "find-errors": handle_find_errors,
     }
     return handlers[options.sub_sub_command](proxy, options, config)

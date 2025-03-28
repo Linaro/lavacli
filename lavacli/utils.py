@@ -61,3 +61,66 @@ def exc2str(exc, url):
             uri = f"{p.scheme}://{p.netloc}{p.path}"
         return msg.replace(url, uri)
     return str(exc)
+
+
+def fetch_jobs(proxy, state, health, limit, since, start=0):
+    job_numbers = []
+    batch_size = 100
+
+    while len(job_numbers) < limit:
+        remaining = limit - len(job_numbers)
+        fetch_count = min(batch_size, remaining)
+
+        try:
+            jobs = proxy.scheduler.jobs.list(
+                state,
+                health,
+                start,
+                fetch_count,
+                since,
+                False,
+            )
+        except xmlrpc.client.Error as exc:
+            print(f"Error fetching jobs: {exc}")
+            break
+
+        if not jobs:
+            break
+
+        job_ids = [str(job["id"]) for job in jobs]
+        job_numbers.extend(job_ids)
+        start += batch_size
+
+    return job_numbers
+
+
+def extract_device_name(job_output):
+    device_regex = re.compile(r"(?i)^\s*device\s*:\s*(.*)")
+    for line in job_output.splitlines():
+        match = device_regex.match(line)
+        if match:
+            return match.group(1).strip()
+    return None
+
+
+def print_error_summary(error_summary, summary=True):
+    if summary:
+        print("\n=== Short log with error count type of error and devices ===")
+    else:
+        print("\n=== Unique Errors Found with job-url ===")
+
+    for error, device_jobs in sorted(
+        error_summary.items(),
+        key=lambda x: sum(len(jobs) for jobs in x[1].values()),
+        reverse=True,
+    ):
+        total_count = sum(len(jobs) for jobs in device_jobs.values())
+        if summary:
+            devices_str = ", ".join(sorted(device_jobs))
+            print(f"[{total_count}] {error} (Devices: {devices_str})")
+        else:
+            print(f"\n[{total_count}] {error}")
+            for device in sorted(device_jobs):
+                print(f"  - {device}:")
+                for url in sorted(device_jobs[device]):
+                    print(f"    * {url}")

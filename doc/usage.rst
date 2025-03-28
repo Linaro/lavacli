@@ -97,6 +97,7 @@ LAVA jobs can be managed by:
     lavacli jobs submit <definition.yaml>
     lavacli jobs validate <definition.yaml>
     lavacli jobs wait <job_id>
+    lavacli jobs find-errors
 
 Lab
 ===
