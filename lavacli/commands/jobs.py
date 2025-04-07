@@ -594,7 +594,7 @@ def handle_logs(proxy, options, config):
             print_logs(
                 [
                     {
-                        "dt": datetime.datetime.utcnow().isoformat(),
+                        "dt": datetime.datetime.now(datetime.timezone.utc).isoformat(),
                         "lvl": "info",
                         "msg": "[lavacli] Failure comment: %s"
                         % details["failure_comment"],
@@ -642,7 +642,7 @@ def handle_resubmit(proxy, options, config):
         print_logs(
             [
                 {
-                    "dt": datetime.datetime.utcnow().isoformat(),
+                    "dt": datetime.datetime.now(datetime.timezone.utc).isoformat(),
                     "lvl": "info",
                     "msg": "[lavacli] Job %s submitted" % job_id,
                 }
@@ -663,7 +663,7 @@ def follow_logs(job_id, proxy, options, config):
             print_logs(
                 [
                     {
-                        "dt": datetime.datetime.utcnow().isoformat(),
+                        "dt": datetime.datetime.now(datetime.timezone.utc).isoformat(),
                         "lvl": "info",
                         "msg": "[lavacli] Seeing %s logs" % job,
                     }
@@ -683,7 +683,7 @@ def handle_run(proxy, options, config):
     print_logs(
         [
             {
-                "dt": datetime.datetime.utcnow().isoformat(),
+                "dt": datetime.datetime.now(datetime.timezone.utc).isoformat(),
                 "lvl": "info",
                 "msg": "[lavacli] Job %s submitted" % job_id,
             }
@@ -699,7 +699,7 @@ def handle_run(proxy, options, config):
             print_logs(
                 [
                     {
-                        "dt": datetime.datetime.utcnow().isoformat(),
+                        "dt": datetime.datetime.now(datetime.timezone.utc).isoformat(),
                         "lvl": "info",
                         "msg": "[lavacli] Seeing %s logs" % job,
                     }
