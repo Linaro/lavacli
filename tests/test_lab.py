@@ -4024,4 +4024,4 @@ class TestConfigFile:
         writing error.
         """
         config = ConfigFile(tmp_path / "lab.yaml")
-        assert str(config.base_dir) == str(config.filepath.with_suffix(''))
+        assert str(config.base_dir) == str(config.filepath.with_suffix(""))
