@@ -4,10 +4,18 @@ stages:
 - build
 - deploy
 
-########
-# Test #
-########
-.test: &test
+#############
+# Templates #
+#############
+.analyze:
+  stage: analyze
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_TAG
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+  image: registry.gitlab.com/lava/ci-images/amd64/analyze
+
+.test:
   stage: test
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
@@ -23,45 +31,46 @@ stages:
       junit:
       - lavacli.xml
 
+#########
+# Tests #
+#########
 test-debian-11:
-  <<: *test
+  extends: .test
   image: debian:bullseye
 test-debian-12:
-  <<: *test
+  extends: .test
   image: debian:bookworm
 test-debian-13:
-  <<: *test
+  extends: .test
   image: debian:trixie
 test-ubuntu-20.04:
-  <<: *test
+  extends: .test
   image: ubuntu:20.04
 test-ubuntu-22.04:
-  <<: *test
+  extends: .test
   image: ubuntu:22.04
 test-ubuntu-24.04:
-  <<: *test
+  extends: .test
   image: ubuntu:24.04
 test-ubuntu-24.10:
-  <<: *test
+  extends: .test
   image: ubuntu:24.10
 
 ###########
 # Analyze #
 ###########
 pylint:
-  stage: analyze
-  image: registry.gitlab.com/lava/ci-images/amd64/analyze
+  extends: .analyze
   script:
   - make pylint
 
 black:
-  stage: analyze
-  image: registry.gitlab.com/lava/ci-images/amd64/analyze
+  extends: .analyze
   script:
   - make black
 
 coverage:
-  stage: analyze
+  extends: .analyze
   image: debian:bullseye
   before_script:
   - apt-get update -qq
@@ -75,21 +84,16 @@ coverage:
   #      coverage_format: cobertura
   #      path: coverage.xml
 
-# static analysis with bandit
-include:
-  template: SAST.gitlab-ci.yml
-sast:
-  stage: analyze
-  variables:
-    DOCKER_DRIVER: overlay2
-    SAST_DEFAULT_ANALYZERS: "bandit"
-
 #########
 # Build #
 #########
 sdist:
   stage: build
   image: debian:bookworm
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_TAG
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
   before_script:
   - apt-get update -qq
   - apt-get install --no-install-recommends -y python3 python3-pytest-runner python3-setuptools
@@ -99,6 +103,10 @@ sdist:
 doc:
   stage: build
   image: debian:bookworm
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_TAG
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
   before_script:
   - apt-get update -qq
   - apt-get install --no-install-recommends -y make python3 python3-pytest-runner python3-setuptools python3-sphinx
@@ -113,9 +121,8 @@ doc:
 ##########
 pages:
   stage: deploy
-  only:
-    refs:
-      - tags
+  rules:
+    - if: $CI_COMMIT_TAG
   dependencies:
     - doc
   script:
@@ -126,9 +133,8 @@ pages:
 
 publish-pages:
   stage: deploy
-  only:
-    refs:
-      - tags
+  rules:
+    - if: $CI_COMMIT_TAG
   needs:
     - pages
   trigger: lava/lava-docs
