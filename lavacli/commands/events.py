@@ -149,7 +149,7 @@ def print_event(options, config, topic, dt, username, data):
 
 def loop_zmq_events(proxy, options, config, func):
     import zmq  # pylint: disable=import-outside-toplevel
-    from zmq.utils.strtypes import b, u  # pylint: disable=import-outside-toplevel
+    from zmq.utils.strtypes import b  # pylint: disable=import-outside-toplevel
 
     # Try to find the socket url
     url = _get_zmq_url(proxy, options, config)
@@ -177,7 +177,10 @@ def loop_zmq_events(proxy, options, config, func):
     while True:
         msg = sock.recv_multipart()
         try:
-            (topic, _, dt, username, data) = (u(m) for m in msg)
+            # Convert bytes to string using decode() instead of deprecated strtypes
+            (topic, _, dt, username, data) = (
+                m.decode("utf-8") if isinstance(m, bytes) else m for m in msg
+            )
         except ValueError:
             print("Invalid message: %s" % msg, file=sys.stderr)
             continue
