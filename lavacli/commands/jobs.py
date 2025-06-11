@@ -24,11 +24,10 @@ import pathlib
 import sys
 import time
 import xmlrpc.client
+from collections import defaultdict
 from urllib.parse import urlparse
 
-from lavacli.utils import exc2str, log_yaml, safe_yaml
-from lavacli.utils import fetch_jobs, print_error_summary
-from collections import defaultdict
+from lavacli.utils import exc2str, fetch_jobs, log_yaml, print_error_summary, safe_yaml
 
 
 def configure_log_options(parser):
@@ -729,15 +728,17 @@ def handle_run(proxy, options, config):
 def handle_show(proxy, options, config):
     job = proxy.scheduler.jobs.show(options.job_id)
 
+    if options.output_format in ("json", "yaml"):
+        submit_time = job.get("submit_time")
+        job["submit_time"] = submit_time.value if submit_time else None
+        start_time = job.get("start_time")
+        job["start_time"] = start_time.value if start_time else None
+        end_time = job.get("end_time")
+        job["end_time"] = end_time.value if end_time else None
+
     if options.output_format == "json":
-        job["submit_time"] = job["submit_time"].value or None
-        job["start_time"] = job["start_time"].value or None
-        job["end_time"] = job["end_time"].value or None
         print(json.dumps(job))
     elif options.output_format == "yaml":
-        job["submit_time"] = job["submit_time"].value or None
-        job["start_time"] = job["start_time"].value or None
-        job["end_time"] = job["end_time"].value or None
         safe_yaml.dump(job, sys.stdout)
     else:
         print("id          : %s" % job["id"])

@@ -316,13 +316,15 @@ def handle_perms(proxy, options, _):
 def handle_show(proxy, options, config):
     user = proxy.auth.users.show(options.username)
 
+    if options.output_format in ("json", "yaml"):
+        date_joined = user.get("date_joined")
+        user["date_joined"] = date_joined.value if date_joined else None
+        last_login = user.get("last_login")
+        user["last_login"] = last_login.value if last_login else None
+
     if options.output_format == "json":
-        user["date_joined"] = user["date_joined"].value or None
-        user["last_login"] = user["last_login"].value or None
         print(json.dumps(user))
     elif options.output_format == "yaml":
-        user["date_joined"] = user["date_joined"].value or None
-        user["last_login"] = user["last_login"].value or None
         safe_yaml.dump(user, sys.stdout)
     else:
         print("username   : %s (%d)" % (user["username"], user["id"]))
