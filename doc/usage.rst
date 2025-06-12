@@ -66,6 +66,21 @@ LAVA events can be used by:
     lavacli events wait job [...]
     lavacli events wait worker [...]
 
+Groups
+======
+
+LAVA groups can be managed by:
+
+.. code-block:: shell
+
+    lavacli add [...]
+    lavacli delete <group>
+    lavacli list
+    lavacli perms add [...]
+    lavacli perms list
+    lavacli perms delete [...]
+    lavacli show <group>
+
 Identities
 ==========
 
@@ -165,6 +180,37 @@ LAVA tag can be managed by:
     lavacli tags delete <tag>
     lavacli tags list
     lavacli tags show <tag>
+
+Tokens
+======
+
+Manage user remote artifact tokens:
+
+.. code-block:: shell
+
+    lavacli add [...]
+    lavacli delete <token>
+    lavacli list
+    lavacli show <token>
+
+
+Users
+=====
+
+Manage LAVA users with:
+
+.. code-block:: shell
+    lavacli add [...]
+    lavacli delete <user>
+    lavacli groups add <user> [...]
+    lavacli groups list
+    lavacli groups delete [...]
+    lavacli perms add <user> [...]
+    lavacli perms list
+    lavacli perms delete [...]
+    lavacli list
+    lavacli show <user>
+    lavacli update <user> [...]
 
 Utils
 =====
