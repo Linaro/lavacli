@@ -97,6 +97,36 @@ def configure_parser(parser, version):
         help="print as yaml",
     )
 
+    # "devices"
+    if version >= (2025, 8):
+        dt_devices = sub.add_parser("devices", help="list devices for the device-type")
+        dt_devices.add_argument("name", help="Device-type")
+        dt_devices.add_argument(
+            "--health",
+            type=str,
+            default=None,
+            choices=["GOOD", "UNKNOWN", "LOOPING", "BAD", "MAINTENANCE"],
+            help="filter devices by health",
+        )
+
+        out_format = dt_devices.add_mutually_exclusive_group()
+        out_format.add_argument(
+            "--json",
+            dest="output_format",
+            default=None,
+            action="store_const",
+            const="json",
+            help="print as json",
+        )
+        out_format.add_argument(
+            "--yaml",
+            dest="output_format",
+            default=None,
+            action="store_const",
+            const="yaml",
+            help="print as yaml",
+        )
+
     # "heath-check"
     dt_hc = sub.add_parser("health-check", help="device-type health-check")
     dt_sub = dt_hc.add_subparsers(dest="sub_sub_sub_command", help="Sub commands")
@@ -333,6 +363,21 @@ def handle_hc(proxy, options, _):
     return 0
 
 
+def handle_devices(proxy, options, _):
+    devices = proxy.scheduler.device_types.devices(options.name, options.health)
+
+    if options.output_format == "json":
+        print(json.dumps(devices))
+    elif options.output_format == "yaml":
+        safe_yaml.dump(devices, sys.stdout)
+    else:
+        print("Devices:")
+        for d in devices:
+            print(f"* {d['hostname']} : {d['state']},{d['health']}")
+
+    return 0
+
+
 def handle_list(proxy, options, _):
     device_types = proxy.scheduler.device_types.list(options.show_all)
 
@@ -417,6 +462,7 @@ def handle(proxy, options, config):
     handlers = {
         "add": handle_add,
         "aliases": handle_aliases,
+        "devices": handle_devices,
         "health-check": handle_hc,
         "list": handle_list,
         "perms": handle_perms,
