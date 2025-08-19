@@ -18,6 +18,7 @@
 
 import re
 import xmlrpc.client
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from urllib.parse import urlparse
 
 from ruamel.yaml import YAML
@@ -124,3 +125,51 @@ def print_error_summary(error_summary, summary=True):
                 print(f"  - {device}:")
                 for url in sorted(device_jobs[device]):
                     print(f"    * {url}")
+
+
+def fetch_jobs_concurrent(
+    proxy, job_ids, fetch_func, max_workers=None, progress_callback=None
+):
+    """
+    Fetch multiple jobs concurrently using ThreadPoolExecutor.
+
+    Args:
+        proxy: XML-RPC proxy object
+        job_ids: List of job IDs to fetch
+        fetch_func: Function that takes (proxy, job_id) and returns job data
+        max_workers: Maximum number of concurrent workers (default: min(20, len(job_ids)))
+        progress_callback: Optional callback function called with (processed, total)
+
+    Returns:
+        List of (job_id, job_data) tuples. job_data is None if fetch failed.
+    """
+    if not job_ids:
+        return []
+
+    if max_workers is None:
+        max_workers = min(20, len(job_ids))
+
+    results = []
+    processed = 0
+
+    def fetch_single(job_id):
+        try:
+            return job_id, fetch_func(proxy, job_id)
+        except Exception as exc:
+            # Return the exception for caller to handle
+            return job_id, exc
+
+    with ThreadPoolExecutor(max_workers=max_workers) as executor:
+        future_to_job = {
+            executor.submit(fetch_single, job_id): job_id for job_id in job_ids
+        }
+
+        for future in as_completed(future_to_job):
+            job_id, result = future.result()
+            results.append((job_id, result))
+            processed += 1
+
+            if progress_callback:
+                progress_callback(processed, len(job_ids))
+
+    return results

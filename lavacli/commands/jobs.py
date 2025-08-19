@@ -27,7 +27,14 @@ import xmlrpc.client
 from collections import defaultdict
 from urllib.parse import urlparse
 
-from lavacli.utils import exc2str, fetch_jobs, log_yaml, print_error_summary, safe_yaml
+from lavacli.utils import (
+    exc2str,
+    fetch_jobs,
+    fetch_jobs_concurrent,
+    log_yaml,
+    print_error_summary,
+    safe_yaml,
+)
 
 
 def configure_log_options(parser):
@@ -838,22 +845,40 @@ def handle_find_errors(proxy, options, config):
         return
 
     print(f"\nTotal jobs found: {len(job_numbers)}")
+    print("Fetching job details concurrently...")
 
     error_summary = defaultdict(lambda: defaultdict(list))
 
-    for job_id in job_numbers:
-        try:
-            job = proxy.scheduler.jobs.show(job_id)
-        except xmlrpc.client.Error as exc:
-            print(f"Error fetching job {job_id}: {exc}")
+    def fetch_job_details(proxy, job_id):
+        """Fetch job details for a single job ID."""
+        return proxy.scheduler.jobs.show(job_id)
+
+    def progress_callback(processed, total):
+        """Show progress every 10 jobs or at the end."""
+        if processed % 10 == 0 or processed == total:
+            print(f"Processed {processed}/{total} jobs...")
+
+    # Fetch all job details concurrently
+    results = fetch_jobs_concurrent(
+        proxy,
+        job_numbers,
+        fetch_job_details,
+        max_workers=20,
+        progress_callback=progress_callback,
+    )
+
+    # Process results
+    for job_id, job_data in results:
+        if isinstance(job_data, Exception):
+            print(f"Error fetching job {job_id}: {job_data}")
             continue
 
-        device_name = job.get("device") or job.get("device_type")
-        job_url = f"{url}/scheduler/job/{job_id}"
-
-        error_msg = job.get("error_msg", "").strip()
-        if error_msg:
-            error_summary[error_msg][device_name].append(job_url)
+        if job_data:
+            device_name = job_data.get("device") or job_data.get("device_type")
+            job_url = f"{url}/scheduler/job/{job_id}"
+            error_msg = job_data.get("error_msg", "").strip()
+            if error_msg:
+                error_summary[error_msg][device_name].append(job_url)
 
     print_error_summary(error_summary, summary=True)
     print_error_summary(error_summary, summary=False)
