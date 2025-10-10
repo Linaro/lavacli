@@ -98,7 +98,7 @@ def configure_parser(parser, version):
     )
 
     # "devices"
-    if version >= (2025, 8):
+    if version >= (2025, 10):
         dt_devices = sub.add_parser("devices", help="list devices for the device-type")
         dt_devices.add_argument("name", help="Device-type")
         dt_devices.add_argument(
