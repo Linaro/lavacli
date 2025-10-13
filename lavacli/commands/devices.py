@@ -249,6 +249,9 @@ def configure_parser(parser, version):
         "--private", dest="public", action="store_false", help="make the device private"
     )
 
+    if version >= (2022, 4):
+        devices_update.add_argument("--type", default=None, help="device-type")
+
 
 def help_string():
     return "manage devices"
@@ -443,15 +446,27 @@ def handle_tags(proxy, options, _):
 
 
 def handle_update(proxy, options, config):
-    proxy.scheduler.devices.update(
-        options.name,
-        options.worker,
-        options.user,
-        options.group,
-        options.public,
-        options.health,
-        options.description,
-    )
+    if config["version"] < (2022, 4):
+        proxy.scheduler.devices.update(
+            options.name,
+            options.worker,
+            options.user,
+            options.group,
+            options.public,
+            options.health,
+            options.description,
+        )
+    else:
+        proxy.scheduler.devices.update(
+            options.name,
+            options.worker,
+            options.user,
+            options.group,
+            options.public,
+            options.health,
+            options.description,
+            options.type,
+        )
     return 0
 
 
