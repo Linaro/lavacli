@@ -252,6 +252,11 @@ def configure_parser(parser, version):
     if version >= (2022, 4):
         devices_update.add_argument("--type", default=None, help="device-type")
 
+    if version >= (2025, 12):
+        devices_update.add_argument(
+            "--reason", default=None, help="reason of health change"
+        )
+
 
 def help_string():
     return "manage devices"
@@ -456,6 +461,17 @@ def handle_update(proxy, options, config):
             options.health,
             options.description,
         )
+    elif config["version"] < (2025, 12):
+        proxy.scheduler.devices.update(
+            options.name,
+            options.worker,
+            options.user,
+            options.group,
+            options.public,
+            options.health,
+            options.description,
+            options.type,
+        )
     else:
         proxy.scheduler.devices.update(
             options.name,
@@ -466,6 +482,7 @@ def handle_update(proxy, options, config):
             options.health,
             options.description,
             options.type,
+            options.reason,
         )
     return 0
 
