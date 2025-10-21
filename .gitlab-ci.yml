@@ -43,18 +43,18 @@ test-debian-12:
 test-debian-13:
   extends: .test
   image: debian:trixie
-test-ubuntu-20.04:
-  extends: .test
-  image: ubuntu:20.04
 test-ubuntu-22.04:
   extends: .test
   image: ubuntu:22.04
 test-ubuntu-24.04:
   extends: .test
   image: ubuntu:24.04
-test-ubuntu-24.10:
+test-ubuntu-25.04:
   extends: .test
-  image: ubuntu:24.10
+  image: ubuntu:25.04
+test-ubuntu-25.10:
+  extends: .test
+  image: ubuntu:25.10
 
 ###########
 # Analyze #
