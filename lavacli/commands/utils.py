@@ -79,12 +79,19 @@ def help_string():
 
 
 def handle_logs(_, options):
-    try:
-        logs = safe_yaml.load(options.filename.read())
-    except ruamel.yaml.YAMLError:
-        print("Invalid yaml file")
+    if options.filename.name == "<stdin>":
+        for line in options.filename:
+            try:
+                jobs.print_logs([safe_yaml.load(line)], options.raw, options.filters)
+            except ruamel.yaml.YAMLError:
+                print("Invalid yaml file")
     else:
-        jobs.print_logs(logs, options.raw, options.filters)
+        try:
+            logs = safe_yaml.load(options.filename.read())
+        except ruamel.yaml.YAMLError:
+            print("Invalid yaml file")
+        else:
+            jobs.print_logs(logs, options.raw, options.filters)
 
 
 def handle_templates(_, options):
