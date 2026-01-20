@@ -20,6 +20,7 @@ import argparse
 import contextlib
 import datetime
 import json
+import os
 import pathlib
 import sys
 import time
@@ -501,7 +502,7 @@ def handle_list(proxy, options, config):
     return 0
 
 
-if sys.stdout.isatty():
+if os.environ.get("FORCE_COLOR") or sys.stdout.isatty():
     COLORS = {
         "exception": "\033[1;31m",
         "error": "\033[1;31m",
