@@ -4,6 +4,7 @@ Uploaders:
  Remi Duraffort <remi.duraffort@linaro.org>,
  Antonio Terceiro <antonio.terceiro@linaro.org>,
  Andrej Shadura <andrewsh@debian.org>,
+ Christopher Obbard <obbardc@debian.org>,
 Section: admin
 Priority: optional
 Build-Depends:
