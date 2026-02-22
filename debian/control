@@ -1,5 +1,5 @@
 Source: lavacli
-Maintainer: Debian LAVA team <pkg-linaro-lava-devel@lists.alioth.debian.org>
+Maintainer: Debian Python Team <team+python@tracker.debian.org>
 Uploaders:
  Remi Duraffort <remi.duraffort@linaro.org>,
  Antonio Terceiro <antonio.terceiro@linaro.org>,
