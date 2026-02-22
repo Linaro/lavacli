@@ -6,7 +6,6 @@ Uploaders:
  Andrej Shadura <andrewsh@debian.org>,
  Christopher Obbard <obbardc@debian.org>,
 Section: admin
-Priority: optional
 Build-Depends:
  debhelper-compat (= 13),
  dh-sequence-python3,
@@ -22,7 +21,7 @@ Build-Depends:
  python3-voluptuous,
  python3-zmq,
 X-Python-Version: >= 3.7
-Standards-Version: 4.7.2
+Standards-Version: 4.7.3
 Homepage: https://gitlab.com/lava/lavacli
 Vcs-Git: https://salsa.debian.org/python-team/packages/lavacli.git
 Vcs-Browser: https://salsa.debian.org/python-team/packages/lavacli
