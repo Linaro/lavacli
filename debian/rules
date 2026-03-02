@@ -15,3 +15,7 @@ export BUILD_DATE=$(shell LC_ALL=C date -u "+%B %d, %Y" -d @"$(SOURCE_DATE_EPOCH
 
 execute_after_dh_auto_build:
 	make -C doc/ man SPHINXBUILD="/usr/share/sphinx/scripts/python3/sphinx-build" SPHINXOPTS="-j 4 -D today=\"$(BUILD_DATE)\""
+
+override_dh_auto_clean:
+	dh_auto_clean
+	$(RM) -r doc/_build
