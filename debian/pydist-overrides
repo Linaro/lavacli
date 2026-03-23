@@ -1,3 +1,0 @@
-pyzmq python3-zmq; PEP386
-requests python3-requests; PEP386
-ruamel.yaml python3-ruamel.yaml; PEP386
