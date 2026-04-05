@@ -1,4 +1,4 @@
-version=4
+Version: 5
 
-opts="searchmode=plain" \
- https://gitlab.com/lava/@PACKAGE@/tags?sort=updated_desc -/archive/v?\d[\d.]+/@PACKAGE@-@ANY_VERSION@@ARCHIVE_EXT@
+Template: GitLab
+Dist: https://gitlab.com/lava/lavacli
