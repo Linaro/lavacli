@@ -17,7 +17,9 @@
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
 import argparse
+import contextlib
 import json
+import subprocess
 import sys
 import time
 
@@ -53,6 +55,25 @@ def configure_parser(parser, version):
         action="store_true",
         default=False,
         help="private device [default=public]",
+    )
+
+    # "control"
+    devices_control = sub.add_parser(
+        "control", help="control device power and serial"
+    )
+    devices_control.add_argument("name", help="name of the device")
+    devices_control.add_argument(
+        "action",
+        choices=("on", "off", "reset", "connect"),
+        help='"on" turns the device on; "off" turns the device off; '
+        '"reset" hard resets the device; "connect" connects to the device serial port',
+    )
+    devices_control.add_argument(
+        "-n",
+        "--dry-run",
+        action="store_true",
+        default=False,
+        help="print command instead of running it",
     )
 
     # "dict"
@@ -276,6 +297,43 @@ def handle_add(proxy, options, config):
     return 0
 
 
+def handle_control(proxy, options, _):
+    config = proxy.scheduler.devices.get_dictionary(options.name, True, None)
+    data = safe_yaml.load(str(config))
+
+    action = options.action
+    keys = {"on": "power_on", "off": "power_off", "reset": "hard_reset"}
+
+    if action == "connect":
+        command = None
+        with contextlib.suppress(KeyError):
+            for _, c in data["commands"]["connections"].items():
+                if "primary" in c.get("tags", []):
+                    command = c["connect"]
+                    break
+        if not command:
+            print(
+                f"Device {options.name} does not define a primary connection",
+                file=sys.stderr,
+            )
+            return 1
+    else:
+        key = keys[action]
+        if key not in data.get("commands", {}):
+            print(f"The command '{action}' is not defined", file=sys.stderr)
+            return 1
+        command = data["commands"].get(key)
+
+    if isinstance(command, list):
+        command = " && ".join(command)
+
+    if options.dry_run:
+        print(command)
+    else:
+        subprocess.check_call(command, shell=True)
+    return 0
+
+
 def _lookups(value, fields):
     try:
         for key in fields:
@@ -490,6 +548,7 @@ def handle_update(proxy, options, config):
 def handle(proxy, options, config):
     handlers = {
         "add": handle_add,
+        "control": handle_control,
         "dict": handle_dict,
         "list": handle_list,
         "maintenance": handle_maintenance,

@@ -44,6 +44,7 @@ LAVA devices can be managed by:
 .. code-block:: shell
 
     lavacli devices add [...]
+    lavacli devices control <hostname> (on|off|reset|connect) [--dry-run]
     lavacli devices dict get <hostname>
     lavacli devices dict set <hostname>
     lavacli devices list
@@ -53,6 +54,18 @@ LAVA devices can be managed by:
     lavacli devices tags delete <hostname> <name>
     lavacli devices tags list
     lavacli devices update [...]
+
+The **control** command allows controlling the device power and serial
+connection directly from the workstation, using the commands defined in the
+device dictionary:
+
+* **on**: turn the device on (``commands.power_on``)
+* **off**: turn the device off (``commands.power_off``)
+* **reset**: hard reset the device (``commands.hard_reset``)
+* **connect**: connect to the device primary serial port (``commands.connections.<primary>.connect``)
+
+Use ``--dry-run`` (or ``-n``) to print the command that would be run without
+executing it.
 
 Events
 ======
@@ -200,6 +213,7 @@ Users
 Manage LAVA users with:
 
 .. code-block:: shell
+
     lavacli add [...]
     lavacli delete <user>
     lavacli groups add <user> [...]
