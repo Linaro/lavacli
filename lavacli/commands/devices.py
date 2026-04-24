@@ -58,9 +58,7 @@ def configure_parser(parser, version):
     )
 
     # "control"
-    devices_control = sub.add_parser(
-        "control", help="control device power and serial"
-    )
+    devices_control = sub.add_parser("control", help="control device power and serial")
     devices_control.add_argument("name", help="name of the device")
     devices_control.add_argument(
         "action",
