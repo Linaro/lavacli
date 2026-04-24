@@ -1,3 +1,13 @@
+.PHONY: doc server
+doc:
+	$(MAKE) -C doc html
+
+clean:
+	$(MAKE) -C doc clean
+
+serve:
+	sphinx-autobuild doc doc/_build/html
+
 check: black pylint
 
 black:
