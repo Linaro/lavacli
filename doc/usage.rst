@@ -48,7 +48,7 @@ LAVA devices can be managed by:
     lavacli devices dict get <hostname>
     lavacli devices dict set <hostname>
     lavacli devices list
-    lavacli devices maintenance <hostname>
+    lavacli devices maintenance <hostname> [--force] [--no-wait] [--reason <text>]
     lavacli devices show <hostname>
     lavacli devices tags add <hostname> <name>
     lavacli devices tags delete <hostname> <name>

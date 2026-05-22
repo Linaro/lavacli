@@ -149,6 +149,11 @@ def configure_parser(parser, version):
         help="do not wait for the device to be idle",
     )
 
+    if version >= (2025, 12):
+        devices_maintenance.add_argument(
+            "--reason", default=None, help="reason of health change"
+        )
+
     # "perms"
     if version >= (2023, 3):
         devices_perms = sub.add_parser("perms", help="permissions")
@@ -418,10 +423,23 @@ def handle_list(proxy, options, config):
     return 0
 
 
-def handle_maintenance(proxy, options, _):
-    proxy.scheduler.devices.update(
-        options.name, None, None, None, None, "MAINTENANCE", None
-    )
+def handle_maintenance(proxy, options, config):
+    if config["version"] < (2025, 12):
+        proxy.scheduler.devices.update(
+            options.name, None, None, None, None, "MAINTENANCE", None
+        )
+    else:
+        proxy.scheduler.devices.update(
+            options.name,
+            None,
+            None,
+            None,
+            None,
+            "MAINTENANCE",
+            None,
+            None,
+            options.reason,
+        )
     device = proxy.scheduler.devices.show(options.name)
     current_job = device["current_job"]
     if current_job is not None:
