@@ -91,7 +91,7 @@ then
   echo "* debian/changelog"
   read
   export EMAIL=$(git config user.email)
-  gbp dch --new-version="$TAG-1" --release --commit --commit-msg="Prepare for release v$TAG"
+  gbp dch --ignore-branch --new-version="$TAG-1" --release --commit --commit-msg="Prepare for release v$TAG"
   echo "* lavacli/__about__.py version"
   read
   edit lavacli/__about__.py
@@ -108,7 +108,7 @@ if [ "$BUILD" = "1" ]
 then
   echo "Building..."
   python3 setup.py sdist
-  gbp buildpackage -us -uc
+  gbp buildpackage --git-ignore-branch -us -uc
   echo "done"
   echo
 fi
