@@ -16,13 +16,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
-import contextlib
-import pathlib
-import shutil
 import time
-import xmlrpc.client
-
-from lavacli.utils import flow_yaml
 
 
 def configure_parser(parser, version):
@@ -38,19 +32,6 @@ def configure_parser(parser, version):
     # "certificate"
     if version >= (2020, 4):
         sub.add_parser("certificate")
-
-    # "export"
-    sys_export = sub.add_parser("export", help="export server configuration")
-    sys_export.add_argument("name", help="name of the export")
-    sys_export.add_argument(
-        "--full",
-        default=False,
-        action="store_true",
-        help="do a full export, including retired devices",
-    )
-
-    # "import"
-    # sub.add_parser("import", help="import server configuration")
 
     # "maintenance"
     sys_maintenance = sub.add_parser("maintenance", help="maintenance the system")
@@ -102,117 +83,6 @@ def handle_active(proxy, _, __):
 
 def handle_api(proxy, _, __):
     print(proxy.system.api_version())
-    return 0
-
-
-def handle_export(proxy, options, config):
-    print("Export to %s" % options.name)
-    dest = pathlib.Path(options.name)
-    with contextlib.suppress(FileNotFoundError):
-        shutil.rmtree(str(dest))
-    with contextlib.suppress(FileExistsError):
-        dest.mkdir(mode=0o755)
-
-    print("Listing aliases")
-    aliases = []
-    for alias in proxy.scheduler.aliases.list():
-        print("* %s" % alias)
-        aliases.append(proxy.scheduler.aliases.show(alias))
-
-    print("Listing tags")
-    tags = []
-    for tag in proxy.scheduler.tags.list():
-        print("* %s" % tag["name"])
-        tags.append(tag)
-
-    print("Listing workers")
-    workers = []
-    for worker in proxy.scheduler.workers.list():
-        print("* %s" % worker)
-        w = proxy.scheduler.workers.show(worker)
-        workers.append(
-            {
-                "hostname": w["hostname"],
-                "description": w["description"],
-                "state": w["state"],
-                "health": w["health"],
-            }
-        )
-
-    print("Listing device-types")
-    (dest / "device-types").mkdir(mode=0o755)
-    device_types = []
-    for device_type in proxy.scheduler.device_types.list():
-        print("* %s" % device_type["name"])
-        dt = proxy.scheduler.device_types.show(device_type["name"])
-        device_types.append(
-            {
-                "name": dt["name"],
-                "description": dt["description"],
-                "display": dt["display"],
-                "health_disabled": dt["health_disabled"],
-                "owners_only": dt["owners_only"],
-                "aliases": dt["aliases"],
-            }
-        )
-
-        try:
-            dt_template = proxy.scheduler.device_types.get_template(dt["name"])
-        except xmlrpc.client.Fault as exc:
-            if exc.faultCode == 404:
-                print("  => No template found")
-                continue
-            raise
-        with (dest / "device-types" / ("%s.jinja2" % dt["name"])).open(
-            "w", encoding="utf-8"
-        ) as f_out:
-            f_out.write(str(dt_template))
-
-    print("Listing devices")
-    (dest / "devices").mkdir(mode=0o755)
-    devices = []
-    for device in proxy.scheduler.devices.list(options.full):
-        print("* %s" % device["hostname"])
-        d = proxy.scheduler.devices.show(device["hostname"])
-        devices.append(
-            {
-                "hostname": d["hostname"],
-                "description": d["description"],
-                "device_type": d["device_type"],
-                "pipeline": d["pipeline"],
-                "worker": d["worker"],
-                "state": d["state"],
-                "health": d["health"],
-                "public": d["public"],
-                "user": d["user"],
-                "group": d["group"],
-                "tags": d["tags"],
-            }
-        )
-
-        try:
-            device_dict = proxy.scheduler.devices.get_dictionary(device["hostname"])
-        except xmlrpc.client.Fault as exc:
-            if exc.faultCode == 404:
-                print("  => No device dict found")
-                continue
-            raise
-        with (dest / "devices" / ("%s.jinja2" % device["hostname"])).open(
-            "w", encoding="utf-8"
-        ) as f_out:
-            f_out.write(str(device_dict))
-
-    export = {
-        "aliases": aliases,
-        "devices": devices,
-        "device-types": device_types,
-        "tags": tags,
-        "workers": workers,
-    }
-
-    # Dump the configuration
-    with (dest / "instance.yaml").open("w", encoding="utf-8") as f_out:
-        flow_yaml.dump(export, f_out)
     return 0
 
 
@@ -289,7 +159,6 @@ def handle(proxy, options, config):
         "active": handle_active,
         "api": handle_api,
         "certificate": handle_certificate,
-        "export": handle_export,
         "maintenance": handle_maintenance,
         "methods": handle_methods,
         "version": handle_version,

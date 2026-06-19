@@ -157,7 +157,6 @@ LAVA instance can be managed by:
 
     lavacli system active
     lavacli system api
-    lavacli system export <name>
     lavacli system maintenance
     lavacli system methods list
     lavacli system methods help <method>
