@@ -1,3 +1,44 @@
+lavacli (2.9.0-1) unstable; urgency=medium
+
+  [ Andrej Shadura ]
+  * Bump debhelper from old 12 to 13
+  * Use dh-sequence-python3
+  * Simplify debian/rules
+  * Point Vcs-* to Salsa
+  * Bump Standards-Version to 4.7.2
+  * Require Python Version 3.7 or newer
+  * Add python3-voluptuous to Build-Depends
+  * Mark test-only dependencies as <!nocheck>
+  * Wrap and sort debian/control
+  * Add myself to the Uploaders
+  * Make voluptuous a hard dependency as it should be
+  * Build-depend on python3-zmq
+  * Update copyrights
+
+  [ Christopher Obbard ]
+  * d/gbp.conf: Update for DEP-14 branch names
+  * d/watch: Fix upstream tag scanning
+  * d/control: Set Maintainer to Debian Python Team
+  * d/control: Add myself to Uploaders
+  * d/control: Update Vcs-* fields
+  * d/control: Bump Standards-version to 4.7.3
+  * d/salsa-ci.yml: Enable Salsa CI
+  * d/rules: Fix clean target (Closes: #1049177)
+  * d/gbp.conf: Override settings for all commands
+  * d/watch: switch to version 5 format
+  * d/control: bump Standards-Version to 4.7.4
+
+  [ Antonio Terceiro ]
+  * Drop myself from Uploaders:
+
+  [ Alexandre Detiste ]
+  * drop Python2 debian/pydist-overrides
+
+  [ Rémi Duraffort ]
+  * New upstream release
+
+ --  <remi.duraffort@linaro.org>  Mon, 22 Jun 2026 09:31:12 +0200
+
 lavacli (2.8-1) unstable; urgency=medium
 
   [ Rémi Duraffort ]
