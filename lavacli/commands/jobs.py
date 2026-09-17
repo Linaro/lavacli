@@ -29,6 +29,8 @@ from collections import defaultdict
 from urllib.parse import urlparse
 
 from lavacli.utils import (
+    JOB_HEALTHS,
+    JOB_STATES,
     binary2str,
     exc2str,
     fetch_jobs,
@@ -109,21 +111,14 @@ def configure_parser(parser, version):
         "--state",
         type=str,
         default=None,
-        choices=[
-            "SUBMITTED",
-            "SCHEDULING",
-            "SCHEDULED",
-            "RUNNING",
-            "CANCELING",
-            "FINISHED",
-        ],
+        choices=JOB_STATES,
         help="filter jobs by state",
     )
     jobs_list.add_argument(
         "--health",
         type=str,
         default=None,
-        choices=["UNKNOWN", "COMPLETE", "INCOMPLETE", "CANCELED"],
+        choices=JOB_HEALTHS,
         help="filter jobs by health",
     )
     jobs_list.add_argument(

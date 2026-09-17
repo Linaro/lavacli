@@ -27,16 +27,13 @@ description = "LAVA XML-RPC command line interface"
 readme = "README.md"
 authors = [{name = "Rémi Duraffort", email = "remi.duraffort@linaro.org"}]
 license = {text = "AGPLv3+"}
-requires-python = ">=3.8"
+requires-python = ">=3.11"
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Environment :: Console",
     "Intended Audience :: Developers",
     "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
     "Operating System :: POSIX :: Linux",
-    "Programming Language :: Python :: 3.8",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -52,6 +49,7 @@ dependencies = [
     "ruamel.yaml",
     "voluptuous",
 ]
+optional-dependencies.mcp = ["mcp<2"]
 
 [project.urls]
 Homepage = "https://gitlab.com/lava/lavacli"

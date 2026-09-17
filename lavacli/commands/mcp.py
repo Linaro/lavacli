@@ -1,0 +1,648 @@
+# vim: set ts=4
+
+# Copyright 2026 Rémi Duraffort
+# This file is part of lavacli.
+#
+# lavacli is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# lavacli is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with lavacli.  If not, see <http://www.gnu.org/licenses/>
+
+# The mcp module is an optional dependency: every import of it is local, so
+# that the other lavacli commands keep working without it installed.
+# pylint: disable=import-outside-toplevel
+
+import os
+import signal
+import sys
+import threading
+import xmlrpc.client
+
+from lavacli import docs
+from lavacli.__about__ import __version__
+from lavacli.utils import JOB_HEALTHS, JOB_STATES, exc2str, safe_yaml, uri_hostname
+
+
+def configure_parser(parser, version):
+    parser.add_argument(
+        "--transport",
+        default="stdio",
+        choices=["stdio", "streamable-http"],
+        help="MCP transport [default=stdio]",
+    )
+    parser.add_argument(
+        "--host", default="127.0.0.1", help="listening address for streamable-http"
+    )
+    parser.add_argument(
+        "--port", type=int, default=8000, help="listening port for streamable-http"
+    )
+
+
+def help_string():
+    return "start a MCP server"
+
+
+def create_server(options, instance):
+    # Create the MCP server and return it with the arguments for run().
+    from mcp.server.transport_security import TransportSecuritySettings
+    from mcp.server.fastmcp import FastMCP
+
+    instructions = f"""Read and Write access to the LAVA instance at {instance}.
+
+LAVA runs test jobs on real and virtual boards.
+
+A *job* is submitted against a *device-type* (a model of board, like 'qemu' or
+'bcm2711-rpi-4-b'), scheduled on a *device* (one physical board, also called
+'DUT' by users) which is attached to a *worker* (the machine driving that
+board).
+
+Jobs, devices and workers all carry a *state* (where they are in their
+lifecycle) and a *health* (whether they are usable or, for a finished job,
+whether it passed).
+
+For each job, a set of results are created. When a job health is COMPLETE,
+every steps in the job definition where able to complete and you can inspect
+the results to know which tests passed or failed. When a job is INCOMPLETE, one
+or multiple steps where not ran properly and the results may be incomplete or
+invalid.
+
+Most tools only read the instance. A few change it: job_submit, job_cancel,
+device_type_template_set and device_dictionary_set.
+
+A device-type template or a device dictionary is the configuration LAVA uses to
+run every job on the matching boards: read the current one and check the
+documentation before replacing it, a wrong value breaks every job of that
+device-type or device.
+
+Use documentation_list and documentation_fetch to read the official LAVA
+documentation before guessing how a field or a job definition works"""
+
+    server = FastMCP(
+        "lavacli",
+        instructions=instructions,
+        host=options.host,
+        port=options.port,
+        transport_security=TransportSecuritySettings(
+            enable_dns_rebinding_protection=False,
+        ),
+    )
+    server.settings.streamable_http_path = "/"
+    return (server, {})
+
+
+def to_json(data):
+    """Make an XML-RPC answer JSON serializable."""
+    if isinstance(data, xmlrpc.client.DateTime):
+        return data.value
+    if isinstance(data, xmlrpc.client.Binary):
+        return data.data.decode("utf-8", errors="replace")
+    if isinstance(data, bytes):
+        return data.decode("utf-8", errors="replace")
+    if isinstance(data, dict):
+        return {k: to_json(v) for k, v in data.items()}
+    if isinstance(data, (list, tuple)):
+        return [to_json(v) for v in data]
+    return data
+
+
+def to_cases(data, metadata):
+    """Parse a YAML list of test cases, dropping the bulky metadata."""
+    cases = safe_yaml.load(str(data)) or []
+    if not metadata:
+        for case in cases:
+            case.pop("metadata", None)
+    return to_json(cases)
+
+
+def handle(proxy, options, config):
+    version = config["version"]
+    # Only the hostname: the uri carries the username and the token, which
+    # have no reason to be handed over to an LLM.
+    instance = uri_hostname(options.uri)
+
+    # Imported here: the mcp module is an optional dependency, every other
+    # lavacli command works without it.
+    try:
+        from mcp.server.fastmcp.exceptions import ToolError
+        from mcp.types import ToolAnnotations
+
+        mcp, run_args = create_server(options, instance)
+    except ImportError as exc:
+        # Report the real import error: the module is sometimes installed but
+        # in a version this command cannot drive.
+        print(
+            f"Unable to start the MCP server: {exc}\n"
+            "The 'mcp' python module, version 1.x, is required by 'lavacli mcp'.\n"
+            "Install it with: pip install lavacli[mcp]",
+            file=sys.stderr,
+        )
+        return 1
+
+    # Annotations tell the client what a tool does before it runs it, so that
+    # it can ask the user about the few tools changing the instance and leave
+    # the others alone.
+    READ_ONLY = ToolAnnotations(
+        readOnlyHint=True, destructiveHint=False, idempotentHint=True
+    )
+    WRITE = ToolAnnotations(readOnlyHint=False, destructiveHint=True)
+
+    # The XML-RPC proxy is not reentrant while the server answers requests
+    # from several threads.
+    lock = threading.Lock()
+
+    def rpc(method, *args):
+        """Call an XML-RPC method and return a JSON serializable answer."""
+        try:
+            with lock:
+                return to_json(method(*args))
+        except xmlrpc.client.Error as exc:
+            raise ToolError(exc2str(exc, options.uri)) from exc
+
+    ########
+    # Jobs #
+    ########
+    @mcp.tool(annotations=READ_ONLY)
+    def jobs_list(
+        state: str | None = None,
+        health: str | None = None,
+        start: int = 0,
+        limit: int = 25,
+        since: int = 0,
+        verbose: bool = False,
+    ) -> list:
+        """List the test jobs of the instance, most recent first.
+
+        Args:
+            state: Keep only jobs in this state — one of: SUBMITTED,
+                   SCHEDULING, SCHEDULED, RUNNING, CANCELING, FINISHED
+            health: Keep only jobs with this health — one of: UNKNOWN,
+                    COMPLETE, INCOMPLETE, CANCELED
+            start: Skip the N first jobs (default: 0)
+            limit: Return at most N jobs (default: 25)
+            since: Keep only jobs that finished in the last N minutes
+                   (default: 0, no filter)
+            verbose: Add the error_type and error_msg of failing jobs
+                     (default: False)
+
+        Returns:
+            One entry per job with its id, description, submitter, device-type,
+            device, health-check flag, state and health.
+        """
+        if state is not None and state not in JOB_STATES:
+            raise ToolError(f"invalid state '{state}': expected one of {JOB_STATES}")
+        if health is not None and health not in JOB_HEALTHS:
+            raise ToolError(f"invalid health '{health}': expected one of {JOB_HEALTHS}")
+        return rpc(
+            proxy.scheduler.jobs.list, state, health, start, limit, since, verbose
+        )
+
+    @mcp.tool(annotations=READ_ONLY)
+    def job_show(job_id: str) -> dict:
+        """Show the details of one test job.
+
+        Args:
+            job_id: Job id, e.g. '1234' or '1234.0' for a multinode sub-job
+
+        Returns:
+            The job id, description, submitter, device-type, device, state,
+            health, timings and, when it failed, its failure comment and
+            error type.
+        """
+        return rpc(proxy.scheduler.jobs.show, job_id)
+
+    @mcp.tool(annotations=READ_ONLY)
+    def job_definition(job_id: str) -> str:
+        """Return the yaml definition submitted for one test job.
+
+        This is what the job was asked to do: the images deployed, the boot
+        method and the test suites.
+
+        Args:
+            job_id: Job id, e.g. '1234'
+        """
+        return str(rpc(proxy.scheduler.jobs.definition, job_id))
+
+    @mcp.tool(annotations=READ_ONLY)
+    def job_logs(job_id: str, start: int = 0, limit: int = 100) -> dict:
+        """Return the logs of one test job.
+
+        Use it to find out what actually happened on the board: the serial
+        output, the commands LAVA sent and the errors it hit.
+
+        Args:
+            job_id: Job id, e.g. '1234'
+            start: First log line to return (default: 0)
+            limit: How many lines to return (default: 100). Jobs log tens of
+                   thousands of lines, page through them with start.
+
+        Returns:
+            'finished' tells whether the job is over (when False, more lines
+            will show up later), 'start' and 'count' locate the returned
+            lines, and each entry of 'logs' has 'dt' (timestamp), 'lvl' (one
+            of exception, error, warning, info, debug, target, input,
+            feedback, results) and 'msg'. 'target' is the board output. 'input'
+            is the content written to the board serial by LAVA.
+        """
+        finished, data = rpc(
+            proxy.scheduler.jobs.logs, job_id, start, start + limit if limit else None
+        )
+        logs = safe_yaml.load(str(data)) or []
+        return {
+            "finished": finished,
+            "start": start,
+            "count": len(logs),
+            "logs": to_json(logs),
+        }
+
+    @mcp.tool(annotations=READ_ONLY)
+    def jobs_queue(device_types: list[str] | None = None, limit: int = 25) -> list:
+        """List the jobs waiting for a device to become available.
+
+        Args:
+            device_types: Only queue the jobs requesting these device-types
+                          (default: every device-type)
+            limit: Return at most N jobs (default: 25)
+        """
+        return rpc(proxy.scheduler.jobs.queue, device_types or None, 0, limit)
+
+    @mcp.tool(annotations=WRITE)
+    def job_submit(definition: str) -> dict:
+        """Submit a new test job to the instance.
+
+        The job is queued: the scheduler runs it once a device of the
+        requested device-type is free. Follow it with job_show and job_logs.
+
+        Writing a definition from scratch rarely works: start from the
+        job_definition of a job that ran on the same device-type, or read the
+        documentation of the job definition format first.
+
+        Args:
+            definition: The yaml job definition
+
+        Returns:
+            'job_ids', the ids of the jobs that were created: one, or one per
+            role for a multinode definition.
+        """
+        job_ids = rpc(proxy.scheduler.jobs.submit, definition)
+        if not isinstance(job_ids, list):
+            job_ids = [job_ids]
+        return {"job_ids": [str(job_id) for job_id in job_ids]}
+
+    @mcp.tool(annotations=WRITE)
+    def job_cancel(job_id: str) -> str:
+        """Cancel one test job.
+
+        The job moves to the CANCELING state, then ends up FINISHED with the
+        CANCELED health. A job that already finished cannot be canceled.
+
+        Args:
+            job_id: Job id, e.g. '1234' or '1234.0' for a multinode sub-job
+        """
+        rpc(proxy.scheduler.jobs.cancel, job_id)
+        return f"job {job_id} canceled"
+
+    ###########
+    # Results #
+    ###########
+    @mcp.tool(annotations=READ_ONLY)
+    def job_suites(job_id: str) -> list:
+        """List the test suites of one finished test job.
+
+        A job stores its results as test cases grouped in test suites. LAVA
+        adds a 'lava' suite holding the result of every action it ran, next
+        to one suite per test definition of the job.
+
+        Args:
+            job_id: Job id, e.g. '1234'
+
+        Returns:
+            One entry per suite with its 'name', its database 'id' and the
+            'job' it belongs to. Feed a name to job_results.
+        """
+        suites = rpc(proxy.results.get_testjob_suites_list_yaml, job_id)
+        return to_json(safe_yaml.load(str(suites)) or [])
+
+    @mcp.tool(annotations=READ_ONLY)
+    def job_results(
+        job_id: str,
+        suite: str | None = None,
+        case: str | None = None,
+        start: int = 0,
+        limit: int = 100,
+        metadata: bool = False,
+    ) -> dict:
+        """List the test case results of one test job.
+
+        Narrow it down the way the 'lavacli results' command does: the whole
+        job, one of its suites, or a single test case.
+
+        Args:
+            job_id: Job id, e.g. '1234'
+            suite: Keep only this suite, as named by job_suites, e.g. 'lava'
+                   (default: every suite of the job)
+            case: Keep only this test case, as named by a previous call.
+                  Requires 'suite'.
+            start: Skip the N first test cases (default: 0)
+            limit: Return at most N test cases (default: 100)
+            metadata: Keep the per-case metadata, which is bulky but holds
+                      the details of a failure. Turn it on once narrowed
+                      down to the failing case (default: False)
+
+        Returns:
+            'start' and 'count' locate the returned cases and 'total' counts
+            the cases of the whole job, or is null when 'suite' asked the
+            server for a single page: there, keep paging while 'count'
+            equals 'limit'. Each entry of 'results' has its 'name', 'suite',
+            'result' (pass, fail, skip or unknown), 'measurement' and 'unit'
+            when the test recorded one, 'url' and the log lines it came from.
+        """
+        if case is not None:
+            if suite is None:
+                raise ToolError("'suite' is required to name a 'case'")
+            data = rpc(proxy.results.get_testcase_results_yaml, job_id, suite, case)
+            cases = to_cases(data, metadata)
+            return {
+                "start": 0,
+                "count": len(cases),
+                "total": len(cases),
+                "results": cases,
+            }
+
+        if suite is not None:
+            # The server pages this one, so the total is not known.
+            data = rpc(
+                proxy.results.get_testsuite_results_yaml, job_id, suite, limit, start
+            )
+            cases = to_cases(data, metadata)
+            return {
+                "start": start,
+                "count": len(cases),
+                "total": None,
+                "results": cases,
+            }
+
+        # The whole job comes as one answer: page through it here.
+        data = rpc(proxy.results.get_testjob_results_yaml, job_id)
+        cases = to_cases(data, metadata)
+        page = cases[start : start + limit] if limit else cases[start:]
+        return {
+            "start": start,
+            "count": len(page),
+            "total": len(cases),
+            "results": page,
+        }
+
+    @mcp.tool(annotations=READ_ONLY)
+    def job_metadata(job_id: str) -> dict:
+        """Return the metadata of one test job.
+
+        Mixes what the job definition declared with what LAVA recorded while
+        running it: the git revisions of the test definitions, the boot
+        commands, the images deployed.
+
+        Args:
+            job_id: Job id, e.g. '1234'
+        """
+        return rpc(proxy.results.get_testjob_metadata, job_id)
+
+    ################
+    # Device types #
+    ################
+    @mcp.tool(annotations=READ_ONLY)
+    def device_types_list(all_device_types: bool = False) -> list:
+        """List the device-types of the instance.
+
+        A device-type is a model of board. Jobs request a device-type, the
+        scheduler then picks one of its devices.
+
+        Args:
+            all_device_types: Include the device-types without any device
+                              (default: False)
+
+        Returns:
+            One entry per device-type with its name and the number of devices
+            that are installed, idle and busy.
+        """
+        return rpc(proxy.scheduler.device_types.list, all_device_types)
+
+    @mcp.tool(annotations=READ_ONLY)
+    def device_type_show(name: str) -> dict:
+        """Show the details of one device-type.
+
+        Args:
+            name: Device-type name, e.g. 'qemu'
+
+        Returns:
+            The name, description, aliases, health-check settings and the
+            number of devices of this device-type.
+        """
+        return rpc(proxy.scheduler.device_types.show, name)
+
+    @mcp.tool(annotations=READ_ONLY)
+    def device_type_devices(name: str, health: str | None = None) -> list:
+        """List the devices of one device-type.
+
+        Args:
+            name: Device-type name, e.g. 'qemu'
+            health: Keep only the devices with this health — one of: UNKNOWN,
+                    MAINTENANCE, GOOD, BAD, LOOPING, RETIRED
+        """
+        return rpc(proxy.scheduler.device_types.devices, name, health)
+
+    @mcp.tool(annotations=READ_ONLY)
+    def device_type_template(name: str) -> str:
+        """Return the jinja2 template of one device-type.
+
+        The template is the configuration shared by every device of the
+        device-type: the boot and deploy methods it supports, its timeouts
+        and its default bootloader settings. Each device extends it with its
+        own device dictionary, so read both to know how a device is really
+        configured.
+
+        A device-type template is generic to every devices of this type while
+        the device dictionary is board specific.
+
+        Args:
+            name: Device-type name, e.g. 'qemu'
+        """
+        return str(rpc(proxy.scheduler.device_types.get_template, name))
+
+    @mcp.tool(annotations=WRITE)
+    def device_type_template_set(name: str, template: str) -> str:
+        """Replace the jinja2 template of one device-type.
+
+        The template is picked up by every job started from then on, on every
+        device of the device-type at once: read the current one with
+        device_type_template and keep everything that is not being changed.
+
+        Args:
+            name: Device-type name, e.g. 'qemu'
+            template: The whole jinja2 template, not a patch of it
+        """
+        rpc(proxy.scheduler.device_types.set_template, name, template)
+        return f"template of device-type '{name}' updated"
+
+    @mcp.tool(annotations=READ_ONLY)
+    def device_type_health_check(name: str) -> str:
+        """Return the health-check job definition of one device-type.
+
+        The health-check is the job LAVA submits by itself, on a schedule, to
+        tell whether the devices of this device-type still work. A device
+        failing it goes to the BAD health and stops taking jobs.
+
+        Not every device-type has one: the call fails when there is none.
+
+        Args:
+            name: Device-type name, e.g. 'qemu'
+        """
+        return str(rpc(proxy.scheduler.device_types.get_health_check, name))
+
+    ###########
+    # Devices #
+    ###########
+    @mcp.tool(annotations=READ_ONLY)
+    def devices_list(all_devices: bool = False) -> list:
+        """List the devices of the instance.
+
+        A device is one board, attached to a worker and running the jobs
+        submitted for its device-type.
+
+        Args:
+            all_devices: Include the retired devices (default: False)
+
+        Returns:
+            One entry per device with its hostname, device-type, state,
+            health and current job.
+        """
+        return rpc(proxy.scheduler.devices.list, all_devices)
+
+    @mcp.tool(annotations=READ_ONLY)
+    def device_show(name: str) -> dict:
+        """Show the details of one device.
+
+        Args:
+            name: Device hostname, e.g. 'qemu-01'
+
+        Returns:
+            The hostname, device-type, state, health, description, worker,
+            tags, current job and whether a device dictionary is set.
+        """
+        return rpc(proxy.scheduler.devices.show, name)
+
+    @mcp.tool(annotations=READ_ONLY)
+    def device_dictionary(name: str, render: bool = True) -> str:
+        """Return the device dictionary of one device.
+
+        The dictionary holds the per-device configuration the dispatcher
+        needs: the power commands, the serial connection and the bootloader
+        settings.
+
+        Args:
+            name: Device hostname, e.g. 'qemu-01'
+            render: Render the jinja2 template into the final yaml
+                    configuration, instead of returning the template
+                    (default: True)
+        """
+        return str(rpc(proxy.scheduler.devices.get_dictionary, name, render, None))
+
+    @mcp.tool(annotations=WRITE)
+    def device_dictionary_set(name: str, config: str) -> str:
+        """Replace the device dictionary of one device.
+
+        The dictionary is picked up by every job started on that device from
+        then on: read the current one with device_dictionary(render=False),
+        which returns the jinja2 source this tool expects back, and keep
+        everything that is not being changed.
+
+        Args:
+            name: Device hostname, e.g. 'qemu-01'
+            config: The whole jinja2 dictionary, not a patch of it. It extends
+                    the template of the device-type, so it usually starts with
+                    '{% extends "qemu.jinja2" %}'.
+        """
+        if not rpc(proxy.scheduler.devices.set_dictionary, name, config):
+            raise ToolError(f"unable to set the dictionary of device '{name}'")
+        return f"dictionary of device '{name}' updated"
+
+    ###########
+    # Workers #
+    ###########
+    @mcp.tool(annotations=READ_ONLY)
+    def workers_list(all_workers: bool = False) -> list:
+        """List the workers of the instance.
+
+        A worker is a machine running lava-dispatcher: it drives the devices
+        attached to it and runs their jobs.
+
+        Args:
+            all_workers: Include the retired workers (default: False).
+                         Ignored by servers older than 2023.3.
+        """
+        if version >= (2023, 3):
+            return rpc(proxy.scheduler.workers.list, all_workers)
+        return rpc(proxy.scheduler.workers.list)
+
+    @mcp.tool(annotations=READ_ONLY)
+    def worker_show(name: str) -> dict:
+        """Show the details of one worker.
+
+        Args:
+            name: Worker hostname, e.g. 'worker-01'
+
+        Returns:
+            The hostname, description, state, health, the devices attached to
+            it and the last time it pinged the server.
+        """
+        return rpc(proxy.scheduler.workers.show, name)
+
+    #################
+    # Documentation #
+    #################
+    # The documentation of the release the instance runs, when that release
+    # was tagged, otherwise the development branch.
+    doc_ref = docs.ref_for_version(version)
+
+    @mcp.tool(annotations=READ_ONLY)
+    def documentation_list() -> dict[str, str]:
+        """List the pages of the official LAVA documentation.
+
+        The pages are the ones of the LAVA version this instance runs.
+
+        Returns:
+            A mapping of page name -> page title. Page names are the argument
+            expected by documentation_fetch, e.g. 'admin/first-steps'.
+        """
+        try:
+            return docs.pages(doc_ref)
+        except (OSError, ValueError) as exc:
+            raise ToolError(f"unable to list the documentation: {exc}") from exc
+
+    @mcp.tool(annotations=READ_ONLY)
+    def documentation_fetch(page: str) -> str:
+        """Download one page of the official LAVA documentation, as markdown.
+
+        Covers the job definition format, the test definitions, the device
+        dictionaries, the scheduler and the administration of an instance.
+
+        Args:
+            page: Page name from documentation_list, e.g.
+                  'user/basic-tutorials/job-definition'
+        """
+        try:
+            return docs.fetch(page, doc_ref)
+        except (OSError, ValueError) as exc:
+            raise ToolError(str(exc)) from exc
+
+    # Could be removed once
+    # https://github.com/modelcontextprotocol/python-sdk/issues/2663 is merged
+    signal.signal(signal.SIGINT, lambda *_: os._exit(0))
+    mcp.run(options.transport, **run_args)
+    return 0

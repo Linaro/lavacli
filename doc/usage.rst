@@ -137,6 +137,43 @@ LAVA lab can be managed by:
     lavacli lab apply <config>
     lavacli lab import <config>
 
+MCP
+===
+
+Start an MCP server for the selected LAVA instance. You can then connect your
+LLM to LAVA via this MCP server:
+
+.. code-block:: shell
+
+    lavacli mcp
+    lavacli mcp --transport streamable-http [--host <address>] [--port <port>]
+
+The instance is the one selected by **--identity** or **--uri**, reached over
+the same XML-RPC calls as every other lavacli command.
+
+The server provides tools to list and show jobs, device-types, devices and
+workers, to read a job definition, its logs and a device dictionary, to browse
+the results of a job (its suites, test cases and metadata), and to read
+the official LAVA documentation. The documentation is read from the markdown
+sources of the lava repository, at the tag of the release the instance runs
+when there is one, falling back to the development branch.
+
+A few tools change the instance: submitting and canceling a job, setting a
+device-type template or a device dictionary. They are advertised as
+such in their MCP annotations, so that the client can ask for a confirmation
+before running them, while the other tools are flagged read-only. The tools act
+with the permissions of the token used by **--identity** or **--uri**: give the
+server a token without the matching permissions to keep it read-only.
+
+This command requires the ``mcp`` python module, which is not installed by
+default:
+
+.. code-block:: shell
+
+    pip install lavacli[mcp]
+
+Only the FastMCP 1.x series is supported.
+
 Results
 =======
 

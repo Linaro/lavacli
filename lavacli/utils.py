@@ -23,7 +23,18 @@ from urllib.parse import urlparse
 
 from ruamel.yaml import YAML
 
+JOB_HEALTHS = ["UNKNOWN", "COMPLETE", "INCOMPLETE", "CANCELED"]
+JOB_STATES = [
+    "SUBMITTED",
+    "SCHEDULING",
+    "SCHEDULED",
+    "RUNNING",
+    "CANCELING",
+    "FINISHED",
+]
+
 VERSION_LATEST = (3000, 1)
+
 
 # yaml objects
 

@@ -1,0 +1,616 @@
+# vim: set ts=4
+
+# Copyright 2026 Rémi Duraffort
+# This file is part of lavacli.
+#
+# lavacli is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# lavacli is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with lavacli.  If not, see <http://www.gnu.org/licenses/>
+
+# pylint: disable=import-outside-toplevel
+
+import asyncio
+import json
+import sys
+import xmlrpc.client
+
+import pytest
+
+from lavacli import docs, main
+from lavacli.commands import mcp as mcp_command
+
+TOOLS = [
+    "device_dictionary",
+    "device_dictionary_set",
+    "device_show",
+    "device_type_devices",
+    "device_type_health_check",
+    "device_type_show",
+    "device_type_template",
+    "device_type_template_set",
+    "device_types_list",
+    "devices_list",
+    "documentation_fetch",
+    "documentation_list",
+    "job_cancel",
+    "job_definition",
+    "job_logs",
+    "job_metadata",
+    "job_results",
+    "job_show",
+    "job_submit",
+    "job_suites",
+    "jobs_list",
+    "jobs_queue",
+    "worker_show",
+    "workers_list",
+]
+
+
+def server_class():
+    """Return the FastMCP class, skipping the test without the mcp module."""
+    pytest.importorskip("mcp.server.fastmcp")
+    from mcp.server.fastmcp import FastMCP
+
+    return FastMCP
+
+
+def tool_error():
+    from mcp.server.fastmcp.exceptions import ToolError
+
+    return ToolError
+
+
+@pytest.fixture
+def server(setup, monkeypatch):
+    """Start 'lavacli mcp', catch the server instead of serving requests."""
+    cls = server_class()
+    started = {}
+
+    def fake_run(self, transport="stdio", **kwargs):
+        started["server"] = self
+        started["transport"] = transport
+        started["kwargs"] = kwargs
+
+    monkeypatch.setattr(cls, "run", fake_run)
+
+    def start(data, argv=None):
+        monkeypatch.setattr(sys, "argv", argv or ["lavacli", "mcp"])
+        monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", data)
+        assert main() == 0  # nosec
+        return started
+
+    return start
+
+
+def call(server, tool, /, **arguments):
+    """Call one tool and return the text it answered, error included."""
+    try:
+        result = asyncio.run(server.call_tool(tool, arguments))
+    except tool_error() as exc:
+        return str(exc)
+    # mcp 1.x returns the content blocks (possibly with the structured
+    # output), mcp 2.x a CallToolResult.
+    content = getattr(result, "content", result)
+    if isinstance(content, tuple):
+        content = content[0]
+    return "".join(block.text for block in content if block.type == "text")
+
+
+def version(value="2025.01"):
+    return {"request": "system.version", "args": (), "ret": value}
+
+
+def test_mcp_tools(server):
+    started = server([version()])
+    tools = asyncio.run(started["server"].list_tools())
+    assert sorted(tool.name for tool in tools) == TOOLS  # nosec
+    assert started["transport"] == "stdio"  # nosec
+    assert started["kwargs"] == {}  # nosec
+
+
+def test_mcp_streamable_http(server):
+    started = server(
+        [version()],
+        ["lavacli", "mcp", "--transport", "streamable-http", "--port", "8080"],
+    )
+    assert started["transport"] == "streamable-http"  # nosec
+    # FastMCP takes the transport options in the constructor.
+    assert started["server"].settings.host == "127.0.0.1"  # nosec
+    assert started["server"].settings.port == 8080  # nosec
+    assert started["server"].settings.streamable_http_path == "/"  # nosec
+
+
+def test_mcp_devices_list(server):
+    devices = [
+        {
+            "hostname": "qemu-01",
+            "type": "qemu",
+            "state": "Idle",
+            "health": "Good",
+            "current_job": None,
+        }
+    ]
+    started = server(
+        [
+            version(),
+            {"request": "scheduler.devices.list", "args": (False,), "ret": devices},
+            {"request": "scheduler.devices.list", "args": (True,), "ret": devices},
+        ]
+    )
+    assert json.loads(call(started["server"], "devices_list")) == devices[0]  # nosec
+    call(started["server"], "devices_list", all_devices=True)
+
+
+def test_mcp_job_show(server):
+    started = server(
+        [
+            version(),
+            {
+                "request": "scheduler.jobs.show",
+                "args": ("1234",),
+                "ret": {
+                    "id": 1234,
+                    "state": "Finished",
+                    "health": "Complete",
+                    "submit_time": xmlrpc.client.DateTime("20260101T10:00:00"),
+                },
+            },
+        ]
+    )
+    job = json.loads(call(started["server"], "job_show", job_id="1234"))
+    # The XML-RPC dates are not JSON serializable.
+    assert job["submit_time"] == "20260101T10:00:00"  # nosec
+
+
+def test_mcp_jobs_list_invalid_state(server):
+    started = server([version()])
+    assert "invalid state 'BOGUS'" in call(  # nosec
+        started["server"], "jobs_list", state="BOGUS"
+    )
+
+
+def test_mcp_job_logs(server):
+    logs = '- {"dt": "2026-01-01T10:00:00", "lvl": "target", "msg": "booting"}\n'
+    started = server(
+        [
+            version(),
+            {
+                "request": "scheduler.jobs.logs",
+                "args": ("1234", 0, 100),
+                "ret": [False, xmlrpc.client.Binary(logs.encode("utf-8"))],
+            },
+        ]
+    )
+    answer = json.loads(call(started["server"], "job_logs", job_id="1234"))
+    assert answer["finished"] is False  # nosec
+    assert answer["count"] == 1  # nosec
+    assert answer["logs"][0]["msg"] == "booting"  # nosec
+
+
+def test_mcp_workers_list_before_2023_03(server):
+    started = server(
+        [
+            version("2023.02"),
+            {"request": "scheduler.workers.list", "args": (), "ret": ["worker-01"]},
+        ]
+    )
+    assert "worker-01" in call(started["server"], "workers_list")  # nosec
+
+
+def test_mcp_workers_list(server):
+    started = server(
+        [
+            version("2023.03"),
+            {
+                "request": "scheduler.workers.list",
+                "args": (False,),
+                "ret": ["worker-01"],
+            },
+        ]
+    )
+    assert "worker-01" in call(started["server"], "workers_list")  # nosec
+
+
+def test_mcp_fault(server):
+    started = server(
+        [
+            version(),
+            {
+                "request": "scheduler.workers.show",
+                "args": ("nope",),
+                "ret": {"fault_code": 404},
+            },
+        ]
+    )
+    # The XML-RPC error is reported to the client, not swallowed.
+    assert "fault string" in call(
+        started["server"], "worker_show", name="nope"
+    )  # nosec
+
+
+def test_mcp_documentation(server, monkeypatch):
+    refs = []
+
+    def pages(ref):
+        refs.append(ref)
+        return {"index": "Welcome to LAVA"}
+
+    monkeypatch.setattr(docs, "pages", pages)
+    monkeypatch.setattr(docs, "fetch", lambda page, ref: f"# {page}@{ref}\n")
+    started = server([version("2026.07")])
+
+    assert "Welcome to LAVA" in call(started["server"], "documentation_list")  # nosec
+    # The documentation follows the release the instance runs.
+    assert refs == ["2026.07"]  # nosec
+    assert (
+        call(started["server"], "documentation_fetch", page="index")
+        == "# index@2026.07\n"
+    )  # nosec
+
+
+def test_mcp_documentation_error(server, monkeypatch):
+    def fetch(page, ref):
+        raise ValueError(f"no such documentation page: '{page}'")
+
+    monkeypatch.setattr(docs, "fetch", fetch)
+    started = server([version()])
+    assert "no such documentation page" in call(  # nosec
+        started["server"], "documentation_fetch", page="nope"
+    )
+
+
+def test_mcp_without_the_mcp_module(setup, monkeypatch, capsys):
+    def create_server(options, instance):
+        raise ImportError("No module named 'mcp'")
+
+    monkeypatch.setattr(mcp_command, "create_server", create_server)
+    monkeypatch.setattr(sys, "argv", ["lavacli", "mcp"])
+    monkeypatch.setattr(xmlrpc.client.ServerProxy, "data", [version()])
+
+    assert main() == 1  # nosec
+    assert "pip install lavacli[mcp]" in capsys.readouterr()[1]  # nosec
+
+
+CASES = """
+- {name: http-download, suite: lava, result: pass, measurement: '2.5', unit: seconds,
+   metadata: {case: http-download, definition: lava, level: '1.2'}}
+- {name: smoke-tests, suite: 0_smoke-tests, result: fail, measurement: '', unit: '',
+   metadata: {case: smoke-tests, definition: 0_smoke-tests}}
+"""
+
+ONE_CASE = """
+- {name: http-download, suite: lava, result: pass, measurement: '2.5', unit: seconds,
+   metadata: {case: http-download, definition: lava, level: '1.2'}}
+"""
+
+
+def test_mcp_job_suites(server):
+    suites = "- {name: lava, job: '1234', id: '1'}\n"
+    started = server(
+        [
+            version(),
+            {
+                "request": "results.get_testjob_suites_list_yaml",
+                "args": ("1234",),
+                "ret": suites,
+            },
+        ]
+    )
+    answer = json.loads(call(started["server"], "job_suites", job_id="1234"))
+    assert answer["name"] == "lava"  # nosec
+
+
+def test_mcp_job_results(server):
+    started = server(
+        [
+            version(),
+            {
+                "request": "results.get_testjob_results_yaml",
+                "args": ("1234",),
+                "ret": CASES,
+            },
+        ]
+    )
+    answer = json.loads(call(started["server"], "job_results", job_id="1234"))
+    assert answer["total"] == 2  # nosec
+    assert answer["count"] == 2  # nosec
+    assert answer["results"][0]["name"] == "http-download"  # nosec
+    assert answer["results"][0]["result"] == "pass"  # nosec
+    # The bulky metadata is dropped unless it is asked for.
+    assert "metadata" not in answer["results"][0]  # nosec
+
+
+def test_mcp_job_results_paging(server):
+    started = server(
+        [
+            version(),
+            {
+                "request": "results.get_testjob_results_yaml",
+                "args": ("1234",),
+                "ret": CASES,
+            },
+        ]
+    )
+    answer = json.loads(
+        call(started["server"], "job_results", job_id="1234", start=1, limit=1)
+    )
+    assert answer["total"] == 2  # nosec
+    assert answer["start"] == 1  # nosec
+    assert [case["name"] for case in answer["results"]] == ["smoke-tests"]  # nosec
+
+
+def test_mcp_job_results_one_suite(server):
+    started = server(
+        [
+            version(),
+            {
+                "request": "results.get_testsuite_results_yaml",
+                # The server does the paging: limit then offset.
+                "args": ("1234", "lava", 100, 0),
+                "ret": CASES,
+            },
+        ]
+    )
+    answer = json.loads(
+        call(started["server"], "job_results", job_id="1234", suite="lava")
+    )
+    assert answer["count"] == 2  # nosec
+    # The server only returned a page: the total is unknown.
+    assert answer["total"] is None  # nosec
+    assert answer["results"][1]["suite"] == "0_smoke-tests"  # nosec
+
+
+def test_mcp_job_results_one_case(server):
+    started = server(
+        [
+            version(),
+            {
+                "request": "results.get_testcase_results_yaml",
+                "args": ("1234", "lava", "http-download"),
+                "ret": ONE_CASE,
+            },
+        ]
+    )
+    answer = json.loads(
+        call(
+            started["server"],
+            "job_results",
+            job_id="1234",
+            suite="lava",
+            case="http-download",
+            metadata=True,
+        )
+    )
+    assert answer["count"] == 1  # nosec
+    # The metadata is where a failure is explained.
+    assert answer["results"][0]["metadata"]["level"] == "1.2"  # nosec
+
+
+def test_mcp_job_results_case_without_suite(server):
+    started = server([version()])
+    assert "'suite' is required" in call(  # nosec
+        started["server"], "job_results", job_id="1234", case="http-download"
+    )
+
+
+def test_mcp_job_metadata(server):
+    started = server(
+        [
+            version(),
+            {
+                "request": "results.get_testjob_metadata",
+                "args": ("1234",),
+                "ret": {"source": "https://gitlab.com/lava/functional-tests.git"},
+            },
+        ]
+    )
+    answer = json.loads(call(started["server"], "job_metadata", job_id="1234"))
+    assert answer["source"].endswith("functional-tests.git")  # nosec
+
+
+def test_mcp_instructions_hide_the_token(server):
+    started = server(
+        [version()],
+        [
+            "lavacli",
+            "--uri",
+            "https://someone:s3cr3t-token@lava.example.com/RPC2",
+            "mcp",
+        ],
+    )
+    instructions = started["server"].instructions
+    # The uri carries the credentials, only the hostname may reach the LLM.
+    assert "lava.example.com" in instructions  # nosec
+    assert "s3cr3t-token" not in instructions  # nosec
+    assert "someone" not in instructions  # nosec
+
+
+def test_mcp_device_type_template(server):
+    template = "{% extends 'base-uboot.jinja2' %}\n"
+    started = server(
+        [
+            version(),
+            {
+                "request": "scheduler.device_types.get_template",
+                "args": ("qemu",),
+                "ret": xmlrpc.client.Binary(template.encode("utf-8")),
+            },
+        ]
+    )
+    assert (
+        call(started["server"], "device_type_template", name="qemu") == template
+    )  # nosec
+
+
+def test_mcp_device_type_health_check(server):
+    health_check = "job_name: qemu health check\n"
+    started = server(
+        [
+            version(),
+            {
+                "request": "scheduler.device_types.get_health_check",
+                "args": ("qemu",),
+                "ret": xmlrpc.client.Binary(health_check.encode("utf-8")),
+            },
+        ]
+    )
+    assert (  # nosec
+        call(started["server"], "device_type_health_check", name="qemu") == health_check
+    )
+
+
+def test_mcp_device_type_without_health_check(server):
+    started = server(
+        [
+            version(),
+            {
+                "request": "scheduler.device_types.get_health_check",
+                "args": ("qemu",),
+                "ret": {"fault_code": 404},
+            },
+        ]
+    )
+    assert "fault string" in call(  # nosec
+        started["server"], "device_type_health_check", name="qemu"
+    )
+
+
+def test_mcp_job_submit(server):
+    started = server(
+        [
+            version(),
+            {
+                "request": "scheduler.jobs.submit",
+                "args": ("job: definition",),
+                "ret": 1234,
+            },
+        ]
+    )
+    answer = json.loads(
+        call(started["server"], "job_submit", definition="job: definition")
+    )
+    assert answer["job_ids"] == ["1234"]  # nosec
+
+
+def test_mcp_job_submit_multinode(server):
+    started = server(
+        [
+            version(),
+            {
+                "request": "scheduler.jobs.submit",
+                "args": ("job: definition",),
+                "ret": ["1234.0", "1234.1"],
+            },
+        ]
+    )
+    answer = json.loads(
+        call(started["server"], "job_submit", definition="job: definition")
+    )
+    assert answer["job_ids"] == ["1234.0", "1234.1"]  # nosec
+
+
+def test_mcp_job_cancel(server):
+    started = server(
+        [
+            version(),
+            {"request": "scheduler.jobs.cancel", "args": ("1234",), "ret": True},
+        ]
+    )
+    assert "job 1234 canceled" in call(  # nosec
+        started["server"], "job_cancel", job_id="1234"
+    )
+
+
+def test_mcp_job_cancel_error(server):
+    started = server(
+        [
+            version(),
+            {
+                "request": "scheduler.jobs.cancel",
+                "args": ("1234",),
+                "ret": {"fault_code": 403},
+            },
+        ]
+    )
+    assert "fault string" in call(  # nosec
+        started["server"], "job_cancel", job_id="1234"
+    )
+
+
+def test_mcp_device_type_template_set(server):
+    template = "{% extends 'base.jinja2' %}\n"
+    started = server(
+        [
+            version(),
+            {
+                "request": "scheduler.device_types.set_template",
+                "args": ("qemu", template),
+                "ret": True,
+            },
+        ]
+    )
+    assert "updated" in call(  # nosec
+        started["server"], "device_type_template_set", name="qemu", template=template
+    )
+
+
+def test_mcp_device_dictionary_set(server):
+    config = "{% extends 'qemu.jinja2' %}\n"
+    started = server(
+        [
+            version(),
+            {
+                "request": "scheduler.devices.set_dictionary",
+                "args": ("qemu-01", config),
+                "ret": True,
+            },
+        ]
+    )
+    assert "updated" in call(  # nosec
+        started["server"], "device_dictionary_set", name="qemu-01", config=config
+    )
+
+
+def test_mcp_device_dictionary_set_refused(server):
+    started = server(
+        [
+            version(),
+            {
+                "request": "scheduler.devices.set_dictionary",
+                "args": ("qemu-01", "broken"),
+                # The server answers False instead of raising.
+                "ret": False,
+            },
+        ]
+    )
+    assert "unable to set the dictionary" in call(  # nosec
+        started["server"], "device_dictionary_set", name="qemu-01", config="broken"
+    )
+
+
+WRITE_TOOLS = [
+    "device_dictionary_set",
+    "device_type_template_set",
+    "job_cancel",
+    "job_submit",
+]
+
+
+def test_mcp_tools_annotations(server):
+    """Only the tools changing the instance are flagged as such."""
+    started = server([version()])
+    tools = asyncio.run(started["server"].list_tools())
+    for tool in tools:
+        read_only = tool.name not in WRITE_TOOLS
+        assert tool.annotations.readOnlyHint is read_only  # nosec
+        assert tool.annotations.destructiveHint is not read_only  # nosec

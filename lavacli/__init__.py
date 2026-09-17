@@ -40,6 +40,7 @@ from .commands import (
     identities,
     jobs,
     lab,
+    mcp,
     results,
     system,
     tags,
@@ -198,6 +199,7 @@ def main():
         "identities": identities,
         "jobs": jobs,
         "lab": lab,
+        "mcp": mcp,
         "results": results,
         "system": system,
         "tags": tags,
@@ -211,7 +213,7 @@ def main():
     # the remote server.
     # 1/ Parse the common arguments
     parser_obj = common_parser()
-    (options, remaining) = parser_obj.parse_known_args()
+    options, remaining = parser_obj.parse_known_args()
 
     # Do we have to print the version number?
     if options.version:
