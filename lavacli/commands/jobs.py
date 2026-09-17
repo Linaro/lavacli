@@ -414,20 +414,21 @@ def handle_config(proxy, options, _):
         dest.mkdir(mode=0o755)
 
     # Save the files
-    with (dest / "definition.yaml").open("w") as f_out:
-        f_out.write(definition)
-    if device is not None:
-        with (dest / "device.yaml").open("w") as f_out:
-            f_out.write(device)
-    if dispatcher is not None:
-        with (dest / "dispatcher.yaml").open("w") as f_out:
-            f_out.write(dispatcher)
-    if env is not None:
-        with (dest / "env.yaml").open("w") as f_out:
-            f_out.write(env)
-    if env_dut is not None:
-        with (dest / "env.dut.yaml").open("w") as f_out:
-            f_out.write(env_dut)
+    # The server sends the files as bytes, so they are received as Binary.
+    # Any of them can be None when the job did not use the corresponding file.
+    for filename, data in [
+        ("definition.yaml", definition),
+        ("device.yaml", device),
+        ("dispatcher.yaml", dispatcher),
+        ("env.yaml", env),
+        ("env.dut.yaml", env_dut),
+    ]:
+        if isinstance(data, xmlrpc.client.Binary):
+            data = data.data.decode("utf-8")
+        if data is None:
+            continue
+        with (dest / filename).open("w", encoding="utf-8") as f_out:
+            f_out.write(data)
     return 0
 
 

@@ -110,22 +110,29 @@ def test_jobs_config(setup, monkeypatch, capsys, tmp_path):
             {
                 "request": "scheduler.jobs.configuration",
                 "args": ("1234",),
-                "ret": ["definition", "device", "dispatcher", "env", "env.dut"],
+                # The server sends the files as bytes: they are received as
+                # Binary. A file that the job did not use is None.
+                "ret": [
+                    xmlrpc.client.Binary("definition é".encode("utf-8")),
+                    xmlrpc.client.Binary(b"device"),
+                    xmlrpc.client.Binary(b"dispatcher"),
+                    xmlrpc.client.Binary(b"env"),
+                    None,
+                ],
             },
         ],
     )
     assert main() == 0  # nosec
     assert capsys.readouterr()[0] == ""  # nosec
-    with (tmp_path / "definition.yaml").open() as f_in:
-        assert f_in.read() == "definition"  # nosec
-    with (tmp_path / "device.yaml").open() as f_in:
+    with (tmp_path / "definition.yaml").open(encoding="utf-8") as f_in:
+        assert f_in.read() == "definition é"  # nosec
+    with (tmp_path / "device.yaml").open(encoding="utf-8") as f_in:
         assert f_in.read() == "device"  # nosec
-    with (tmp_path / "dispatcher.yaml").open() as f_in:
+    with (tmp_path / "dispatcher.yaml").open(encoding="utf-8") as f_in:
         assert f_in.read() == "dispatcher"  # nosec
-    with (tmp_path / "env.yaml").open() as f_in:
+    with (tmp_path / "env.yaml").open(encoding="utf-8") as f_in:
         assert f_in.read() == "env"  # nosec
-    with (tmp_path / "env.dut.yaml").open() as f_in:
-        assert f_in.read() == "env.dut"  # nosec
+    assert not (tmp_path / "env.dut.yaml").exists()  # nosec
 
 
 def test_jobs_definition(setup, monkeypatch, capsys):
