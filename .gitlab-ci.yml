@@ -34,27 +34,27 @@ stages:
 #########
 # Tests #
 #########
-test-debian-11:
-  extends: .test
-  image: debian:bullseye
 test-debian-12:
   extends: .test
   image: debian:bookworm
 test-debian-13:
   extends: .test
   image: debian:trixie
+test-debian-14:
+  extends: .test
+  image: debian:forky
 test-ubuntu-22.04:
   extends: .test
   image: ubuntu:22.04
 test-ubuntu-24.04:
   extends: .test
   image: ubuntu:24.04
-test-ubuntu-25.04:
+test-ubuntu-26.04:
   extends: .test
-  image: ubuntu:25.04
-test-ubuntu-25.10:
+  image: ubuntu:26.04
+test-ubuntu-26.10:
   extends: .test
-  image: ubuntu:25.10
+  image: ubuntu:26.10
 
 ###########
 # Analyze #
@@ -71,7 +71,7 @@ black:
 
 coverage:
   extends: .analyze
-  image: debian:bullseye
+  image: debian:trixie
   before_script:
   - apt-get update -qq
   - apt-get install --no-install-recommends -y make python3 python3-aiohttp python3-jinja2 python3-pytest python3-pytest-cov python3-requests python3-ruamel.yaml python3-zmq python3-voluptuous
