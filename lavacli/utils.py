@@ -64,6 +64,11 @@ def binary2str(value):
     return str(value)
 
 
+def uri_hostname(uri):
+    """Return the hostname of an uri, dropping the username, token and port."""
+    return urlparse(uri).hostname or ""
+
+
 def exc2str(exc, url):
     if isinstance(exc, xmlrpc.client.ProtocolError):
         msg = exc.errmsg

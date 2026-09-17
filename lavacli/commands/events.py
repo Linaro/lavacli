@@ -24,6 +24,7 @@ from urllib.parse import urlparse
 import aiohttp
 
 from lavacli.__about__ import __version__
+from lavacli.utils import uri_hostname
 
 
 def configure_parser(parser, version):
@@ -106,11 +107,7 @@ def _get_zmq_url(proxy, options, config):
     if config is None or config.get("events", {}).get("uri") is None:
         url = proxy.scheduler.get_publisher_event_socket()
         if "*" in url:
-            domain = urlparse(options.uri).netloc
-            if "@" in domain:
-                domain = domain.split("@")[1]
-            domain = domain.split(":")[0]
-            url = url.replace("*", domain)
+            url = url.replace("*", uri_hostname(options.uri))
     else:
         url = config["events"]["uri"]
 
@@ -178,7 +175,7 @@ def loop_zmq_events(proxy, options, config, func):
         msg = sock.recv_multipart()
         try:
             # Convert bytes to string using decode() instead of deprecated strtypes
-            (topic, _, dt, username, data) = (
+            topic, _, dt, username, data = (
                 m.decode("utf-8") if isinstance(m, bytes) else m for m in msg
             )
         except ValueError:
@@ -219,7 +216,7 @@ def loop_ws_events(proxy, options, config, func):
                                         data = json.loads(msg.data)
                                         if "error" in data:
                                             raise aiohttp.ClientError(data["error"])
-                                        (topic, _, dt, username, data) = data
+                                        topic, _, dt, username, data = data
                                     except ValueError:
                                         print(
                                             "Invalid message: %s" % msg,
