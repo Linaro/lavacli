@@ -152,6 +152,7 @@ def handle_whoami(proxy, _, __):
 
 def handle_certificate(proxy, _, __):
     print(proxy.system.get_master_certificate())
+    return 0
 
 
 def handle(proxy, options, config):
