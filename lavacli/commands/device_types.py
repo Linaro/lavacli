@@ -20,7 +20,7 @@ import argparse
 import json
 import sys
 
-from lavacli.utils import safe_yaml
+from lavacli.utils import binary2str, safe_yaml
 
 
 def configure_parser(parser, version):
@@ -356,7 +356,7 @@ def handle_hc(proxy, options, _):
         template = proxy.scheduler.device_types.set_health_check(options.name, "")
     elif options.sub_sub_sub_command == "get":
         template = proxy.scheduler.device_types.get_health_check(options.name)
-        print(str(template).rstrip("\n"))
+        print(binary2str(template).rstrip("\n"))
     else:
         hc = options.definition.read()
         proxy.scheduler.device_types.set_health_check(options.name, hc)
@@ -438,7 +438,7 @@ def handle_template(proxy, options, _):
         template = proxy.scheduler.device_types.set_template(options.name, "")
     elif options.sub_sub_sub_command == "get":
         template = proxy.scheduler.device_types.get_template(options.name)
-        print(str(template).rstrip("\n"))
+        print(binary2str(template).rstrip("\n"))
     else:
         template = options.template.read()
         proxy.scheduler.device_types.set_template(options.name, template)

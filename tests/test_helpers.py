@@ -16,7 +16,9 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
-from lavacli.utils import VERSION_LATEST, parse_version
+import xmlrpc.client
+
+from lavacli.utils import VERSION_LATEST, binary2str, parse_version
 
 
 def test_parse_version():
@@ -30,3 +32,13 @@ def test_parse_version():
 def test_parse_version_errors():
     assert parse_version(1) == VERSION_LATEST  # nosec
     assert parse_version("201812") == VERSION_LATEST  # nosec
+
+
+def test_binary2str():
+    # The server sends files as bytes: they are received as Binary, whose
+    # str() would decode them as latin-1.
+    data = "device — élan\n"
+    assert binary2str(xmlrpc.client.Binary(data.encode("utf-8"))) == data  # nosec
+    assert binary2str(data.encode("utf-8")) == data  # nosec
+    # Older servers sending a plain string are left untouched.
+    assert binary2str(data) == data  # nosec

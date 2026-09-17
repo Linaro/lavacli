@@ -29,6 +29,7 @@ from collections import defaultdict
 from urllib.parse import urlparse
 
 from lavacli.utils import (
+    binary2str,
     exc2str,
     fetch_jobs,
     fetch_jobs_concurrent,
@@ -576,7 +577,7 @@ def print_logs(logs, raw, filters):
 
 def _download_logs(proxy, version, job_id, start, end):
     (finished, data) = proxy.scheduler.jobs.logs(job_id, start, end)
-    logs = safe_yaml.load(str(data))
+    logs = safe_yaml.load(binary2str(data))
     return (finished, logs)
 
 

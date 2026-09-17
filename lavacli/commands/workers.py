@@ -21,7 +21,7 @@ import json
 import sys
 import time
 
-from lavacli.utils import safe_yaml
+from lavacli.utils import binary2str, safe_yaml
 
 
 def positive_integer(value):
@@ -226,7 +226,7 @@ def handle_config(proxy, options, _):
         config = proxy.scheduler.workers.set_config(options.name, "")
     elif options.sub_sub_sub_command == "get":
         config = proxy.scheduler.workers.get_config(options.name)
-        print(str(config).rstrip("\n"))
+        print(binary2str(config).rstrip("\n"))
     else:
         config = options.config.read()
         ret = proxy.scheduler.workers.set_config(options.name, config)
@@ -239,7 +239,7 @@ def handle_config(proxy, options, _):
 def handle_certificate(proxy, options, _):
     if options.sub_sub_sub_command == "get":
         env = proxy.scheduler.workers.get_certificate(options.name)
-        print(str(env).rstrip("\n"))
+        print(binary2str(env).rstrip("\n"))
     else:
         certificate = options.certificate.read()
         ret = proxy.scheduler.workers.set_certificate(options.name, certificate)
@@ -254,7 +254,7 @@ def handle_env(proxy, options, _):
         proxy.scheduler.workers.set_env(options.name, "")
     elif options.sub_sub_sub_command == "get":
         env = proxy.scheduler.workers.get_env(options.name)
-        print(str(env).rstrip("\n"))
+        print(binary2str(env).rstrip("\n"))
     else:
         env = options.env.read()
         ret = proxy.scheduler.workers.set_env(options.name, env)
@@ -269,7 +269,7 @@ def handle_env_dut(proxy, options, _):
         proxy.scheduler.workers.set_env_dut(options.name, "")
     elif options.sub_sub_sub_command == "get":
         env = proxy.scheduler.workers.get_env_dut(options.name)
-        print(str(env).rstrip("\n"))
+        print(binary2str(env).rstrip("\n"))
     else:
         env = options.env.read()
         ret = proxy.scheduler.workers.set_env_dut(options.name, env)

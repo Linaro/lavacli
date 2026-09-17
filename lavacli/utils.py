@@ -50,6 +50,20 @@ def parse_version(version):
     return (int(res["major"]), int(res["minor"]))
 
 
+def binary2str(value):
+    """
+    Decode a file sent by the server over XML-RPC.
+
+    The server sends files as bytes, so they are received as Binary. Decode the
+    payload as utf-8.
+    """
+    if isinstance(value, xmlrpc.client.Binary):
+        value = value.data
+    if isinstance(value, bytes):
+        return value.decode("utf-8")
+    return str(value)
+
+
 def exc2str(exc, url):
     if isinstance(exc, xmlrpc.client.ProtocolError):
         msg = exc.errmsg

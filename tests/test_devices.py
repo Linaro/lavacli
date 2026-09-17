@@ -154,12 +154,14 @@ def test_devices_dict_get(setup, monkeypatch, capsys):
             {
                 "request": "scheduler.devices.get_dictionary",
                 "args": ("qemu01", False, None),
-                "ret": "yaml_dict",
+                # The server sends the dictionary as bytes: it is received
+                # as Binary.
+                "ret": xmlrpc.client.Binary("yaml_dict é".encode("utf-8")),
             },
         ],
     )
     assert main() == 0  # nosec
-    assert capsys.readouterr()[0] == "yaml_dict\n"  # nosec
+    assert capsys.readouterr()[0] == "yaml_dict é\n"  # nosec
 
 
 def test_devices_dict_get_render_field(setup, monkeypatch, capsys):

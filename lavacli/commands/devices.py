@@ -25,7 +25,7 @@ import time
 
 import jinja2
 
-from lavacli.utils import safe_yaml
+from lavacli.utils import binary2str, safe_yaml
 
 
 def configure_parser(parser, version):
@@ -302,7 +302,7 @@ def handle_add(proxy, options, config):
 
 def handle_control(proxy, options, _):
     config = proxy.scheduler.devices.get_dictionary(options.name, True, None)
-    data = safe_yaml.load(str(config))
+    data = safe_yaml.load(binary2str(config))
 
     action = options.action
     keys = {"on": "power_on", "off": "power_off", "reset": "hard_reset"}
@@ -365,15 +365,17 @@ def handle_dict(proxy, options, _):
         proxy.scheduler.devices.set_dictionary(options.name, "")
         return 0
     elif options.sub_sub_sub_command == "get":
-        config = proxy.scheduler.devices.get_dictionary(
-            options.name, options.render, options.context
+        config = binary2str(
+            proxy.scheduler.devices.get_dictionary(
+                options.name, options.render, options.context
+            )
         )
         if not options.field:
-            print(str(config).rstrip("\n"))
+            print(config.rstrip("\n"))
             return 0
 
         if options.render:
-            value = safe_yaml.load(str(config))
+            value = safe_yaml.load(config)
             return _lookups(value, options.field.split("."))
         else:
             # Extract some variables

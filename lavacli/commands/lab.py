@@ -27,7 +27,7 @@ from typing import Any, Dict, List, Set
 from voluptuous import MultipleInvalid
 
 from lavacli import colors, schemas
-from lavacli.utils import rt_yaml, safe_yaml
+from lavacli.utils import binary2str, rt_yaml, safe_yaml
 
 
 def print_file_diff(src, dst):
@@ -823,7 +823,7 @@ def handle_apply(proxy, options, config):
                             )
 
             try:
-                hc = str(proxy.scheduler.device_types.get_health_check(dt.name))
+                hc = binary2str(proxy.scheduler.device_types.get_health_check(dt.name))
             except xmlrpc.client.Fault as exc:
                 if exc.faultCode != 404:
                     raise
@@ -838,7 +838,9 @@ def handle_apply(proxy, options, config):
 
             if not data["default_template"] or dt.get_template(base) is not None:
                 try:
-                    template = str(proxy.scheduler.device_types.get_template(dt.name))
+                    template = binary2str(
+                        proxy.scheduler.device_types.get_template(dt.name)
+                    )
                 except xmlrpc.client.Fault as exc:
                     if exc.faultCode != 404:
                         raise
@@ -902,7 +904,9 @@ def handle_apply(proxy, options, config):
 
             if not data["default_config"] or worker.get_config(base) is not None:
                 try:
-                    wconfig = str(proxy.scheduler.workers.get_config(worker.hostname))
+                    wconfig = binary2str(
+                        proxy.scheduler.workers.get_config(worker.hostname)
+                    )
                 except xmlrpc.client.Fault as exc:
                     if exc.faultCode != 404:
                         raise
@@ -917,7 +921,7 @@ def handle_apply(proxy, options, config):
 
             if not data["default_env"] or worker.get_env(base) is not None:
                 try:
-                    wenv = str(proxy.scheduler.workers.get_env(worker.hostname))
+                    wenv = binary2str(proxy.scheduler.workers.get_env(worker.hostname))
                 except xmlrpc.client.Fault as exc:
                     if exc.faultCode != 404:
                         raise
@@ -932,7 +936,9 @@ def handle_apply(proxy, options, config):
 
             if not data["default_env_dut"] or worker.get_env_dut(base) is not None:
                 try:
-                    wenv_dut = str(proxy.scheduler.workers.get_env_dut(worker.hostname))
+                    wenv_dut = binary2str(
+                        proxy.scheduler.workers.get_env_dut(worker.hostname)
+                    )
                 except xmlrpc.client.Fault as exc:
                     if exc.faultCode != 404:
                         raise
@@ -1039,7 +1045,9 @@ def handle_apply(proxy, options, config):
                             )
 
             try:
-                ddict = str(proxy.scheduler.devices.get_dictionary(device.hostname))
+                ddict = binary2str(
+                    proxy.scheduler.devices.get_dictionary(device.hostname)
+                )
             except xmlrpc.client.Fault as exc:
                 if exc.faultCode != 404:
                     raise
@@ -1137,7 +1145,7 @@ def handle_import(proxy, options, config):
             lab.device_types[dt] = DeviceType.new(**data)
 
             try:
-                hc = str(proxy.scheduler.device_types.get_health_check(dt))
+                hc = binary2str(proxy.scheduler.device_types.get_health_check(dt))
             except xmlrpc.client.Fault as exc:
                 if exc.faultCode != 404:
                     raise
@@ -1150,7 +1158,7 @@ def handle_import(proxy, options, config):
                 print(f"  {colors.green}  -> default template{colors.reset}")
             else:
                 try:
-                    template = str(proxy.scheduler.device_types.get_template(dt))
+                    template = binary2str(proxy.scheduler.device_types.get_template(dt))
                 except xmlrpc.client.Fault as exc:
                     if exc.faultCode != 404:
                         raise
@@ -1176,7 +1184,7 @@ def handle_import(proxy, options, config):
                 print(f"  {colors.green}  -> default config{colors.reset}")
             else:
                 try:
-                    wconfig = str(proxy.scheduler.workers.get_config(worker))
+                    wconfig = binary2str(proxy.scheduler.workers.get_config(worker))
                 except xmlrpc.client.Fault as exc:
                     if exc.faultCode != 404:
                         raise
@@ -1189,7 +1197,7 @@ def handle_import(proxy, options, config):
                 print(f"  {colors.green}  -> default env{colors.reset}")
             else:
                 try:
-                    wenv = str(proxy.scheduler.workers.get_env(worker))
+                    wenv = binary2str(proxy.scheduler.workers.get_env(worker))
                 except xmlrpc.client.Fault as exc:
                     if exc.faultCode != 404:
                         raise
@@ -1202,7 +1210,7 @@ def handle_import(proxy, options, config):
                 print(f"  {colors.green}  -> default env-dut{colors.reset}")
             else:
                 try:
-                    wenv_dut = str(proxy.scheduler.workers.get_env_dut(worker))
+                    wenv_dut = binary2str(proxy.scheduler.workers.get_env_dut(worker))
                 except xmlrpc.client.Fault as exc:
                     if exc.faultCode != 404:
                         raise
@@ -1221,7 +1229,7 @@ def handle_import(proxy, options, config):
             data = proxy.scheduler.devices.show(device)
             lab.devices[device] = Device.new(**data)
             try:
-                ddict = str(proxy.scheduler.devices.get_dictionary(device))
+                ddict = binary2str(proxy.scheduler.devices.get_dictionary(device))
             except xmlrpc.client.Fault as exc:
                 if exc.faultCode != 404:
                     raise
