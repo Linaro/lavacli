@@ -879,7 +879,9 @@ def handle_find_errors(proxy, options, config):
         if job_data:
             device_name = job_data.get("device") or job_data.get("device_type")
             job_url = f"{url}/scheduler/job/{job_id}"
-            error_msg = job_data.get("error_msg", "").strip()
+            # error_msg is always sent by the server, but is None when
+            # the job does not have any metadata.
+            error_msg = (job_data.get("error_msg") or "").strip()
             if error_msg:
                 error_summary[error_msg][device_name].append(job_url)
 
