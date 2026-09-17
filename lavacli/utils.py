@@ -104,7 +104,8 @@ def fetch_jobs(proxy, state, health, limit, since, start=0):
 
         job_ids = [str(job["id"]) for job in jobs]
         job_numbers.extend(job_ids)
-        start += batch_size
+        # Advance by what the server actually returned, not by what was asked.
+        start += len(job_ids)
 
     return job_numbers
 
