@@ -362,8 +362,10 @@ def _lookups(value, fields):
 
 def handle_dict(proxy, options, _):
     if options.sub_sub_sub_command == "delete":
-        proxy.scheduler.devices.set_dictionary(options.name, "")
-        return 0
+        ret = proxy.scheduler.devices.set_dictionary(options.name, "")
+        if not ret:
+            print("Unable to delete the configuration", file=sys.stderr)
+        return 0 if ret else 1
     elif options.sub_sub_sub_command == "get":
         config = binary2str(
             proxy.scheduler.devices.get_dictionary(

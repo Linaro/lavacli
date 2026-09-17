@@ -845,7 +845,7 @@ def handle_find_errors(proxy, options, config):
     job_numbers = fetch_jobs(proxy, None, "INCOMPLETE", options.limit, options.since)
     if not job_numbers:
         print("No jobs found.")
-        return
+        return 0
 
     print(f"\nTotal jobs found: {len(job_numbers)}")
     print("Fetching job details concurrently...")
@@ -887,6 +887,7 @@ def handle_find_errors(proxy, options, config):
 
     print_error_summary(error_summary, summary=True)
     print_error_summary(error_summary, summary=False)
+    return 0
 
 
 def handle(proxy, options, config):
