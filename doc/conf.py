@@ -19,6 +19,7 @@
 # import os
 # import sys
 # sys.path.insert(0, os.path.abspath('.'))
+import pathlib
 import subprocess
 
 # -- General configuration ------------------------------------------------
@@ -53,9 +54,16 @@ author = "Rémi Duraffort"
 # |version| and |release|, also used in various other places throughout the
 # built documents.
 #
-version_str = subprocess.check_output(
-    ["python3", "setup.py", "--version"], stderr=open("/dev/null", "w"), cwd=".."
-).decode("utf-8")
+# "lavacli --version" prints "lavacli <version>"
+version_str = (
+    subprocess.check_output(
+        ["python3", "-m", "lavacli", "--version"],
+        stderr=subprocess.DEVNULL,
+        cwd=pathlib.Path(__file__).parent.parent,
+    )
+    .decode("utf-8")
+    .split()[-1]
+)
 # The short X.Y version.
 version = version_str
 # The full version, including alpha/beta/rc tags.

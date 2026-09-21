@@ -6,3 +6,5 @@ dist/
 lavacli.egg-info/
 coverage.xml
 report.xml
+.venv/
+uv.lock

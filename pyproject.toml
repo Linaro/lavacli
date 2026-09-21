@@ -1,0 +1,81 @@
+# vim: set ts=4
+
+# Copyright 2026-present Linaro Limited
+# This file is part of lavacli.
+#
+# lavacli is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# lavacli is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with lavacli.  If not, see <http://www.gnu.org/licenses/>
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lavacli"
+dynamic = ["version"]
+description = "LAVA XML-RPC command line interface"
+readme = "README.md"
+authors = [{name = "Rémi Duraffort", email = "remi.duraffort@linaro.org"}]
+license = {text = "AGPLv3+"}
+requires-python = ">=3.8"
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Communications",
+    "Topic :: Software Development :: Testing",
+    "Topic :: System :: Networking",
+]
+dependencies = [
+    "aiohttp",
+    "jinja2",
+    "requests",
+    "ruamel.yaml",
+    "voluptuous",
+]
+
+[project.urls]
+Homepage = "https://gitlab.com/lava/lavacli"
+"Bug Tracker" = "https://gitlab.com/lava/lavacli/issues/"
+"Source Code" = "https://gitlab.com/lava/lavacli/"
+
+[project.scripts]
+lavacli = "lavacli:main"
+
+[dependency-groups]
+dev = [
+    "black",
+    "pylint",
+    "pytest",
+    "pytest-cov",
+    "pyzmq",
+]
+doc = [
+    "sphinx",
+    "sphinx-autobuild",
+]
+
+[tool.setuptools]
+packages = ["lavacli", "lavacli.commands"]
+
+[tool.setuptools.dynamic]
+version = {attr = "lavacli.__about__.__version__"}

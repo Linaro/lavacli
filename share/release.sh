@@ -107,7 +107,7 @@ fi
 if [ "$BUILD" = "1" ]
 then
   echo "Building..."
-  python3 setup.py sdist
+  uv build --sdist
   gbp buildpackage --git-ignore-branch -us -uc
   echo "done"
   echo
@@ -121,9 +121,9 @@ then
   read
   git push --tags origin master
   # Uploading to pypi.org
-  echo "* twine upload --repository lavacli dist"
+  echo "* uv publish dist"
   read
-  twine upload --repository lavacli dist/*
+  uv publish dist/*
   echo "done"
   echo
 fi

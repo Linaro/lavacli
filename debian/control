@@ -8,11 +8,11 @@ Section: admin
 Build-Depends:
  debhelper-compat (= 13),
  dh-sequence-python3,
+ pybuild-plugin-pyproject,
  python3-aiohttp,
  python3-all,
  python3-jinja2,
  python3-pytest <!nocheck>,
- python3-pytest-runner <!nocheck>,
  python3-requests,
  python3-ruamel.yaml,
  python3-setuptools,
