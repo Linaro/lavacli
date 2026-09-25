@@ -214,7 +214,7 @@ def test_jobs_list_since_verbose(setup, monkeypatch, capsys):
                         "description": "hello",
                         "device_type": "bbb",
                         "health": "Complete",
-                        "state": "Rinished",
+                        "state": "Finished",
                         "submitter": "lava",
                         "actual_device": "bbb-01",
                         "start_time": "12",
@@ -243,7 +243,7 @@ def test_jobs_list_since_verbose(setup, monkeypatch, capsys):
     assert (  # nosec
         capsys.readouterr()[0]
         == """Jobs (from 1 to 25):
-* 16: Rinished,Complete [lava] (hello) - bbb bbb-01 <12> <13>
+* 16: Finished,Complete [lava] (hello) - bbb bbb-01 <12> <13>
 * 12: Running,Unknown [admin] (something) - docker docker-01 <45> <46> something is wrong: job error\n"""
     )
 
@@ -265,7 +265,7 @@ def test_jobs_list_json(setup, monkeypatch, capsys):
                         "description": "hello",
                         "device_type": "bbb",
                         "health": "Complete",
-                        "state": "Rinished",
+                        "state": "Finished",
                         "submitter": "lava",
                     },
                     {
@@ -303,7 +303,7 @@ def test_jobs_list_json(setup, monkeypatch, capsys):
             "description": "hello",
             "device_type": "bbb",
             "health": "Complete",
-            "state": "Rinished",
+            "state": "Finished",
             "submitter": "lava",
         },
         {
@@ -350,7 +350,7 @@ def test_jobs_list_yaml(setup, monkeypatch, capsys):
                         "description": "hello",
                         "device_type": "bbb",
                         "health": "Complete",
-                        "state": "Rinished",
+                        "state": "Finished",
                         "submitter": "lava",
                     },
                     {
@@ -384,7 +384,7 @@ def test_jobs_list_yaml(setup, monkeypatch, capsys):
     assert main() == 0  # nosec
     assert (  # nosec
         capsys.readouterr()[0]
-        == """- {description: hello, device_type: bbb, health: Complete, id: '16', state: Rinished,
+        == """- {description: hello, device_type: bbb, health: Complete, id: '16', state: Finished,
   submitter: lava}
 - {description: world, device_type: qemu, health: Incomplete, id: '15', state: Finished,
   submitter: lab}
