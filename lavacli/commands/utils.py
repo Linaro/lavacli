@@ -47,6 +47,19 @@ def configure_parser(parser, _):
         help="comma separated list of levels to show",
     )
     logs_print.add_argument(
+        "--quiet",
+        default=False,
+        action="store_true",
+        help="only print the job phases (deploy, boot, ...) and the DUT output",
+    )
+    logs_print.add_argument(
+        "--job-definition",
+        default=None,
+        type=argparse.FileType("r"),
+        help="job definition for quiet printing",
+    )
+
+    logs_print.add_argument(
         "--raw", default=False, action="store_true", help="print raw logs"
     )
 
@@ -79,10 +92,16 @@ def help_string():
 
 
 def handle_logs(_, options):
+    quiet = None
+    if options.quiet:
+        quiet = jobs.QuietFilter(safe_yaml.load(options.job_definition.read()))
+
     if options.filename.name == "<stdin>":
         for line in options.filename:
             try:
-                jobs.print_logs([safe_yaml.load(line)], options.raw, options.filters)
+                jobs.print_logs(
+                    [safe_yaml.load(line)], options.raw, options.filters, quiet
+                )
             except ruamel.yaml.YAMLError:
                 print("Invalid yaml file")
     else:
@@ -91,7 +110,7 @@ def handle_logs(_, options):
         except ruamel.yaml.YAMLError:
             print("Invalid yaml file")
         else:
-            jobs.print_logs(logs, options.raw, options.filters)
+            jobs.print_logs(logs, options.raw, options.filters, quiet)
 
 
 def handle_templates(_, options):

@@ -22,6 +22,7 @@ import time
 import xmlrpc.client
 
 from lavacli import main
+from lavacli.commands.jobs import QuietFilter
 from lavacli.utils import safe_yaml
 
 
@@ -1815,3 +1816,244 @@ def test_jobs_submit_follow(setup, monkeypatch, capsys, tmp_path):
     )
     assert main() == 0  # nosec
     assert "lava-dispatcher, installed at version: 2019.1" in capsys.readouterr()[0]
+
+
+def test_jobs_submit_follow_quiet(setup, monkeypatch, capsys, tmp_path):
+    version = "2019.1"
+    definition = """
+device_type: bcm2837-rpi-3-b-32
+job_name: quiet
+actions:
+- deploy:
+    to: tftp
+    kernel:
+      url: http://example.com/zImage
+      type: zimage
+    nfsrootfs:
+      url: http://example.com/rootfs.tar.xz
+    dtb:
+      url: http://example.com/bcm2837.dtb
+- boot:
+    method: u-boot
+    commands: nfs
+    prompts: ["/ #"]
+- test:
+    definitions:
+    - name: smoke-tests
+      repository: http://example.com/tests.git
+      from: git
+      path: smoke.yaml
+"""
+    with (tmp_path / "job.yaml").open("w") as f_out:
+        f_out.write(definition)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "lavacli",
+            "jobs",
+            "submit",
+            "--follow",
+            "--quiet",
+            str(tmp_path / "job.yaml"),
+        ],
+    )
+    now = xmlrpc.client.DateTime("20180128T01:01:01")
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            {"request": "system.version", "args": (), "ret": version},
+            {
+                "request": "scheduler.jobs.submit",
+                "args": (definition,),
+                "ret": 5689,
+            },
+            {
+                "request": "scheduler.jobs.definition",
+                "args": ("5689",),
+                "ret": definition,
+            },
+            {
+                "request": "scheduler.jobs.logs",
+                "args": ("5689", 0, None),
+                "ret": (
+                    True,
+                    """- {"dt": "2018-04-23T12:07:02.569264", "lvl": "info", "msg": "lava-dispatcher, installed at version: 2019.1-1"}
+- {"dt": "2018-04-23T12:07:02.572789", "lvl": "info", "msg": "start: 1 tftp-deploy (timeout 00:05:00) [common]"}
+- {"dt": "2018-04-23T12:07:02.573414", "lvl": "debug", "msg": "start: 1.1 download-retry (timeout 00:02:00) [common]"}
+- {"dt": "2018-04-23T12:07:03.573414", "lvl": "info", "msg": "downloading http://example.com/zImage"}
+- {"dt": "2018-04-23T12:07:03.673414", "lvl": "debug", "msg": "saving as /var/lib/lava/dispatcher/tmp/5689/zImage"}
+- {"dt": "2018-04-23T12:07:03.723414", "lvl": "info", "msg": "progress  50% (4194304 bytes)"}
+- {"dt": "2018-04-23T12:07:03.743414", "lvl": "info", "msg": "8MB downloaded in 0.17s (47.06MB/s)"}
+- {"dt": "2018-04-23T12:07:03.773414", "lvl": "results", "msg": {"case": "validate", "definition": "lava", "result": "pass"}}
+- {"dt": "2018-04-23T12:07:04.573414", "lvl": "info", "msg": "start: 2 uboot-action (timeout 00:10:00) [common]"}
+- {"dt": "2018-04-23T12:07:05.573414", "lvl": "target", "msg": "Welcome to Buildroot"}
+- {"dt": "2018-04-23T12:07:05.673414", "lvl": "debug", "msg": {"sending": "lava-test-runner"}}
+- {"dt": "2018-04-23T12:07:05.773414", "lvl": "results", "msg": {"case": "lscpu", "definition": "smoke-tests", "result": "pass", "measurement": "1.05", "units": "s"}}
+- {"dt": "2018-04-23T12:07:06.573414", "lvl": "info", "msg": "start: 3 lava-test-retry (timeout 00:05:00) [common]"}
+- {"dt": "2018-04-23T12:07:07.573414", "lvl": "info", "msg": "start: 4 finalize (timeout 00:01:00) [common]"}
+- {"dt": "2018-04-23T12:07:08.573414", "lvl": "error", "msg": "Test failed"}""",
+                ),
+            },
+            {
+                "request": "scheduler.jobs.show",
+                "args": ("5689",),
+                "ret": {
+                    "id": "5689",
+                    "description": "desc",
+                    "device": "rpi3",
+                    "device_type": "bcm2837-rpi-3-b-32",
+                    "health_check": False,
+                    "pipeline": True,
+                    "health": "Complete",
+                    "state": "Finished",
+                    "submitter": "lava-admin",
+                    "submit_time": now,
+                    "start_time": now,
+                    "end_time": now,
+                    "tags": [],
+                    "visibility": "Publicly visible",
+                    "failure_comment": "job failed",
+                },
+            },
+        ],
+    )
+    assert main() == 0  # nosec
+    # The lines are prefixed by the timestamp (19 characters) and a space
+    lines = [line[20:] for line in capsys.readouterr()[0].split("\n")[:-1]]
+    assert lines == [  # nosec
+        "1. deploy to tftp (kernel, nfsrootfs, dtb)",
+        "    \u2192 http://example.com/zImage",
+        "      8MB downloaded in 0.17s (47.06MB/s)",
+        "    \u2713 lava.validate: pass",
+        "2. boot with u-boot (nfs)",
+        "Welcome to Buildroot",
+        "lava-test-runner",
+        "    \u2713 smoke-tests.lscpu: pass (1.05s)",
+        "3. test (smoke-tests)",
+        "4. finalize",
+        "Test failed",
+        "[lavacli] Failure comment: job failed",
+    ]
+
+
+def test_jobs_logs_quiet_flasher(setup, monkeypatch, capsys):
+    version = "2019.1"
+    now = xmlrpc.client.DateTime("20180128T01:01:01")
+    definition = """
+device_type: kria
+job_name: flash
+actions:
+- deploy:
+    to: flasher
+    images:
+      boot:
+        url: https://example.com/recovery-boot.bin
+- boot:
+    method: minimal
+"""
+    monkeypatch.setattr(sys, "argv", ["lavacli", "jobs", "logs", "--quiet", "414223"])
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "data",
+        [
+            {"request": "system.version", "args": (), "ret": version},
+            {
+                "request": "scheduler.jobs.definition",
+                "args": ("414223",),
+                "ret": definition,
+            },
+            {
+                "request": "scheduler.jobs.logs",
+                "args": ("414223", 0, None),
+                "ret": (
+                    True,
+                    """- {"dt": "2018-04-23T12:07:02.569264", "lvl": "info", "msg": "start: 1 deploy-flasher-retry (timeout 00:20:00) [common]"}
+- {"dt": "2018-04-23T12:07:02.669264", "lvl": "debug", "msg": "start: 1.1 deploy-flasher (timeout 00:20:00) [common]"}
+- {"dt": "2018-04-23T12:07:03.569264", "lvl": "info", "msg": "downloading https://example.com/recovery-boot.bin"}
+- {"dt": "2018-04-23T12:07:03.669264", "lvl": "debug", "msg": "saving as /var/lib/lava/dispatcher/tmp/414223/boot/recovery-boot.bin"}
+- {"dt": "2018-04-23T12:07:03.769264", "lvl": "info", "msg": "progress   1 % (0 MB)"}
+- {"dt": "2018-04-23T12:07:04.069264", "lvl": "info", "msg": "1 MB downloaded in 0.44 s (4.05 MB/s)"}
+- {"dt": "2018-04-23T12:07:05.069264", "lvl": "debug", "msg": "Calling: ['laacli', 'power', '12v', 'off']"}
+- {"dt": "2018-04-23T12:07:05.169264", "lvl": "debug", "msg": "Returned 0 in 0 seconds"}
+- {"dt": "2018-04-23T12:07:06.069264", "lvl": "debug", "msg": "Calling: ['/usr/local/bin/kria-deploy.sh', '198.18.0.2', '.']"}
+- {"dt": "2018-04-23T12:07:06.169264", "lvl": "debug", "msg": ">> Update Boot Image A with boot.bin\\nErasing 13312 Kibyte @ 0 -- 100 % complete"}
+- {"dt": "2018-04-23T12:07:47.069264", "lvl": "debug", "msg": "Returned 0 in 41 seconds"}
+- {"dt": "2018-04-23T12:07:48.069264", "lvl": "info", "msg": "start: 2 minimal-boot (timeout 00:05:00) [common]"}
+- {"dt": "2018-04-23T12:07:48.169264", "lvl": "debug", "msg": "Calling: ['laacli', 'power', '12v', 'on']"}
+- {"dt": "2018-04-23T12:07:49.069264", "lvl": "target", "msg": "Xilinx Zynq MP First Stage Boot Loader"}""",
+                ),
+            },
+            {
+                "request": "scheduler.jobs.show",
+                "args": ("414223",),
+                "ret": {
+                    "id": "414223",
+                    "description": "flash",
+                    "device": "kria01",
+                    "device_type": "kria",
+                    "health_check": False,
+                    "pipeline": True,
+                    "health": "Complete",
+                    "state": "Finished",
+                    "submitter": "lava-admin",
+                    "submit_time": now,
+                    "start_time": now,
+                    "end_time": now,
+                    "tags": [],
+                    "visibility": "Publicly visible",
+                    "failure_comment": None,
+                },
+            },
+        ],
+    )
+    assert main() == 0  # nosec
+    # The lines are prefixed by the timestamp (19 characters) and a space,
+    # except the continuation lines of a multi lines message
+    lines = [
+        line[20:] if line[:4].isdigit() else line
+        for line in capsys.readouterr()[0].split("\n")[:-1]
+    ]
+    assert lines == [  # nosec
+        "1. deploy to flasher (boot)",
+        "    → https://example.com/recovery-boot.bin",
+        "      1 MB downloaded in 0.44 s (4.05 MB/s)",
+        "    $ laacli power 12v off",
+        "      Returned 0 in 0 seconds",
+        "    $ /usr/local/bin/kria-deploy.sh 198.18.0.2 .",
+        "      Update Boot Image A with boot.bin",
+        "      Erasing 13312 Kibyte @ 0 -- 100 % complete",
+        "      Returned 0 in 41 seconds",
+        "2. boot with minimal",
+        "    $ laacli power 12v on",
+        "Xilinx Zynq MP First Stage Boot Loader",
+    ]
+
+
+def test_jobs_quiet_filter_results():
+    logs = [
+        {
+            "dt": "2018-04-23T12:07:05.1",
+            "lvl": "results",
+            "msg": {"case": "lscpu", "definition": "smoke-tests", "result": "pass"},
+        },
+        {
+            "dt": "2018-04-23T12:07:06.1",
+            "lvl": "results",
+            "msg": {"case": "ping", "definition": "smoke-tests", "result": "fail"},
+        },
+    ]
+    # The failures are printed in red, using the "error" level
+    assert QuietFilter()(logs) == [  # nosec
+        {
+            "dt": "2018-04-23T12:07:05.1",
+            "lvl": "results",
+            "msg": "    \u2713 smoke-tests.lscpu: pass",
+        },
+        {
+            "dt": "2018-04-23T12:07:06.1",
+            "lvl": "error",
+            "msg": "    \u2717 smoke-tests.ping: fail",
+        },
+    ]

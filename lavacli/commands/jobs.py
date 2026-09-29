@@ -17,16 +17,21 @@
 # along with lavacli.  If not, see <http://www.gnu.org/licenses/>
 
 import argparse
+import ast
 import contextlib
 import datetime
 import json
 import os
 import pathlib
+import re
+import shlex
 import sys
 import time
 import xmlrpc.client
 from collections import defaultdict
 from urllib.parse import urlparse
+
+from ruamel.yaml.error import YAMLError
 
 from lavacli.utils import (
     JOB_HEALTHS,
@@ -53,6 +58,12 @@ def configure_log_options(parser):
         default=5,
         type=int,
         help="polling interval in seconds [default=5s]",
+    )
+    parser.add_argument(
+        "--quiet",
+        default=False,
+        action="store_true",
+        help="only print the job phases (deploy, boot, ...) and the DUT output",
     )
     parser.add_argument(
         "--raw", default=False, action="store_true", help="print raw logs"
@@ -492,6 +503,7 @@ if os.environ.get("FORCE_COLOR") or sys.stdout.isatty():
         "input": "\033[0;35m",
         "feedback": "\033[0;33m",
         "results": "\033[1;34m",
+        "action": "\033[1m",
         "dt": "\033[0;90m",
         "end": "\033[0m",
     }
@@ -506,13 +518,217 @@ else:
         "input": "",
         "feedback": "",
         "results": "",
+        "action": "",
         "dt": "",
         "end": "",
     }
 
 
-def print_logs(logs, raw, filters):
+# Top level actions are logged at the info level with a level without any dot
+# (sub actions are "1.1", "1.2", ...)
+QUIET_ACTION_PATTERN = re.compile(r"^start: (\d+) (\S+)")
+QUIET_DOWNLOAD_PATTERN = re.compile(r"^downloading (\S+)", re.IGNORECASE)
+QUIET_FETCHING_TEST = re.compile(r"^Fetching tests from (\S+)")
+
+# "88MB downloaded in 2.42s (36.41MB/s)"
+QUIET_DOWNLOADED_PATTERN = re.compile(
+    r"\b(?:downloaded|transferred) in\b", re.IGNORECASE
+)
+# "Calling: ['laacli', 'power', '12v', 'off']" and "Returned 0 in 41 seconds"
+QUIET_CALLING_PATTERN = re.compile(r"^Calling: (\[.*\])$")
+QUIET_RETURNED_PATTERN = re.compile(r"^Returned \d+ in \d+ seconds?")
+
+
+def deploy_images(params):
+    """List the images to deploy, looking for dicts with an url"""
+    names = []
+    for key, value in params.items():
+        if not isinstance(value, dict):
+            continue
+        if "url" in value:
+            names.append(key)
+        else:
+            # "images" is a dict of dicts
+            names.extend(
+                k for (k, v) in value.items() if isinstance(v, dict) and "url" in v
+            )
+    return names
+
+
+def describe_deploy(params):
+    msg = "deploy"
+    if params.get("to"):
+        msg += " to %s" % params["to"]
+    details = deploy_images(params)
+    if params.get("os"):
+        details.insert(0, params["os"])
+    if details:
+        msg += " (%s)" % ", ".join(str(d) for d in details)
+    if params.get("postprocess"):
+        msg += " with postprocess"
+    return msg
+
+
+def describe_boot(params):
+    msg = "boot"
+    if params.get("method"):
+        msg += " with %s" % params["method"]
+    details = []
+    for key in ["commands", "media", "type"]:
+        # "commands" can also be a list of bootloader commands
+        if isinstance(params.get(key), str):
+            details.append(params[key])
+    if details:
+        msg += " (%s)" % ", ".join(details)
+    return msg
+
+
+def describe_test(params):
+    names = []
+    for key in ["definitions", "monitors", "interactive"]:
+        for item in params.get(key) or []:
+            if isinstance(item, dict) and item.get("name"):
+                names.append(str(item["name"]))
+    msg = "test"
+    if names:
+        msg += " (%s)" % ", ".join(names)
+    return msg
+
+
+def describe_action(name, params):
+    """Describe one action of the job definition"""
+    if name == "deploy":
+        return describe_deploy(params)
+    if name == "boot":
+        return describe_boot(params)
+    if name == "test":
+        return describe_test(params)
+    if params.get("name"):
+        return "%s (%s)" % (name, params["name"])
+    return str(name)
+
+
+def job_definition(proxy, job_id):
+    """Download and parse the job definition"""
+    try:
+        return safe_yaml.load(proxy.scheduler.jobs.definition(job_id))
+    except (xmlrpc.client.Error, YAMLError):
+        return None
+
+
+def describe_command(msg):
+    """Format a command, from ['laacli', 'power', 'off'] to $ laacli power off"""
+    try:
+        return "$ " + shlex.join(ast.literal_eval(msg))
+    except (SyntaxError, ValueError, TypeError):
+        return "$ " + msg
+
+
+RESULT_ICONS = {
+    "pass": "\u2713",  # check mark
+    "fail": "\u2717",  # ballot X
+    "skip": "\u2298",  # circled division slash
+    "unknown": "\u003f",  # question mark
+}
+
+
+def describe_result(msg):
+    """Format a lava result as <icon> <definition>.<case>: <result>"""
+    case = str(msg.get("case", ""))
+    definition = msg.get("definition")
+    name = "%s.%s" % (definition, case) if definition else case
+    result = msg.get("result", "")
+    icon = RESULT_ICONS.get(result, "\u2022")  # bullet
+    text = "%s %s: %s" % (icon, name, result)
+    if msg.get("measurement") is not None:
+        text += " (%s%s)" % (msg["measurement"], msg.get("units") or "")
+    return text
+
+
+class QuietFilter:
+    """
+    Filter and reformat the logs to only print top level actions and DUT
+    interaction
+    """
+
+    def __init__(self, definition=None):
+        self.actions = {}
+        self.level = None
+        actions = definition.get("actions") if isinstance(definition, dict) else None
+        for index, action in enumerate(actions or [], start=1):
+            if not isinstance(action, dict) or not action:
+                continue
+            (name, params) = next(iter(action.items()))
+            if not isinstance(params, dict):
+                params = {}
+            self.actions[str(index)] = describe_action(name, params)
+
+    def __call__(self, logs):
+        lines = []
+        for line in logs:
+            level = line["lvl"]
+            msg = line["msg"]
+            if level in ["input", "target", "feedback", "error", "exception"]:
+                lines.append(line)
+                continue
+            if level == "results" and isinstance(msg, dict):
+                # Indent the results under the current action and print the
+                # failures in red
+                if msg.get("result") == "fail":
+                    level = "error"
+                lines.append(dict(line, lvl=level, msg="    " + describe_result(msg)))
+                continue
+            if isinstance(msg, dict) and "sending" in msg:
+                # Commands sent to the DUT, formatted by print_logs
+                lines.append(line)
+                continue
+            if not isinstance(msg, str):
+                continue
+            if msg.startswith("[lavacli]"):
+                lines.append(line)
+                continue
+            match = QUIET_ACTION_PATTERN.match(msg)
+            if level == "info" and match:
+                (self.level, name) = match.groups()
+                description = self.actions.get(self.level, name)
+                lines.append(
+                    dict(line, lvl="action", msg=f"{self.level}. {description}")
+                )
+                continue
+            match = QUIET_DOWNLOAD_PATTERN.match(msg)
+            if match:
+                # Indent the downloads under the current action
+                lines.append(dict(line, msg="    \u2192 " + match.group(1)))
+                continue
+            if QUIET_DOWNLOADED_PATTERN.search(msg):
+                # Size, duration and speed, below the corresponding url
+                lines.append(dict(line, msg="      " + msg))
+                continue
+            match = QUIET_FETCHING_TEST.match(msg)
+            if match:
+                lines.append(dict(line, msg="    \u2192 " + match.group(1)))
+            match = QUIET_CALLING_PATTERN.match(msg)
+            if match:
+                command = describe_command(match.group(1))
+                lines.append(dict(line, msg="    " + command))
+                continue
+            if msg.startswith(">>"):
+                # Output of a command, that can be multi lines
+                output = "\n".join(
+                    "      " + out for out in msg[2:].lstrip(" ").splitlines()
+                )
+                lines.append(dict(line, msg=output))
+                continue
+            if QUIET_RETURNED_PATTERN.match(msg):
+                lines.append(dict(line, msg="      " + msg))
+                continue
+        return lines
+
+
+def print_logs(logs, raw, filters, quiet=None):
     filters = [] if filters is None else filters.split(",")
+    if quiet is not None:
+        logs = quiet(logs)
     if raw:
         for line in logs:
             if filters and not line["lvl"] in filters:
@@ -559,6 +775,11 @@ def _download_logs(proxy, version, job_id, start, end):
 
 
 def handle_logs(proxy, options, config):
+    # In quiet mode, describe the actions using the job definition
+    quiet = None
+    if options.quiet:
+        quiet = QuietFilter(job_definition(proxy, options.job_id))
+
     # Loop
     lines = options.start
     while True:
@@ -567,7 +788,7 @@ def handle_logs(proxy, options, config):
                 proxy, config["version"], options.job_id, lines, options.end
             )
             if logs:
-                print_logs(logs, options.raw, options.filters)
+                print_logs(logs, options.raw, options.filters, quiet)
                 lines += len(logs)
             # Loop only if the job is not finished
             if (
