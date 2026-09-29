@@ -220,30 +220,12 @@ def configure_parser(parser, version):
         "definition", type=argparse.FileType("r"), help="job definition"
     )
     jobs_run.add_argument(
-        "--filters",
-        default=None,
-        type=str,
-        help="comma separated list of levels to show",
-    )
-    jobs_run.add_argument(
         "--no-follow",
         default=False,
         action="store_true",
         help="do not keep polling until the end of the job",
     )
-    jobs_run.add_argument(
-        "--polling",
-        default=5,
-        type=int,
-        help="polling interval in seconds [default=5s]",
-    )
-    jobs_run.add_argument(
-        "--raw", default=False, action="store_true", help="print raw logs"
-    )
-    jobs_run.add_argument(
-        "--start", default=0, type=int, help="start at the given line"
-    )
-    jobs_run.add_argument("--end", default=None, type=int, help="end at the given line")
+    configure_log_options(jobs_run)
 
     # "show"
     jobs_show = sub.add_parser("show", help="job details")
