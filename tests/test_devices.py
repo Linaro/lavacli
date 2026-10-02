@@ -22,6 +22,7 @@ import time
 import xmlrpc.client
 
 from lavacli import main
+from lavacli.utils import safe_yaml
 
 
 def test_devices_add(setup, monkeypatch, capsys):
@@ -567,16 +568,32 @@ def test_devices_list_yaml(setup, monkeypatch, capsys):
         ],
     )
     assert main() == 0  # nosec
-    assert (  # nosec
-        capsys.readouterr()[0]
-        == """- {current_job: null, health: Good, hostname: qemu01, pipeline: true, state: Idle,
-  type: qemu}
-- {current_job: 1234, health: Good, hostname: qemu02, pipeline: true, state: Running,
-  type: qemu}
-- {current_job: null, health: Maintenance, hostname: bbb01, pipeline: true, state: Idle,
-  type: bbb}
-"""
-    )
+    assert safe_yaml.load(capsys.readouterr()[0]) == [  # nosec
+        {
+            "hostname": "qemu01",
+            "type": "qemu",
+            "health": "Good",
+            "state": "Idle",
+            "current_job": None,
+            "pipeline": True,
+        },
+        {
+            "hostname": "qemu02",
+            "type": "qemu",
+            "health": "Good",
+            "state": "Running",
+            "current_job": 1234,
+            "pipeline": True,
+        },
+        {
+            "hostname": "bbb01",
+            "type": "bbb",
+            "health": "Maintenance",
+            "state": "Idle",
+            "current_job": None,
+            "pipeline": True,
+        },
+    ]
 
 
 def test_devices_maintenance(setup, monkeypatch, capsys):

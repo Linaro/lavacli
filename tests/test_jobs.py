@@ -383,18 +383,40 @@ def test_jobs_list_yaml(setup, monkeypatch, capsys):
         ],
     )
     assert main() == 0  # nosec
-    assert (  # nosec
-        capsys.readouterr()[0]
-        == """- {description: hello, device_type: bbb, health: Complete, id: '16', state: Finished,
-  submitter: lava}
-- {description: world, device_type: qemu, health: Incomplete, id: '15', state: Finished,
-  submitter: lab}
-- {description: health, device_type: docker, health: Canceled, id: '14', state: Finished,
-  submitter: lava-health}
-- {description: something, device_type: '', health: Unknown, id: '12', state: Running,
-  submitter: admin}
-"""
-    )
+    assert safe_yaml.load(capsys.readouterr()[0]) == [  # nosec
+        {
+            "id": "16",
+            "description": "hello",
+            "device_type": "bbb",
+            "health": "Complete",
+            "state": "Finished",
+            "submitter": "lava",
+        },
+        {
+            "id": "15",
+            "description": "world",
+            "device_type": "qemu",
+            "health": "Incomplete",
+            "state": "Finished",
+            "submitter": "lab",
+        },
+        {
+            "id": "14",
+            "description": "health",
+            "device_type": "docker",
+            "health": "Canceled",
+            "state": "Finished",
+            "submitter": "lava-health",
+        },
+        {
+            "id": "12",
+            "description": "something",
+            "device_type": "",
+            "health": "Unknown",
+            "state": "Running",
+            "submitter": "admin",
+        },
+    ]
 
 
 def test_jobs_list_filtering(setup, monkeypatch, capsys):
@@ -907,12 +929,20 @@ def test_jobs_queue_yaml(setup, monkeypatch, capsys):
         ],
     )
     assert main() == 0  # nosec
-    assert (  # nosec
-        capsys.readouterr()[0]
-        == """- {description: null, id: 12, requested_device_type: qemu, submitter: lava-health}
-- {description: qemu health, id: 14, requested_device_type: qemu, submitter: lava-health}
-"""
-    )
+    assert safe_yaml.load(capsys.readouterr()[0]) == [  # nosec
+        {
+            "id": 12,
+            "description": None,
+            "requested_device_type": "qemu",
+            "submitter": "lava-health",
+        },
+        {
+            "id": 14,
+            "description": "qemu health",
+            "requested_device_type": "qemu",
+            "submitter": "lava-health",
+        },
+    ]
 
 
 def test_jobs_queue_filtering(setup, monkeypatch, capsys):
