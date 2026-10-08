@@ -273,6 +273,9 @@ def main():
             print(f"Unable to connect: {exc2str(exc, options.uri)}", file=sys.stderr)
             return 1
 
+        # Keep the version string: parse_version drops the '.devNNNN' suffix
+        # of development builds.
+        config["server_version"] = str(version)
         # Parse version
         version = parse_version(version)
     config["version"] = version

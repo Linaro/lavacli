@@ -258,6 +258,29 @@ def test_mcp_documentation(server, monkeypatch):
     )  # nosec
 
 
+def test_mcp_documentation_development_build(server, monkeypatch):
+    refs = []
+
+    def pages(ref):
+        refs.append(ref)
+        return {"index": "Welcome to LAVA"}
+
+    monkeypatch.setattr(docs, "pages", pages)
+    started = server([version("2026.09.dev0130")])
+
+    call(started["server"], "documentation_list")
+    # A development build runs commits made after the 2026.09 tag.
+    assert refs == ["master"]  # nosec
+
+
+def test_mcp_instructions_point_to_debugging(server):
+    started = server([version()])
+    # Triaging a failure starts with the list of the common ones.
+    assert (  # nosec
+        "user/advanced-tutorials/debugging-job" in started["server"].instructions
+    )
+
+
 def test_mcp_documentation_error(server, monkeypatch):
     def fetch(page, ref):
         raise ValueError(f"no such documentation page: '{page}'")

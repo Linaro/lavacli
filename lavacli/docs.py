@@ -46,6 +46,10 @@ SNIPPET = re.compile(r'^([ \t]*)--8<--[ \t]*"([^"]+)"[ \t]*$', re.MULTILINE)
 SNIPPET_BLOCK = re.compile(
     r"^([ \t]*)--8<--[ \t]*\n(.*?)^[ \t]*--8<--[ \t]*$", re.MULTILINE | re.DOTALL
 )
+# A LAVA release version, also the name of its git tag: '2026.09' or a bugfix
+# release like '2022.01.1'.
+RELEASE = re.compile(r"^20\d{2}\.\d{2}(\.\d+)?$")
+
 # includes max depth (to be safe)
 MAX_DEPTH = 5
 
@@ -214,9 +218,12 @@ def fetch(page, ref=DEFAULT_REF):
 
 
 def ref_for_version(version):
-    """Return the git tag of a LAVA version, e.g. (2026, 9) -> '2026.09'."""
-    try:
-        major, minor = version
-        return f"{int(major)}.{int(minor):02}"
-    except (TypeError, ValueError):
-        return DEFAULT_REF
+    """Return the git ref of a LAVA version string.
+
+    A release is its own tag: '2026.09' -> '2026.09', '2022.01.1' ->
+    '2022.01.1'. A development build ('2026.09.dev0130') runs commits made
+    after its tag, so it gets the development branch, like anything unknown.
+    """
+    if isinstance(version, str) and RELEASE.match(version):
+        return version
+    return DEFAULT_REF

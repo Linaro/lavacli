@@ -610,9 +610,10 @@ def handle(proxy, options, config):
     #################
     # Documentation #
     #################
-    # The documentation of the release the instance runs, when that release
-    # was tagged, otherwise the development branch.
-    doc_ref = docs.ref_for_version(version)
+    # The documentation of the release the instance runs, or the development
+    # branch for a development build. The version string is needed: the
+    # parsed version drops the '.devNNNN' suffix of development builds.
+    doc_ref = docs.ref_for_version(config.get("server_version"))
 
     @mcp.tool(annotations=READ_ONLY)
     def documentation_list() -> dict[str, str]:

@@ -207,11 +207,14 @@ def test_unreleased_version_falls_back_to_master(gitlab):
 @pytest.mark.parametrize(
     "version,ref",
     [
-        ((2026, 9), "2026.09"),
-        ((2026, 11), "2026.11"),
-        ((3000, 1), "3000.01"),
+        ("2026.09", "2026.09"),
+        ("2026.11", "2026.11"),
+        ("2022.01.1", "2022.01.1"),
+        # Development builds run commits made after their tag.
+        ("2026.09.dev0130", "master"),
+        ("2026.09-dirty", "master"),
         (None, "master"),
-        ("2026.09", "master"),
+        ((2026, 9), "master"),
     ],
 )
 def test_ref_for_version(version, ref):
