@@ -15,10 +15,18 @@ lavacli allows you to interact with all LAVA objects:
 * device-types
 * devices
 * events
+* groups
 * jobs
+* lab
 * results
+* system
 * tags
+* tokens
+* users
 * workers
+
+It also provides an MCP server, helpers to print logs and render templates, and
+manages the local identities.
 
 
 Table of Contents
