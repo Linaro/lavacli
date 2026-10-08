@@ -28,8 +28,9 @@ token in the process list.
 With a configuration file
 =========================
 
-lavacli configuration file is stored in **~/.config/lavacli.yaml**. This is a
-YAML dictionary where each key is an *identity*.
+lavacli configuration file is stored in **$XDG_CONFIG_HOME/lavacli.yaml**,
+defaulting to **~/.config/lavacli.yaml**. This is a YAML dictionary where each
+key is an *identity*.
 
 .. code-block:: yaml
 
@@ -54,7 +55,7 @@ When using lavacli, the *identity* can be used with **-i** or **--identity**:
     lavacli -i staging events listen
 
 By default, the **default** identity will be used. Hence both commands are
-identitical:
+identical:
 
 .. code-block:: shell
 
@@ -72,13 +73,16 @@ You can also set:
 
 * **username**: the api username
 * **token**: the api token
-* **version**: the api version to use when talking to this instance
 * **timeout**: the http timeout (defaults to 20 seconds)
 * **proxy**: the uri to the proxy
 * **verify_ssl_cert**: set it to false to ignore SSL certificates errors (defaults to true)
-* **events**: zmq event configuration
+* **events**: zmq event configuration (only for servers older than 2020.09)
 
-The **events** key is a dictionary where you can specify:
+On servers older than 2020.09, events are received with zmq and the **events**
+key is a dictionary where you can specify:
 
 * **uri**: the uri of the events stream. If not specified, lavacli will ask the server.
 * **socks_proxy**: uri to the socks proxy, if needed
+
+On newer servers, events are received through the websocket at the root of the
+instance (derived from **uri**) and the **events** key is ignored.
