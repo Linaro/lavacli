@@ -241,11 +241,21 @@ def handle(proxy, options, config):
         Use it to find out what actually happened on the board: the serial
         output, the commands LAVA sent and the errors it hit.
 
+        Jobs log up to tens of thousands of lines and the number of lines is
+        not known in advance. To read the whole log:
+
+        * in chunks: call with start=0, then again with start increased by
+          the 'count' of the previous answer. The end of the log is reached
+          when 'count' is lower than 'limit'.
+        * in one call: set limit=0, every line from start to the end is
+          returned. Keep it for short jobs: a long log can exceed what the
+          client accepts in a single answer.
+
         Args:
             job_id: Job id, e.g. '1234'
             start: First log line to return (default: 0)
-            limit: How many lines to return (default: 100). Jobs log tens of
-                   thousands of lines, page through them with start.
+            limit: How many lines to return (default: 100), 0 to return every
+                   line up to the end of the log.
 
         Returns:
             'finished' tells whether the job is over (when False, more lines

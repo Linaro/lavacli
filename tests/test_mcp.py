@@ -197,6 +197,27 @@ def test_mcp_job_logs(server):
     assert answer["logs"][0]["msg"] == "booting"  # nosec
 
 
+def test_mcp_job_logs_until_the_end(server):
+    logs = '- {"dt": "2026-01-01T10:00:00", "lvl": "target", "msg": "login:"}\n'
+    started = server(
+        [
+            version(),
+            {
+                # limit=0: no end line, the server returns the rest of the log.
+                "request": "scheduler.jobs.logs",
+                "args": ("1234", 42, None),
+                "ret": [True, xmlrpc.client.Binary(logs.encode("utf-8"))],
+            },
+        ]
+    )
+    answer = json.loads(
+        call(started["server"], "job_logs", job_id="1234", start=42, limit=0)
+    )
+    assert answer["finished"] is True  # nosec
+    assert answer["start"] == 42  # nosec
+    assert answer["count"] == 1  # nosec
+
+
 def test_mcp_workers_list_before_2023_03(server):
     started = server(
         [
