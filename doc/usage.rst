@@ -12,10 +12,10 @@ LAVA aliases can be managed by:
 
 .. code-block:: shell
 
-    lavacli aliases add <name>
-    lavacli aliases delete <name>
+    lavacli aliases add <alias> <device-type>
+    lavacli aliases delete <alias>
     lavacli aliases list
-    lavacli aliases show <name>
+    lavacli aliases show <alias>
 
 Device types
 ============
@@ -24,17 +24,23 @@ LAVA device types can be managed by:
 
 .. code-block:: shell
 
-    lavacli device-types add [...]
+    lavacli device-types add <name> [...]
     lavacli device-types aliases add <name> <alias>
     lavacli device-types aliases delete <name> <alias>
-    lavacli device-types aliases list
+    lavacli device-types aliases list <name>
+    lavacli device-types devices <name> [--health <health>]
+    lavacli device-types health-check delete <name>
     lavacli device-types health-check get <name>
     lavacli device-types health-check set <name> <health-check.yaml>
-    lavacli device-types list
+    lavacli device-types list [--all]
+    lavacli device-types perms add <name> <group> <permission>
+    lavacli device-types perms delete <name> <group> <permission>
+    lavacli device-types perms list <name>
     lavacli device-types show <name>
+    lavacli device-types template delete <name>
     lavacli device-types template get <name>
     lavacli device-types template set <name> <template.jinja2>
-    lavacli device-types update [...]
+    lavacli device-types update <name> [...]
 
 Devices
 =======
@@ -43,17 +49,21 @@ LAVA devices can be managed by:
 
 .. code-block:: shell
 
-    lavacli devices add [...]
+    lavacli devices add <hostname> [...]
     lavacli devices control <hostname> (on|off|reset|connect) [--dry-run]
-    lavacli devices dict get <hostname>
-    lavacli devices dict set <hostname>
-    lavacli devices list
+    lavacli devices dict delete <hostname>
+    lavacli devices dict get <hostname> [<field>] [--render] [--context <context>]
+    lavacli devices dict set <hostname> <dict.jinja2>
+    lavacli devices list [--all]
     lavacli devices maintenance <hostname> [--force] [--no-wait] [--reason <text>]
+    lavacli devices perms add <hostname> <group> <permission>
+    lavacli devices perms delete <hostname> <group> <permission>
+    lavacli devices perms list <hostname>
     lavacli devices show <hostname>
-    lavacli devices tags add <hostname> <name>
-    lavacli devices tags delete <hostname> <name>
-    lavacli devices tags list
-    lavacli devices update [...]
+    lavacli devices tags add <hostname> <tag>
+    lavacli devices tags delete <hostname> <tag>
+    lavacli devices tags list <hostname>
+    lavacli devices update <hostname> [...]
 
 The **control** command allows controlling the device power and serial
 connection directly from the workstation, using the commands defined in the
@@ -74,10 +84,10 @@ LAVA events can be used by:
 
 .. code-block:: shell
 
-    lavacli events listen
-    lavacli events wait device [...]
-    lavacli events wait job [...]
-    lavacli events wait worker [...]
+    lavacli events listen [--filter (device|event|testjob|worker)]
+    lavacli events wait device <hostname> [--state <state>] [--health <health>]
+    lavacli events wait job <job_id> [--state <state>] [--health <health>]
+    lavacli events wait worker <hostname> [--state <state>] [--health <health>]
 
 Groups
 ======
@@ -86,13 +96,13 @@ LAVA groups can be managed by:
 
 .. code-block:: shell
 
-    lavacli add [...]
-    lavacli delete <group>
-    lavacli list
-    lavacli perms add [...]
-    lavacli perms list
-    lavacli perms delete [...]
-    lavacli show <group>
+    lavacli groups add <group>
+    lavacli groups delete <group>
+    lavacli groups list
+    lavacli groups perms add <group> <app> <model> <codename>
+    lavacli groups perms delete <group> <app> <model> <codename>
+    lavacli groups perms list <group>
+    lavacli groups show <group>
 
 Identities
 ==========
@@ -101,7 +111,7 @@ lavacli identities can be managed by:
 
 .. code-block:: shell
 
-    lavacli identities add [...]
+    lavacli identities add <id> --uri <uri> [--username <username>] [--token <token>] [--proxy <proxy>]
     lavacli identities delete <id>
     lavacli identities list
     lavacli identities show <id>
@@ -113,19 +123,24 @@ LAVA jobs can be managed by:
 
 .. code-block:: shell
 
-    lavacli jobs cancel <job_id>
-    lavacli jobs config <job_i>
+    lavacli jobs autocancel --duration <minutes> [--dry-run]
+    lavacli jobs cancel <job_id> [<job_id> ...]
+    lavacli jobs config <job_id> [--dest <directory>]
     lavacli jobs definition <job_id>
-    lavacli jobs list
-    lavacli jobs logs <job_id>
-    lavacli jobs queue <device-type>
-    lavacli jobs resubmit <job_id>
-    lavacli jobs run <definition.yaml>
+    lavacli jobs find-errors [--limit <count>] [--since <minutes>]
+    lavacli jobs list [...]
+    lavacli jobs logs <job_id> [...]
+    lavacli jobs queue [<device-type> ...]
+    lavacli jobs resubmit <job_id> [--follow] [...]
+    lavacli jobs run <definition.yaml> [...]
     lavacli jobs show <job_id>
-    lavacli jobs submit <definition.yaml>
-    lavacli jobs validate <definition.yaml>
-    lavacli jobs wait <job_id>
-    lavacli jobs find-errors
+    lavacli jobs submit <definition.yaml> [<definition.yaml> ...] [--follow] [...]
+    lavacli jobs validate <definition.yaml> [--strict]
+    lavacli jobs wait <job_id> [--polling <seconds>] [--timeout <seconds>]
+
+The commands printing logs (**logs**, **run** and **submit** or **resubmit**
+with **--follow**) accept the **--filters**, **--quiet** and **--raw** options
+described in `Printing logs`_.
 
 Lab
 ===
@@ -134,8 +149,12 @@ LAVA lab can be managed by:
 
 .. code-block:: shell
 
-    lavacli lab apply <config>
-    lavacli lab import <config>
+    lavacli lab apply <config> [--dry-run] [--resources <resource>] [--delete]
+    lavacli lab import <config> [--resources <resource>] [--exclude <resource>]
+    lavacli lab validate <config>
+
+**--resources** can be given multiple times to restrict the command to some
+resources (groups, users, devices, device-types and workers).
 
 MCP
 ===
@@ -152,11 +171,12 @@ The instance is the one selected by **--identity** or **--uri**, reached over
 the same XML-RPC calls as every other lavacli command.
 
 The server provides tools to list and show jobs, device-types, devices and
-workers, to read a job definition, its logs and a device dictionary, to browse
-the results of a job (its suites, test cases and metadata), and to read
-the official LAVA documentation. The documentation is read from the markdown
-sources of the lava repository, at the tag of the release the instance runs
-when there is one, falling back to the development branch.
+workers, to read the job queue, a job definition, its logs, a device-type
+template and health-check and a device dictionary, to browse the results of a
+job (its suites, test cases and metadata), and to read the official LAVA
+documentation. The documentation is read from the markdown sources of the lava
+repository, at the tag of the release the instance runs when there is one,
+falling back to the development branch.
 
 A few tools change the instance: submitting and canceling a job, setting a
 device-type template or a device dictionary. They are advertised as
@@ -194,7 +214,8 @@ LAVA instance can be managed by:
 
     lavacli system active
     lavacli system api
-    lavacli system maintenance
+    lavacli system certificate
+    lavacli system maintenance [--force] [--exclude <workers>]
     lavacli system methods list
     lavacli system methods help <method>
     lavacli system methods signature <method>
@@ -207,25 +228,26 @@ maintenance**. This function will:
 * set all workers health to *MAINTENANCE*
 * wait for all jobs to finish
 
-If the instance should be put into into maintenance immediately, addind **--force** will:
+If the instance should be put into maintenance immediately, adding **--force** will:
 
 * set all workers health to *MAINTENANCE*
 * cancel all running jobs
 * wait for all jobs to finish
 
-It also possible to exclude some workers with **--exclude**.
+It is also possible to exclude some workers with **--exclude**, using a comma
+separated list of workers.
 
-When the maintenance is finished, calling **system active** will move every
-worker into *MAINTENANCE* to *ACTIVE*.
+When the maintenance is finished, calling **system active** will set the health
+of every worker to *ACTIVE*, whatever its current health.
 
 Tags
 ====
 
-LAVA tag can be managed by:
+LAVA tags can be managed by:
 
 .. code-block:: shell
 
-    lavacli tags add [...]
+    lavacli tags add <tag> [--description <description>]
     lavacli tags delete <tag>
     lavacli tags list
     lavacli tags show <tag>
@@ -237,10 +259,10 @@ Manage user remote artifact tokens:
 
 .. code-block:: shell
 
-    lavacli add [...]
-    lavacli delete <token>
-    lavacli list
-    lavacli show <token>
+    lavacli tokens add <name> --token <token>
+    lavacli tokens delete <name>
+    lavacli tokens list
+    lavacli tokens show <name>
 
 
 Users
@@ -250,17 +272,17 @@ Manage LAVA users with:
 
 .. code-block:: shell
 
-    lavacli add [...]
-    lavacli delete <user>
-    lavacli groups add <user> [...]
-    lavacli groups list
-    lavacli groups delete [...]
-    lavacli perms add <user> [...]
-    lavacli perms list
-    lavacli perms delete [...]
-    lavacli list
-    lavacli show <user>
-    lavacli update <user> [...]
+    lavacli users add <user> [...]
+    lavacli users delete <user>
+    lavacli users groups add <user> <group>
+    lavacli users groups delete <user> <group>
+    lavacli users groups list <user>
+    lavacli users perms add <user> <app> <model> <codename>
+    lavacli users perms delete <user> <app> <model> <codename>
+    lavacli users perms list <user>
+    lavacli users list
+    lavacli users show <user>
+    lavacli users update <user> [...]
 
 Utils
 =====
@@ -270,7 +292,7 @@ Some utilities are available with:
 .. code-block:: shell
 
     lavacli utils logs print <output.yaml>
-    lavacli utils templates render <output.yaml>
+    lavacli utils templates render <template.jinja2> [--path <path>] [--context <key=value>] [--trim]
 
 Printing logs
 *************
@@ -282,10 +304,14 @@ and the commands sent by LAVA to the board, use:
 
 .. code-block:: shell
 
-    lavacli utils logs print --filter target,input
+    lavacli utils logs print --filters target,input <output.yaml>
 
 Available log levels are: exception, error, warning, info, debug, target,
 input, feedback, results.
+
+To only print the job phases (deploy, boot, ...) and the DUT output, use
+**--quiet**. The job definition can be given with **--job-definition** to
+improve the result. Use **--raw** to print the logs as is.
 
 Workers
 =======
@@ -294,12 +320,17 @@ LAVA workers can be managed by:
 
 .. code-block:: shell
 
-    lavacli workers add [...]
+    lavacli workers add <hostname> [--description <description>] [--disabled]
+    lavacli workers config delete <hostname>
     lavacli workers config get <hostname>
     lavacli workers config set <hostname> <config.yaml>
+    lavacli workers env delete <hostname>
     lavacli workers env get <hostname>
     lavacli workers env set <hostname> <env.yaml>
-    lavacli workers list
-    lavacli workers maintenance <hostname>
-    lavacli workers update [...]
+    lavacli workers env-dut delete <hostname>
+    lavacli workers env-dut get <hostname>
+    lavacli workers env-dut set <hostname> <env-dut.yaml>
+    lavacli workers list [--all]
+    lavacli workers maintenance <hostname> [--force] [--no-wait]
     lavacli workers show <hostname>
+    lavacli workers update <hostname> [...]
