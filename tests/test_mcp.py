@@ -110,6 +110,10 @@ def version(value="2025.01"):
     return {"request": "system.version", "args": (), "ret": value}
 
 
+def logs_count(value, job_id="1234"):
+    return {"request": "scheduler.jobs.logs_count", "args": (job_id,), "ret": value}
+
+
 def test_mcp_tools(server):
     started = server([version()])
     tools = asyncio.run(started["server"].list_tools())
@@ -183,7 +187,8 @@ def test_mcp_job_logs(server):
     logs = '- {"dt": "2026-01-01T10:00:00", "lvl": "target", "msg": "booting"}\n'
     started = server(
         [
-            version(),
+            version("2026.10"),
+            logs_count(1),
             {
                 "request": "scheduler.jobs.logs",
                 "args": ("1234", 0, 100),
@@ -193,6 +198,7 @@ def test_mcp_job_logs(server):
     )
     answer = json.loads(call(started["server"], "job_logs", job_id="1234"))
     assert answer["finished"] is False  # nosec
+    assert answer["total"] == 1  # nosec
     assert answer["count"] == 1  # nosec
     assert answer["logs"][0]["msg"] == "booting"  # nosec
 
@@ -216,6 +222,97 @@ def test_mcp_job_logs_until_the_end(server):
     assert answer["finished"] is True  # nosec
     assert answer["start"] == 42  # nosec
     assert answer["count"] == 1  # nosec
+
+
+def test_mcp_job_logs_from_the_end(server):
+    logs = '- {"dt": "2026-01-01T10:00:00", "lvl": "error", "msg": "failed"}\n'
+    started = server(
+        [
+            version("2026.10"),
+            logs_count(1500),
+            {
+                # The last 100 lines
+                "request": "scheduler.jobs.logs",
+                "args": ("1234", 1400, 1500),
+                "ret": [True, xmlrpc.client.Binary(logs.encode("utf-8"))],
+            },
+            logs_count(1500),
+            {
+                # More lines asked than the log has: from the first line
+                "request": "scheduler.jobs.logs",
+                "args": ("1234", 0, None),
+                "ret": [True, xmlrpc.client.Binary(logs.encode("utf-8"))],
+            },
+        ]
+    )
+    answer = json.loads(call(started["server"], "job_logs", job_id="1234", start=-100))
+    assert answer["total"] == 1500  # nosec
+    assert answer["start"] == 1400  # nosec
+    answer = json.loads(
+        call(started["server"], "job_logs", job_id="1234", start=-5000, limit=0)
+    )
+    assert answer["start"] == 0  # nosec
+
+
+def test_mcp_job_logs_before_2026_10(server):
+    logs = '- {"dt": "2026-01-01T10:00:00", "lvl": "target", "msg": "booting"}\n'
+    started = server(
+        [
+            # Development builds of 2026.09 are too old as well
+            version("2026.09.dev0130"),
+            # scheduler.jobs.logs_count is never called
+            {
+                "request": "scheduler.jobs.logs",
+                "args": ("1234", 0, 100),
+                "ret": [True, xmlrpc.client.Binary(logs.encode("utf-8"))],
+            },
+        ]
+    )
+    answer = json.loads(call(started["server"], "job_logs", job_id="1234"))
+    assert "total" not in answer  # nosec
+    assert answer["count"] == 1  # nosec
+
+
+def test_mcp_job_logs_from_the_end_before_2026_10(server):
+    logs = "".join(
+        f'- {{"dt": "2026-01-01T10:00:00", "lvl": "target", "msg": "line {i}"}}\n'
+        for i in range(5)
+    )
+    full_log = {
+        # Without the number of lines, the whole log is downloaded
+        "request": "scheduler.jobs.logs",
+        "args": ("1234", 0, None),
+        "ret": [True, xmlrpc.client.Binary(logs.encode("utf-8"))],
+    }
+    started = server([version("2026.09"), full_log, full_log, full_log])
+    answer = json.loads(call(started["server"], "job_logs", job_id="1234", start=-2))
+    assert answer["total"] == 5  # nosec
+    assert answer["start"] == 3  # nosec
+    assert [line["msg"] for line in answer["logs"]] == ["line 3", "line 4"]  # nosec
+    answer = json.loads(
+        call(started["server"], "job_logs", job_id="1234", start=-4, limit=1)
+    )
+    assert answer["start"] == 1  # nosec
+    assert [line["msg"] for line in answer["logs"]] == ["line 1"]  # nosec
+    answer = json.loads(
+        call(started["server"], "job_logs", job_id="1234", start=-5000, limit=0)
+    )
+    assert answer["start"] == 0  # nosec
+    assert answer["count"] == 5  # nosec
+
+
+def test_mcp_job_logs_unknown_job(server):
+    started = server(
+        [
+            version("2026.10"),
+            {
+                "request": "scheduler.jobs.logs_count",
+                "args": ("1234",),
+                "ret": {"fault_code": 404},
+            },
+        ]
+    )
+    assert "fault string" in call(started["server"], "job_logs", job_id="1234")  # nosec
 
 
 def test_mcp_workers_list_before_2023_03(server):

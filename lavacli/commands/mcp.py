@@ -241,40 +241,79 @@ def handle(proxy, options, config):
         Use it to find out what actually happened on the board: the serial
         output, the commands LAVA sent and the errors it hit.
 
-        Jobs log up to tens of thousands of lines and the number of lines is
-        not known in advance. To read the whole log:
+        Jobs log up to tens of thousands of lines. When a job fails, the
+        error is usually at the end of the log: start with start=-100 to get
+        the last 100 lines.
+
+        To read the whole log:
 
         * in chunks: call with start=0, then again with start increased by
           the 'count' of the previous answer. The end of the log is reached
           when 'count' is lower than 'limit'.
         * in one call: set limit=0, every line from start to the end is
-          returned. Keep it for short jobs: a long log can exceed what the
-          client accepts in a single answer.
+          returned. Keep it for short logs (see 'total'): a long log can
+          exceed what the client accepts in a single answer.
 
         Args:
             job_id: Job id, e.g. '1234'
-            start: First log line to return (default: 0)
+            start: First log line to return (default: 0). A negative value
+                   counts from the end of the log: -100 for the last 100
+                   lines.
             limit: How many lines to return (default: 100), 0 to return every
                    line up to the end of the log.
 
         Returns:
             'finished' tells whether the job is over (when False, more lines
-            will show up later), 'start' and 'count' locate the returned
-            lines, and each entry of 'logs' has 'dt' (timestamp), 'lvl' (one
-            of exception, error, warning, info, debug, target, input,
-            feedback, results) and 'msg'. 'target' is the board output. 'input'
-            is the content written to the board serial by LAVA.
+            will show up later), 'total' is the number of lines of the log
+            (missing before LAVA 2026.10 unless start is negative), 'start'
+            and 'count' locate the returned lines, and each entry of 'logs'
+            has 'dt' (timestamp), 'lvl' (one of exception, error, warning,
+            info, debug, target, input, feedback, results) and 'msg'.
+            'target' is the board output. 'input' is the content written to
+            the board serial by LAVA.
         """
-        finished, data = rpc(
-            proxy.scheduler.jobs.logs, job_id, start, start + limit if limit else None
-        )
-        logs = safe_yaml.load(str(data)) or []
-        return {
+        # scheduler.jobs.logs_count was added in LAVA 2026.10
+        total = None
+        if version >= (2026, 10):
+            total = rpc(proxy.scheduler.jobs.logs_count, job_id)
+
+        if start < 0:
+            if total is None:
+                # Download the whole log and keep the requested lines from the
+                # end of the buffer.
+                finished, data = rpc(proxy.scheduler.jobs.logs, job_id, 0, None)
+                logs = safe_yaml.load(str(data)) or []
+                total = len(logs)
+                start = max(0, total + start)
+                logs = logs[start : start + limit if limit else None]
+            else:
+                # The number of log lines is known, request only the end
+                start = max(0, total + start)
+                finished, data = rpc(
+                    proxy.scheduler.jobs.logs,
+                    job_id,
+                    start,
+                    start + limit if limit else None,
+                )
+                logs = safe_yaml.load(str(data)) or []
+        else:
+            # Download the requested chunk
+            finished, data = rpc(
+                proxy.scheduler.jobs.logs,
+                job_id,
+                start,
+                start + limit if limit else None,
+            )
+            logs = safe_yaml.load(str(data)) or []
+        answer = {
             "finished": finished,
             "start": start,
             "count": len(logs),
             "logs": to_json(logs),
         }
+        if total is not None:
+            answer["total"] = total
+        return answer
 
     @mcp.tool(annotations=READ_ONLY)
     def jobs_queue(device_types: list[str] | None = None, limit: int = 25) -> list:
