@@ -83,7 +83,11 @@ documentation before replacing it, a wrong value breaks every job of that
 device-type or device.
 
 Use documentation_list and documentation_fetch to read the official LAVA
-documentation before guessing how a field or a job definition works"""
+documentation before guessing how a field or a job definition works.
+
+To find out why a job is INCOMPLETE, or why its results are wrong, read the
+'user/advanced-tutorials/debugging-job' page: it lists the common failures,
+how to recognize them in the logs and how to fix them."""
 
     server = FastMCP(
         "lavacli",
