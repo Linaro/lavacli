@@ -817,7 +817,11 @@ def handle(proxy, options, config):
             The hostname, description, state, health, the devices attached to
             it and the last time it pinged the server.
         """
-        return rpc(proxy.scheduler.workers.show, name)
+        worker = rpc(proxy.scheduler.workers.show, name)
+        # The token lets anyone holding it act as the worker: it has no
+        # reason to be handed over to an LLM.
+        worker.pop("token", None)
+        return worker
 
     #################
     # Documentation #
@@ -956,9 +960,10 @@ configuration change without asking first."""
             listing = "devices_list()"
         if worker:
             listing += f", keeping the devices listed by worker_show(name='{worker}')"
-        return f"""Look at the device dictionary of every device{" " + devices if \
-devices else ""} of the LAVA instance and find the configuration mistakes, \
-like a value copied from another device and never updated.
+        return f"""Look at the device dictionary of every \
+device{" " + devices if devices else ""} of the LAVA instance and find the \
+configuration mistakes, like a value copied from another device and never \
+updated.
 
 1. List the devices with {listing}. Leave out the retired devices.
 2. Read the dictionary of each one with device_dictionary(render=False): it \

@@ -643,6 +643,22 @@ def test_mcp_workers_list(server):
     assert "worker-01" in call(started["server"], "workers_list")  # nosec
 
 
+def test_mcp_worker_show_hides_token(server):
+    started = server(
+        [
+            version(),
+            {
+                "request": "scheduler.workers.show",
+                "args": ("worker-01",),
+                "ret": {"hostname": "worker-01", "devices": [], "token": "s3cr3t"},
+            },
+        ]
+    )
+    worker = json.loads(call(started["server"], "worker_show", name="worker-01"))
+    assert worker["hostname"] == "worker-01"  # nosec
+    assert "token" not in worker  # nosec
+
+
 def test_mcp_fault(server):
     started = server(
         [
