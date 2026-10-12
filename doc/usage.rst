@@ -178,6 +178,13 @@ documentation. The documentation is read from the markdown sources of the lava
 repository, at the tag of the release the instance runs when there is one,
 falling back to the development branch.
 
+The job list can be narrowed down to one device, device-type, worker,
+submitter or error type, on top of the state, health and time window the
+server filters on. LAVA does not know about these filters: the MCP server reads
+the jobs of the time window, which is then required, a page at a time and keeps
+the matching ones, reading at most 5000 jobs per call. A worker filter keeps
+the jobs of the devices attached to the worker now.
+
 A few tools change the instance: submitting and canceling a job, setting a
 device-type template or a device dictionary. They are advertised as
 such in their MCP annotations, so that the client can ask for a confirmation

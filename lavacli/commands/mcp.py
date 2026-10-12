@@ -30,6 +30,9 @@ from lavacli import docs
 from lavacli.__about__ import __version__
 from lavacli.utils import JOB_HEALTHS, JOB_STATES, exc2str, safe_yaml, uri_hostname
 
+# Jobs read at most by one filtered jobs_list call
+JOBS_SCAN_LIMIT = 5000
+
 
 def configure_parser(parser, version):
     parser.add_argument(
@@ -170,6 +173,12 @@ def handle(proxy, options, config):
         except xmlrpc.client.Error as exc:
             raise ToolError(exc2str(exc, options.uri)) from exc
 
+    def worker_device_names(worker):
+        """Return the hostnames of the devices of a worker, None for no worker."""
+        if worker is None:
+            return None
+        return set(rpc(proxy.scheduler.workers.show, worker)["devices"])
+
     ########
     # Jobs #
     ########
@@ -181,6 +190,11 @@ def handle(proxy, options, config):
         limit: int = 25,
         since: int = 0,
         verbose: bool = False,
+        device: str | None = None,
+        device_type: str | None = None,
+        submitter: str | None = None,
+        error_type: str | None = None,
+        worker: str | None = None,
     ) -> list:
         """List the test jobs of the instance, most recent first.
 
@@ -192,21 +206,89 @@ def handle(proxy, options, config):
             start: Skip the N first jobs (default: 0)
             limit: Return at most N jobs (default: 25)
             since: Keep only jobs that finished in the last N minutes
-                   (default: 0, no filter)
+                   (default: 0, no filter). Required with the filters below.
             verbose: Add the error_type and error_msg of failing jobs
                      (default: False)
+            device: Keep only the jobs that ran on this device, e.g. 'qemu-01'
+            device_type: Keep only the jobs of this device-type, e.g. 'qemu'
+            submitter: Keep only the jobs of this user, e.g. 'lava-health'
+                       for the health-checks
+            error_type: Keep only the jobs that failed with this error type,
+                        e.g. 'Infrastructure', 'Job', 'Test'
+            worker: Keep only the jobs that ran on the devices attached to this
+                    worker, e.g. 'worker-01'. The devices attached now: a
+                    device moved from another worker brings its older jobs.
+
+        When filtering per device, device_type, submitter, error_type and
+        worker: the jobs of the 'since' window are read here, a page at a time,
+        until 'limit' of them match. At most 5000 jobs are read per call: when
+        that stops the search, a last entry {"scan_limit_reached": true,
+        "scanned": N} is added.  Narrow the window with 'since', 'state' or
+        'health' and call again.
 
         Returns:
             One entry per job with its id, description, submitter, device-type,
-            device, health-check flag, state and health.
+            device ('actual_device'), start and end times, state and health.
         """
         if state is not None and state not in JOB_STATES:
             raise ToolError(f"invalid state '{state}': expected one of {JOB_STATES}")
         if health is not None and health not in JOB_HEALTHS:
             raise ToolError(f"invalid health '{health}': expected one of {JOB_HEALTHS}")
-        return rpc(
-            proxy.scheduler.jobs.list, state, health, start, limit, since, verbose
-        )
+
+        def clean(job):
+            # The verbose answer is always requested from the server: it is the
+            # only one carrying the device. Drop what was not asked for.
+            if not verbose:
+                job.pop("error_msg", None)
+                job.pop("error_type", None)
+            return job
+
+        filters = {
+            "actual_device": device,
+            "device_type": device_type,
+            "submitter": submitter,
+            "error_type": error_type,
+        }
+        filters = {k: v for k, v in filters.items() if v is not None}
+        if not filters and worker is None:
+            jobs = rpc(
+                proxy.scheduler.jobs.list, state, health, start, limit, since, True
+            )
+            return [clean(job) for job in jobs]
+
+        if since <= 0:
+            raise ToolError(
+                "'since' is required with device, device_type, submitter, "
+                "error_type or worker: every job of the window has to be read"
+            )
+        worker_devices = worker_device_names(worker)
+        matches = []
+        skipped = 0
+        scanned = 0
+        while len(matches) < limit and scanned < JOBS_SCAN_LIMIT:
+            jobs = rpc(
+                proxy.scheduler.jobs.list, state, health, scanned, 100, since, True
+            )
+            if not jobs:
+                return matches
+            # Advance by what the server actually returned, not by what was asked.
+            scanned += len(jobs)
+            for job in jobs:
+                if any(job.get(k) != v for k, v in filters.items()):
+                    continue
+                if worker_devices is not None and (
+                    job.get("actual_device") not in worker_devices
+                ):
+                    continue
+                if skipped < start:
+                    skipped += 1
+                    continue
+                matches.append(clean(job))
+                if len(matches) == limit:
+                    return matches
+        if len(matches) < limit:
+            matches.append({"scan_limit_reached": True, "scanned": scanned})
+        return matches
 
     @mcp.tool(annotations=READ_ONLY)
     def job_show(job_id: str) -> dict:

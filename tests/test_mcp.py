@@ -183,6 +183,201 @@ def test_mcp_jobs_list_invalid_state(server):
     )
 
 
+def job_entry(job_id, device, health="Complete", error_type=None, **kwargs):
+    entry = {
+        "id": job_id,
+        "actual_device": device,
+        "device_type": "qemu",
+        "submitter": "lava-health",
+        "health": health,
+        "error_type": error_type,
+        "error_msg": "failed" if error_type else None,
+    }
+    entry.update(kwargs)
+    return entry
+
+
+def decode_all(answer):
+    """Decode the JSON objects of a list answer, one text block each."""
+    decoder = json.JSONDecoder()
+    objects, index = [], 0
+    while index < len(answer):
+        obj, index = decoder.raw_decode(answer, index)
+        objects.append(obj)
+    return objects
+
+
+def test_mcp_jobs_list(server):
+    started = server(
+        [
+            version(),
+            {
+                # The verbose answer is always requested: it carries the device
+                "request": "scheduler.jobs.list",
+                "args": (None, "INCOMPLETE", 0, 25, 0, True),
+                "ret": [job_entry(1, "qemu-01", "Incomplete", "Test")],
+            },
+            {
+                "request": "scheduler.jobs.list",
+                "args": (None, "INCOMPLETE", 0, 25, 0, True),
+                "ret": [job_entry(1, "qemu-01", "Incomplete", "Test")],
+            },
+        ]
+    )
+    job = json.loads(call(started["server"], "jobs_list", health="INCOMPLETE"))
+    assert job["actual_device"] == "qemu-01"  # nosec
+    assert "error_type" not in job and "error_msg" not in job  # nosec
+    job = json.loads(
+        call(started["server"], "jobs_list", health="INCOMPLETE", verbose=True)
+    )
+    assert job["error_type"] == "Test"  # nosec
+
+
+def test_mcp_jobs_list_filters(server):
+    def page(start, ret):
+        return {
+            "request": "scheduler.jobs.list",
+            "args": ("FINISHED", None, start, 100, 60, True),
+            "ret": ret,
+        }
+
+    started = server(
+        [
+            version(),
+            page(
+                0,
+                [
+                    job_entry(6, "qemu-01", "Incomplete", "Infrastructure"),
+                    job_entry(5, "qemu-02", "Incomplete", "Infrastructure"),
+                    job_entry(4, "qemu-01", submitter="ci"),
+                ],
+            ),
+            page(
+                3,
+                [
+                    job_entry(3, "qemu-01", "Incomplete", "Infrastructure"),
+                    job_entry(2, "qemu-01", "Incomplete", "Test"),
+                ],
+            ),
+            page(5, []),
+        ]
+    )
+    jobs = decode_all(
+        call(
+            started["server"],
+            "jobs_list",
+            state="FINISHED",
+            since=60,
+            device="qemu-01",
+            submitter="lava-health",
+            error_type="Infrastructure",
+            start=1,
+        )
+    )
+    # Job 6 is skipped by start=1, the others do not match every filter
+    assert [job["id"] for job in jobs] == [3]  # nosec
+
+
+def test_mcp_jobs_list_filters_limit(server):
+    started = server(
+        [
+            version(),
+            {
+                "request": "scheduler.jobs.list",
+                "args": (None, None, 0, 100, 60, True),
+                "ret": [job_entry(i, "qemu-01") for i in range(3, 0, -1)],
+            },
+        ]
+    )
+    # The search stops as soon as 'limit' jobs matched
+    jobs = decode_all(
+        call(started["server"], "jobs_list", since=60, device="qemu-01", limit=2)
+    )
+    assert [job["id"] for job in jobs] == [3, 2]  # nosec
+
+
+def test_mcp_jobs_list_filters_scan_limit(server, monkeypatch):
+    monkeypatch.setattr(mcp_command, "JOBS_SCAN_LIMIT", 2)
+    started = server(
+        [
+            version(),
+            {
+                "request": "scheduler.jobs.list",
+                "args": (None, None, 0, 100, 60, True),
+                "ret": [job_entry(2, "qemu-02"), job_entry(1, "qemu-01")],
+            },
+        ]
+    )
+    jobs = decode_all(call(started["server"], "jobs_list", since=60, device="qemu-01"))
+    assert jobs[0]["id"] == 1  # nosec
+    assert jobs[-1] == {"scan_limit_reached": True, "scanned": 2}  # nosec
+
+
+def test_mcp_jobs_list_filters_without_since(server):
+    started = server([version()])
+    assert "'since' is required" in call(  # nosec
+        started["server"], "jobs_list", device="qemu-01"
+    )
+
+
+def worker_show(devices, name="worker-01"):
+    return {
+        "request": "scheduler.workers.show",
+        "args": (name,),
+        "ret": {"hostname": name, "devices": devices},
+    }
+
+
+def test_mcp_jobs_list_worker(server):
+    started = server(
+        [
+            version(),
+            worker_show(["qemu-01", "qemu-03"]),
+            {
+                "request": "scheduler.jobs.list",
+                "args": (None, None, 0, 100, 60, True),
+                "ret": [
+                    job_entry(3, "qemu-03"),
+                    job_entry(2, "qemu-02"),
+                    job_entry(1, "qemu-01", device_type="juno"),
+                ],
+            },
+            {
+                "request": "scheduler.jobs.list",
+                "args": (None, None, 3, 100, 60, True),
+                "ret": [],
+            },
+        ]
+    )
+    jobs = decode_all(
+        call(
+            started["server"],
+            "jobs_list",
+            since=60,
+            worker="worker-01",
+            device_type="qemu",
+        )
+    )
+    # qemu-02 is on another worker, job 1 is not a qemu job
+    assert [job["id"] for job in jobs] == [3]  # nosec
+
+
+def test_mcp_jobs_list_unknown_worker(server):
+    started = server(
+        [
+            version(),
+            {
+                "request": "scheduler.workers.show",
+                "args": ("worker-99",),
+                "ret": {"fault_code": 404},
+            },
+        ]
+    )
+    assert "fault string" in call(  # nosec
+        started["server"], "jobs_list", since=60, worker="worker-99"
+    )
+
+
 def test_mcp_job_logs(server):
     logs = '- {"dt": "2026-01-01T10:00:00", "lvl": "target", "msg": "booting"}\n'
     started = server(
