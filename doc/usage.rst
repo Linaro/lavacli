@@ -183,7 +183,11 @@ submitter or error type, on top of the state, health and time window the
 server filters on. LAVA does not know about these filters: the MCP server reads
 the jobs of the time window, which is then required, a page at a time and keeps
 the matching ones, reading at most 5000 jobs per call. A worker filter keeps
-the jobs of the devices attached to the worker now.
+the jobs of the devices attached to the worker now. Another tool counts the
+finished jobs of every device over a time window, optionally for one
+device-type or worker, and ranks the devices by failure rate (incomplete jobs
+out of the complete and incomplete ones), with the number of failures per
+error type: the LLM finds the failing devices without reading every job.
 
 A few tools change the instance: submitting and canceling a job, setting a
 device-type template or a device dictionary. They are advertised as

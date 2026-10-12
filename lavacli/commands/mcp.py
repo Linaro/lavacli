@@ -291,6 +291,87 @@ def handle(proxy, options, config):
         return matches
 
     @mcp.tool(annotations=READ_ONLY)
+    def jobs_stats(
+        since: int = 1440, device_type: str | None = None, worker: str | None = None
+    ) -> list:
+        """Count the finished jobs of every device, to rank them by failure rate.
+
+        Use it instead of paging through jobs_list to find out which devices
+        fail the most: the jobs are counted here, only one line per device is
+        returned.
+
+        Args:
+            since: Count the jobs that finished in the last N minutes
+                   (default: 1440, the last 24 hours)
+            device_type: Keep only the devices of this device-type
+                         (default: every device-type)
+            worker: Keep only the devices attached to this worker
+                    (default: every worker)
+
+        Returns:
+            One entry per device, the highest failure rate first, with its
+            'device', 'device_type', the number of 'total', 'complete',
+            'incomplete' and 'canceled' jobs, the 'failure_rate' (incomplete
+            out of complete + incomplete, canceled jobs left out) and
+            'error_types', the number of incomplete jobs per error type
+            (Infrastructure, Job, Test, ...). Look at the failing jobs of one
+            device with jobs_list(device=..., health='INCOMPLETE', since=...,
+            verbose=True).
+        """
+        if since <= 0:
+            raise ToolError("'since' should be a positive number of minutes")
+        worker_devices = worker_device_names(worker)
+        stats = {}
+        start = 0
+        while True:
+            jobs = rpc(
+                proxy.scheduler.jobs.list, "FINISHED", None, start, 100, since, True
+            )
+            if not jobs:
+                break
+            # Advance by what the server actually returned, not by what was asked.
+            start += len(jobs)
+            for job in jobs:
+                if device_type is not None and job.get("device_type") != device_type:
+                    continue
+                # Jobs canceled before being scheduled never got a device.
+                device = job.get("actual_device")
+                if not device:
+                    continue
+                if worker_devices is not None and device not in worker_devices:
+                    continue
+                entry = stats.setdefault(
+                    device,
+                    {
+                        "device": device,
+                        "device_type": job.get("device_type"),
+                        "total": 0,
+                        "complete": 0,
+                        "incomplete": 0,
+                        "canceled": 0,
+                        "error_types": {},
+                    },
+                )
+                entry["total"] += 1
+                health = (job.get("health") or "").lower()
+                if health in ("complete", "incomplete", "canceled"):
+                    entry[health] += 1
+                if health == "incomplete":
+                    error_type = job.get("error_type") or "Unknown"
+                    entry["error_types"][error_type] = (
+                        entry["error_types"].get(error_type, 0) + 1
+                    )
+
+        for entry in stats.values():
+            ran = entry["complete"] + entry["incomplete"]
+            entry["failure_rate"] = round(entry["incomplete"] / ran, 4) if ran else 0.0
+        return sorted(
+            stats.values(),
+            key=lambda e: (e["failure_rate"], e["incomplete"]),
+            reverse=True,
+        )
+
+    @mcp.tool(annotations=READ_ONLY)
     def job_show(job_id: str) -> dict:
         """Show the details of one test job.
 

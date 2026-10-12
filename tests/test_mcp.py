@@ -51,6 +51,7 @@ TOOLS = [
     "job_suites",
     "jobs_list",
     "jobs_queue",
+    "jobs_stats",
     "worker_show",
     "workers_list",
 ]
@@ -376,6 +377,114 @@ def test_mcp_jobs_list_unknown_worker(server):
     assert "fault string" in call(  # nosec
         started["server"], "jobs_list", since=60, worker="worker-99"
     )
+
+
+def test_mcp_jobs_stats_worker(server):
+    started = server(
+        [
+            version(),
+            worker_show(["qemu-01"]),
+            {
+                "request": "scheduler.jobs.list",
+                "args": ("FINISHED", None, 0, 100, 1440, True),
+                "ret": [job_entry(2, "qemu-02"), job_entry(1, "qemu-01")],
+            },
+            {
+                "request": "scheduler.jobs.list",
+                "args": ("FINISHED", None, 2, 100, 1440, True),
+                "ret": [],
+            },
+        ]
+    )
+    stats = json.loads(call(started["server"], "jobs_stats", worker="worker-01"))
+    assert stats["device"] == "qemu-01"  # nosec
+    assert stats["total"] == 1  # nosec
+
+
+def test_mcp_jobs_stats(server):
+    def job(device, health, error_type=None, device_type="qemu"):
+        return {
+            "actual_device": device,
+            "device_type": device_type,
+            "health": health,
+            "error_type": error_type,
+        }
+
+    def jobs_list(start, ret):
+        return {
+            "request": "scheduler.jobs.list",
+            "args": ("FINISHED", None, start, 100, 60, True),
+            "ret": ret,
+        }
+
+    started = server(
+        [
+            version(),
+            jobs_list(
+                0,
+                [
+                    job("qemu-01", "Complete"),
+                    job("qemu-01", "Incomplete", "Infrastructure"),
+                    job("qemu-02", "Complete"),
+                    # Canceled before being scheduled: no device
+                    job(None, "Canceled"),
+                ],
+            ),
+            jobs_list(
+                4,
+                [
+                    job("qemu-01", "Canceled"),
+                    job("juno-01", "Incomplete", "Test", "juno"),
+                ],
+            ),
+            jobs_list(6, []),
+        ]
+    )
+    stats = decode_all(call(started["server"], "jobs_stats", since=60))
+    assert [e["device"] for e in stats] == ["juno-01", "qemu-01", "qemu-02"]  # nosec
+    assert stats[1] == {  # nosec
+        "device": "qemu-01",
+        "device_type": "qemu",
+        "total": 3,
+        "complete": 1,
+        "incomplete": 1,
+        "canceled": 1,
+        "error_types": {"Infrastructure": 1},
+        "failure_rate": 0.5,
+    }
+    assert stats[2]["failure_rate"] == 0.0  # nosec
+
+
+def test_mcp_jobs_stats_device_type(server):
+    started = server(
+        [
+            version(),
+            {
+                "request": "scheduler.jobs.list",
+                "args": ("FINISHED", None, 0, 100, 1440, True),
+                "ret": [
+                    {
+                        "actual_device": "qemu-01",
+                        "device_type": "qemu",
+                        "health": "Complete",
+                    },
+                    {
+                        "actual_device": "juno-01",
+                        "device_type": "juno",
+                        "health": "Complete",
+                    },
+                ],
+            },
+            {
+                "request": "scheduler.jobs.list",
+                "args": ("FINISHED", None, 2, 100, 1440, True),
+                "ret": [],
+            },
+        ]
+    )
+    answer = json.loads(call(started["server"], "jobs_stats", device_type="juno"))
+    assert answer["device"] == "juno-01"  # nosec
+    assert "positive number" in call(started["server"], "jobs_stats", since=0)  # nosec
 
 
 def test_mcp_job_logs(server):
