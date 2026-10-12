@@ -189,6 +189,17 @@ device-type or worker, and ranks the devices by failure rate (incomplete jobs
 out of the complete and incomplete ones), with the number of failures per
 error type: the LLM finds the failing devices without reading every job.
 
+The server also provides prompts, ready-made requests that walk the LLM
+through a common investigation with these tools, optionally for one
+device-type or worker:
+
+* ``devices_status`` looks at the jobs of the last hours (24 by default),
+  groups the failures by root cause, tells for each one whether it looks like
+  an infrastructure or a test issue and ranks the devices by failure rate.
+* ``device_dictionaries_review`` reads the device dictionaries and looks for
+  configuration mistakes, like a command reaching the port of another device or
+  a resource assigned to two devices.
+
 A few tools change the instance: submitting and canceling a job, setting a
 device-type template or a device dictionary. They are advertised as
 such in their MCP annotations, so that the client can ask for a confirmation

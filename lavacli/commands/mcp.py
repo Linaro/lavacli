@@ -858,6 +858,136 @@ def handle(proxy, options, config):
         except (OSError, ValueError) as exc:
             raise ToolError(str(exc)) from exc
 
+    ###########
+    # Prompts #
+    ###########
+    def scope(device_type, worker):
+        """Describe the devices a prompt is restricted to."""
+        parts = []
+        if device_type:
+            parts.append(f"of the device-type '{device_type}'")
+        if worker:
+            parts.append(f"attached to the worker '{worker}'")
+        return " ".join(parts)
+
+    def scope_filters(device_type, worker):
+        """Render the filters of a prompt as tool arguments."""
+        return "".join(
+            f", {key}='{value}'"
+            for key, value in (("device_type", device_type), ("worker", worker))
+            if value
+        )
+
+    @mcp.prompt()
+    def devices_status(
+        hours: int = 24, device_type: str | None = None, worker: str | None = None
+    ) -> str:
+        """Report the status of the devices from the jobs of the last hours.
+
+        Args:
+            hours: Look at the jobs that finished in the last N hours
+                   (default: 24)
+            device_type: Only look at the devices of this device-type
+            worker: Only look at the devices attached to this worker
+        """
+        since = hours * 60
+        devices = scope(device_type, worker)
+        filters = scope_filters(device_type, worker)
+        return f"""Look at the jobs that finished in the last {hours} hours on the \
+LAVA instance{" for the devices " + devices if devices else ""}. Group the \
+failures by root cause and, for each group, tell me which device-types and \
+devices are affected and whether it looks like an infrastructure or a test \
+issue. Then tell me which devices fail the most.
+
+1. Read the 'user/advanced-tutorials/debugging-job' documentation page: it \
+lists the common failures and how to recognize them in the logs.
+2. Rank the devices with jobs_stats(since={since}{filters}). Rank them by \
+failure rate, not by number of failures: a device running many jobs fails more \
+often without being worse than the others.
+3. List the failing jobs with jobs_list(health='INCOMPLETE', since={since}, \
+verbose=True{filters}). Keep reading while the answer is full, and never take \
+an answer ending with 'scan_limit_reached' for the complete list.
+4. For each failure, read the end of its log with job_logs(start=-100) and, \
+when that is not enough, the lines before. Read job_definition to know what \
+was under test (the images, the firmware or kernel builds) and device_show \
+to know whether the device is still usable.
+5. Group the failures by root cause, from what the logs show, not from the \
+error_type or the error_msg alone: LAVA sometimes labels a dead board or a \
+power failure as a Test error.
+6. Decide between infrastructure and test for each group:
+   * a health-check (submitter 'lava-health') runs a known-good image: when it \
+fails, suspect the board, its power control or its serial line;
+   * compare the failing device with the other devices of its device-type, \
+with jobs_list(device_type=..., since={since}) or jobs_stats: a failure seen on \
+one board only points at that board, the same failure on every board points at \
+the job or the software under test;
+   * compare the devices of the same worker: failures shared by every device \
+of a worker point at the worker, failures of a few devices at their own \
+hardware or configuration;
+   * failures of many devices within a few minutes point at a shared \
+resource, like a download server or the network.
+   When a device shows hardware or power failures, read its \
+device_dictionary(render=False): a wrong value (port, serial number, \
+command copied from another device) explains failures that the logs alone do \
+not.
+7. When the window holds too few failures to tell, say so and widen it.
+
+Answer with one section per root cause (the jobs, device-types and devices \
+affected, what happened, the infrastructure or test verdict and why, how \
+confident you are), then a table of the devices ranked by failure rate and \
+the next steps. Do not change the instance: no job submission, cancellation or \
+configuration change without asking first."""
+
+    @mcp.prompt()
+    def device_dictionaries_review(
+        device_type: str | None = None, worker: str | None = None
+    ) -> str:
+        """Look for mistakes in the device dictionaries of the devices.
+
+        Args:
+            device_type: Only review the devices of this device-type
+            worker: Only review the devices attached to this worker
+        """
+        devices = scope(device_type, worker)
+        filters = scope_filters(device_type, worker)
+        if device_type:
+            listing = f"device_type_devices(name='{device_type}')"
+        else:
+            listing = "devices_list()"
+        if worker:
+            listing += f", keeping the devices listed by worker_show(name='{worker}')"
+        return f"""Look at the device dictionary of every device{" " + devices if \
+devices else ""} of the LAVA instance and find the configuration mistakes, \
+like a value copied from another device and never updated.
+
+1. List the devices with {listing}. Leave out the retired devices.
+2. Read the dictionary of each one with device_dictionary(render=False): it \
+holds the per-device values, without the device-type template around them.
+3. Within each device-type, compare the values of every device, line by line. \
+A device usually differs from its siblings only by its own resources: a value \
+that matches a sibling's resource, or a command not using the device's own \
+values, is suspicious. For instance a power or reset command reaching another \
+device's port, or a serial number that is not the one the device declares \
+elsewhere in its dictionary. Check if the two devices are on the same worker \
+or not as two devices on two different workers, might use the exact same \
+commands. \
+4. Across every device read, look for a physical resource assigned to two \
+devices: servo or debug ports, serial numbers of the boards and the debug \
+cables, console ports on each worker, PDU outlets and relays, USB hub ports, \
+SD-mux ids, IP and MAC addresses.
+5. Also report the commands that cannot work: an empty power-off command, a \
+reset that never powers the board off, a command that only echoes.
+6. For each suspicious device, check with jobs_stats(since=10080{filters}) and \
+jobs_list(device=..., health='INCOMPLETE', since=10080, verbose=True) whether \
+it fails, and whether the logs show the wrong value in use.
+
+Answer with a table of the findings ranked by severity: a bug causing \
+failures, a mistake not failing yet, probably deliberate, cosmetic. For each \
+one, give the devices, the faulty lines and the value they should have when \
+it is known. Say how many dictionaries were read and which checks found \
+nothing. Do not change any device dictionary: propose the fix and wait for a \
+confirmation."""
+
     # Could be removed once
     # https://github.com/modelcontextprotocol/python-sdk/issues/2663 is merged
     signal.signal(signal.SIGINT, lambda *_: os._exit(0))

@@ -1059,3 +1059,50 @@ def test_mcp_tools_annotations(server):
         read_only = tool.name not in WRITE_TOOLS
         assert tool.annotations.readOnlyHint is read_only  # nosec
         assert tool.annotations.destructiveHint is not read_only  # nosec
+
+
+PROMPTS = ["device_dictionaries_review", "devices_status"]
+
+
+def prompt(server, name, /, **arguments):
+    """Render one prompt and return its text."""
+    result = asyncio.run(server.get_prompt(name, arguments))
+    return "".join(message.content.text for message in result.messages)
+
+
+def test_mcp_prompts(server):
+    started = server([version()])
+    prompts = asyncio.run(started["server"].list_prompts())
+    assert sorted(p.name for p in prompts) == PROMPTS  # nosec
+    for p in prompts:
+        # Every argument is optional: the prompts work on the whole instance.
+        assert not any(arg.required for arg in p.arguments)  # nosec
+
+
+def test_mcp_prompt_devices_status(server):
+    started = server([version()])
+    text = prompt(started["server"], "devices_status")
+    assert "last 24 hours" in text  # nosec
+    assert "jobs_stats(since=1440)" in text  # nosec
+    assert "jobs_list(health='INCOMPLETE', since=1440, verbose=True)" in text  # nosec
+    assert "device-type '" not in text  # nosec
+
+    text = prompt(
+        started["server"], "devices_status", hours="48", device_type="juno", worker="w4"
+    )
+    assert "last 48 hours" in text  # nosec
+    assert "of the device-type 'juno' attached to the worker 'w4'" in text  # nosec
+    assert "jobs_stats(since=2880, device_type='juno', worker='w4')" in text  # nosec
+
+
+def test_mcp_prompt_device_dictionaries_review(server):
+    started = server([version()])
+    text = prompt(started["server"], "device_dictionaries_review")
+    assert "devices_list()" in text  # nosec
+    assert "device_dictionary(render=False)" in text  # nosec
+
+    text = prompt(
+        started["server"], "device_dictionaries_review", device_type="juno", worker="w4"
+    )
+    assert "device_type_devices(name='juno')" in text  # nosec
+    assert "worker_show(name='w4')" in text  # nosec
