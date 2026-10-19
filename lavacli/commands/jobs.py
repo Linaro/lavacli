@@ -504,6 +504,7 @@ if os.environ.get("FORCE_COLOR") or sys.stdout.isatty():
         "feedback": "\033[0;33m",
         "results": "\033[1;34m",
         "action": "\033[1m",
+        "command": "\033[1;36m",
         "dt": "\033[0;90m",
         "end": "\033[0m",
     }
@@ -519,6 +520,7 @@ else:
         "feedback": "",
         "results": "",
         "action": "",
+        "command": "",
         "dt": "",
         "end": "",
     }
@@ -619,9 +621,10 @@ def job_definition(proxy, job_id):
 def describe_command(msg):
     """Format a command, from ['laacli', 'power', 'off'] to $ laacli power off"""
     try:
-        return "$ " + shlex.join(ast.literal_eval(msg))
+        cmd = shlex.join(ast.literal_eval(msg))
     except (SyntaxError, ValueError, TypeError):
-        return "$ " + msg
+        cmd = msg
+    return COLORS["command"] + "$ " + cmd + COLORS["end"]
 
 
 RESULT_ICONS = {
