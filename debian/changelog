@@ -1,3 +1,10 @@
+lavacli (3.1.0-1) unstable; urgency=medium
+
+  [ Rémi Duraffort ]
+  * New upstream release
+
+ -- Rémi Duraffort <remi.duraffort@linaro.org>  Mon, 19 Oct 2026 14:29:43 +0200
+
 lavacli (3.0.0-1) unstable; urgency=medium
 
   [ Rémi Duraffort ]
