@@ -903,8 +903,9 @@ failures by root cause and, for each group, tell me which device-types and \
 devices are affected and whether it looks like an infrastructure or a test \
 issue. Then tell me which devices fail the most.
 
-1. Read the 'user/advanced-tutorials/debugging-job' documentation page: it \
-lists the common failures and how to recognize them in the logs.
+1. Read the documentation with \
+documentation_fetch(page='user/advanced-tutorials/debugging-job'): it lists \
+the common failures and how to recognize them in the logs.
 2. Rank the devices with jobs_stats(since={since}{filters}). Rank them by \
 failure rate, not by number of failures: a device running many jobs fails more \
 often without being worse than the others.
