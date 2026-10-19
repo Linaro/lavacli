@@ -898,10 +898,10 @@ def handle(proxy, options, config):
         devices = scope(device_type, worker)
         filters = scope_filters(device_type, worker)
         return f"""Look at the jobs that finished in the last {hours} hours on the \
-LAVA instance{" for the devices " + devices if devices else ""}. Group the \
-failures by root cause and, for each group, tell me which device-types and \
-devices are affected and whether it looks like an infrastructure or a test \
-issue. Then tell me which devices fail the most.
+LAVA instance at {instance}{" for the devices " + devices if devices else ""}. \
+Group the failures by root cause and, for each group, tell me which \
+device-types and devices are affected and whether it looks like an \
+infrastructure or a test issue. Then tell me which devices fail the most.
 
 1. Read the documentation with \
 documentation_fetch(page='user/advanced-tutorials/debugging-job'): it lists \
@@ -962,9 +962,9 @@ configuration change without asking first."""
         if worker:
             listing += f", keeping the devices listed by worker_show(name='{worker}')"
         return f"""Look at the device dictionary of every \
-device{" " + devices if devices else ""} of the LAVA instance and find the \
-configuration mistakes, like a value copied from another device and never \
-updated.
+device{" " + devices if devices else ""} of the LAVA instance at {instance} \
+and find the configuration mistakes, like a value copied from another device \
+and never updated.
 
 1. List the devices with {listing}. Leave out the retired devices.
 2. Read the dictionary of each one with device_dictionary(render=False): it \
