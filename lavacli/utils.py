@@ -23,6 +23,7 @@ from urllib.parse import urlparse
 
 from ruamel.yaml import YAML
 
+DEVICE_HEALTHS = ["GOOD", "UNKNOWN", "LOOPING", "BAD", "MAINTENANCE", "RETIRED"]
 JOB_HEALTHS = ["UNKNOWN", "COMPLETE", "INCOMPLETE", "CANCELED"]
 JOB_STATES = [
     "SUBMITTED",
@@ -32,6 +33,7 @@ JOB_STATES = [
     "CANCELING",
     "FINISHED",
 ]
+WORKER_HEALTHS = ["ACTIVE", "MAINTENANCE", "RETIRED"]
 
 VERSION_LATEST = (3000, 1)
 

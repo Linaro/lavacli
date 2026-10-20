@@ -25,7 +25,7 @@ import time
 
 import jinja2
 
-from lavacli.utils import binary2str, safe_yaml
+from lavacli.utils import DEVICE_HEALTHS, binary2str, safe_yaml
 
 
 def configure_parser(parser, version):
@@ -46,7 +46,7 @@ def configure_parser(parser, version):
     devices_add.add_argument(
         "--health",
         default=None,
-        choices=["GOOD", "UNKNOWN", "LOOPING", "BAD", "MAINTENANCE", "RETIRED"],
+        choices=DEVICE_HEALTHS,
         help="device health",
     )
 
@@ -261,7 +261,7 @@ def configure_parser(parser, version):
     devices_update.add_argument(
         "--health",
         default=None,
-        choices=["GOOD", "UNKNOWN", "LOOPING", "BAD", "MAINTENANCE", "RETIRED"],
+        choices=DEVICE_HEALTHS,
         help="device health",
     )
 

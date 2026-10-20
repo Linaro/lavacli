@@ -21,7 +21,7 @@ import json
 import sys
 import time
 
-from lavacli.utils import binary2str, safe_yaml
+from lavacli.utils import WORKER_HEALTHS, binary2str, safe_yaml
 
 
 def positive_integer(value):
@@ -203,7 +203,7 @@ def configure_parser(parser, version):
         "--health",
         type=str,
         default=None,
-        choices=["ACTIVE", "MAINTENANCE", "RETIRED"],
+        choices=WORKER_HEALTHS,
         help="worker health",
     )
     if version >= (2020, 1):
