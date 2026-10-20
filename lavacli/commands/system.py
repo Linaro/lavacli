@@ -30,7 +30,7 @@ def configure_parser(parser, version):
     sub.add_parser("api", help="print server API version")
 
     # "certificate"
-    if version >= (2020, 4):
+    if (2020, 4) <= version <= (2020, 8):
         sub.add_parser("certificate")
 
     # "maintenance"

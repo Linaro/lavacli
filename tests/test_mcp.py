@@ -34,25 +34,31 @@ TOOLS = [
     "device_show",
     "device_type_devices",
     "device_type_health_check",
+    "device_type_health_check_set",
     "device_type_show",
     "device_type_template",
     "device_type_template_set",
     "device_types_list",
+    "device_update",
     "devices_list",
     "documentation_fetch",
     "documentation_list",
     "job_cancel",
+    "job_config",
     "job_definition",
+    "job_find_errors",
     "job_logs",
     "job_metadata",
     "job_results",
     "job_show",
     "job_submit",
     "job_suites",
+    "job_validate",
     "jobs_list",
     "jobs_queue",
     "jobs_stats",
     "worker_show",
+    "worker_update",
     "workers_list",
 ]
 
@@ -1025,6 +1031,276 @@ def test_mcp_device_type_template_set(server):
     )
 
 
+def test_mcp_job_config(server):
+    started = server(
+        [
+            version(),
+            {
+                "request": "scheduler.jobs.configuration",
+                "args": ("1234",),
+                "ret": [
+                    xmlrpc.client.Binary(b"job_name: test\n"),
+                    xmlrpc.client.Binary(b"device_info: []\n"),
+                    None,
+                    xmlrpc.client.Binary(b"overrides: {}\n"),
+                    None,
+                ],
+            },
+        ]
+    )
+    answer = json.loads(call(started["server"], "job_config", job_id="1234"))
+    assert answer == {  # nosec
+        "definition": "job_name: test\n",
+        "device": "device_info: []\n",
+        "dispatcher": None,
+        "env": "overrides: {}\n",
+        "env_dut": None,
+    }
+
+
+def test_mcp_job_find_errors(server):
+    logs = """- {"dt": "2026-01-01T00:00:00", "lvl": "info", "msg": "start"}
+- {"dt": "2026-01-01T00:00:01", "lvl": "error", "msg": "error 1"}
+- {"dt": "2026-01-01T00:00:02", "lvl": "target", "msg": "kernel panic"}
+- {"dt": "2026-01-01T00:00:03", "lvl": "exception", "msg": "error 2"}
+- {"dt": "2026-01-01T00:00:04", "lvl": "error", "msg": "error 3"}
+"""
+    full_log = {
+        "request": "scheduler.jobs.logs",
+        "args": ("1234", 0, None),
+        "ret": [True, xmlrpc.client.Binary(logs.encode("utf-8"))],
+    }
+    started = server([version(), full_log, full_log])
+    answer = json.loads(call(started["server"], "job_find_errors", job_id="1234"))
+    assert answer["total"] == 5  # nosec
+    assert answer["count"] == 3  # nosec
+    assert [(e["line"], e["msg"]) for e in answer["errors"]] == [  # nosec
+        (1, "error 1"),
+        (3, "error 2"),
+        (4, "error 3"),
+    ]
+    # Only the last errors
+    answer = json.loads(
+        call(started["server"], "job_find_errors", job_id="1234", limit=2)
+    )
+    assert answer["count"] == 3  # nosec
+    assert [e["msg"] for e in answer["errors"]] == ["error 2", "error 3"]  # nosec
+    assert "positive" in call(  # nosec
+        started["server"], "job_find_errors", job_id="1234", limit=-1
+    )
+
+
+def test_mcp_job_validate(server):
+    started = server(
+        [
+            version(),
+            {
+                "request": "scheduler.jobs.validate",
+                "args": ("job_name: test\n", False),
+                "ret": {},
+            },
+            {
+                "request": "scheduler.jobs.validate",
+                "args": ("job_name: 1\n", True),
+                "ret": {"path": "job_name", "msg": "expected str"},
+            },
+        ]
+    )
+    answer = json.loads(
+        call(started["server"], "job_validate", definition="job_name: test\n")
+    )
+    assert answer == {"valid": True}  # nosec
+    answer = json.loads(
+        call(
+            started["server"],
+            "job_validate",
+            definition="job_name: 1\n",
+            strict=True,
+        )
+    )
+    assert answer == {  # nosec
+        "valid": False,
+        "path": "job_name",
+        "msg": "expected str",
+    }
+
+
+def test_mcp_device_type_health_check_set(server):
+    definition = "job_name: health-check\n"
+    started = server(
+        [
+            version(),
+            {
+                "request": "scheduler.device_types.set_health_check",
+                "args": ("qemu", definition),
+                "ret": None,
+            },
+            {
+                "request": "scheduler.device_types.set_health_check",
+                "args": ("qemu", ""),
+                "ret": None,
+            },
+        ]
+    )
+    assert "updated" in call(  # nosec
+        started["server"],
+        "device_type_health_check_set",
+        name="qemu",
+        definition=definition,
+    )
+    assert "removed" in call(  # nosec
+        started["server"], "device_type_health_check_set", name="qemu", definition=""
+    )
+
+
+@pytest.mark.parametrize(
+    "server_version,args",
+    [
+        ("2022.01", ("qemu-01", None, None, None, None, "MAINTENANCE", None)),
+        ("2025.01", ("qemu-01", None, None, None, None, "MAINTENANCE", None, None)),
+        (
+            "2025.12",
+            ("qemu-01", None, None, None, None, "MAINTENANCE", None, None, "broken"),
+        ),
+    ],
+)
+def test_mcp_device_update_health(server, server_version, args):
+    started = server(
+        [
+            version(server_version),
+            {"request": "scheduler.devices.update", "args": args, "ret": None},
+            {
+                "request": "scheduler.devices.show",
+                "args": ("qemu-01",),
+                "ret": {"hostname": "qemu-01", "current_job": 1234},
+            },
+        ]
+    )
+    answer = json.loads(
+        call(
+            started["server"],
+            "device_update",
+            name="qemu-01",
+            health="MAINTENANCE",
+            reason="broken",
+        )
+    )
+    assert answer == {"device": "qemu-01", "current_job": 1234}  # nosec
+
+
+def test_mcp_device_update_properties(server):
+    started = server(
+        [
+            version(),
+            {
+                "request": "scheduler.devices.update",
+                "args": (
+                    "qemu-01",
+                    "worker-02",
+                    None,
+                    "lab",
+                    True,
+                    None,
+                    "desc",
+                    "kvm",
+                ),
+                "ret": None,
+            },
+        ]
+    )
+    answer = call(
+        started["server"],
+        "device_update",
+        name="qemu-01",
+        worker="worker-02",
+        group="lab",
+        public=True,
+        description="desc",
+        device_type="kvm",
+    )
+    # The running job is only looked for when the device stops taking jobs
+    assert json.loads(answer) == {"device": "qemu-01"}  # nosec
+
+
+def test_mcp_device_update_invalid(server):
+    started = server([version()])
+    assert "invalid health 'ACTIVE'" in call(  # nosec
+        started["server"], "device_update", name="qemu-01", health="ACTIVE"
+    )
+    assert "exclusive" in call(  # nosec
+        started["server"], "device_update", name="qemu-01", user="me", group="lab"
+    )
+
+
+@pytest.mark.parametrize(
+    "server_version,args",
+    [
+        ("2019.12", ("worker-01", "desc", "MAINTENANCE")),
+        ("2025.01", ("worker-01", "desc", "MAINTENANCE", 2)),
+    ],
+)
+def test_mcp_worker_update(server, server_version, args):
+    started = server(
+        [
+            version(server_version),
+            {"request": "scheduler.workers.update", "args": args, "ret": None},
+            {
+                "request": "scheduler.workers.show",
+                "args": ("worker-01",),
+                "ret": {"hostname": "worker-01", "devices": ["qemu-01", "qemu-02"]},
+            },
+            {
+                "request": "scheduler.devices.list",
+                "args": (),
+                "ret": [
+                    {"hostname": "qemu-01", "current_job": 1234},
+                    {"hostname": "qemu-02", "current_job": None},
+                    {"hostname": "qemu-03", "current_job": 5678},
+                ],
+            },
+        ]
+    )
+    answer = json.loads(
+        call(
+            started["server"],
+            "worker_update",
+            name="worker-01",
+            health="MAINTENANCE",
+            description="desc",
+            job_limit=2,
+        )
+    )
+    assert answer == {  # nosec
+        "worker": "worker-01",
+        "running_jobs": {"qemu-01": 1234},
+    }
+
+
+def test_mcp_worker_update_active(server):
+    started = server(
+        [
+            version(),
+            {
+                "request": "scheduler.workers.update",
+                "args": ("worker-01", None, "ACTIVE", None),
+                "ret": None,
+            },
+        ]
+    )
+    answer = call(started["server"], "worker_update", name="worker-01", health="ACTIVE")
+    assert json.loads(answer) == {"worker": "worker-01"}  # nosec
+
+
+def test_mcp_worker_update_invalid(server):
+    started = server([version()])
+    assert "invalid health 'GOOD'" in call(  # nosec
+        started["server"], "worker_update", name="worker-01", health="GOOD"
+    )
+    assert "positive" in call(  # nosec
+        started["server"], "worker_update", name="worker-01", job_limit=-1
+    )
+
+
 def test_mcp_device_dictionary_set(server):
     config = "{% extends 'qemu.jinja2' %}\n"
     started = server(
@@ -1061,9 +1337,12 @@ def test_mcp_device_dictionary_set_refused(server):
 
 WRITE_TOOLS = [
     "device_dictionary_set",
+    "device_type_health_check_set",
     "device_type_template_set",
+    "device_update",
     "job_cancel",
     "job_submit",
+    "worker_update",
 ]
 
 

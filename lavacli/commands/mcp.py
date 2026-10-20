@@ -28,7 +28,15 @@ import xmlrpc.client
 
 from lavacli import docs
 from lavacli.__about__ import __version__
-from lavacli.utils import JOB_HEALTHS, JOB_STATES, exc2str, safe_yaml, uri_hostname
+from lavacli.utils import (
+    DEVICE_HEALTHS,
+    JOB_HEALTHS,
+    JOB_STATES,
+    WORKER_HEALTHS,
+    exc2str,
+    safe_yaml,
+    uri_hostname,
+)
 
 # Jobs read at most by one filtered jobs_list call
 JOBS_SCAN_LIMIT = 5000
@@ -78,7 +86,8 @@ or multiple steps where not ran properly and the results may be incomplete or
 invalid.
 
 Most tools only read the instance. A few change it: job_submit, job_cancel,
-device_type_template_set and device_dictionary_set.
+device_type_template_set, device_type_health_check_set, device_update,
+device_dictionary_set and worker_update.
 
 A device-type template or a device dictionary is the configuration LAVA uses to
 run every job on the matching boards: read the current one and check the
@@ -398,6 +407,27 @@ def handle(proxy, options, config):
         return str(rpc(proxy.scheduler.jobs.definition, job_id))
 
     @mcp.tool(annotations=READ_ONLY)
+    def job_config(job_id: str) -> dict:
+        """Return the configuration files the dispatcher used to run one job.
+
+        Use it to rule out a misconfiguration of the device or of the worker:
+        these are the files as the dispatcher received them, after LAVA
+        rendered the device dictionary and the device-type template.
+
+        Args:
+            job_id: Job id, e.g. '1234'
+
+        Returns:
+            'definition' (the job definition, split per role for multinode),
+            'device' (the rendered device configuration), 'dispatcher' (the
+            worker configuration), 'env' and 'env_dut' (the environment
+            variables of the worker and of the board). A file the job did not
+            use is null.
+        """
+        names = ("definition", "device", "dispatcher", "env", "env_dut")
+        return dict(zip(names, rpc(proxy.scheduler.jobs.configuration, job_id)))
+
+    @mcp.tool(annotations=READ_ONLY)
     def job_logs(job_id: str, start: int = 0, limit: int = 100) -> dict:
         """Return the logs of one test job.
 
@@ -479,6 +509,61 @@ def handle(proxy, options, config):
         return answer
 
     @mcp.tool(annotations=READ_ONLY)
+    def job_find_errors(job_id: str, limit: int = 100) -> dict:
+        """Return the errors logged by one test job.
+
+        A shortcut to the cause of a failure: only the log lines with the
+        'error' or 'exception' level are returned. Read the lines before them
+        with job_logs(start=line - 50, limit=50): the error is usually the
+        consequence of what the board printed just before.
+
+        Args:
+            job_id: Job id, e.g. '1234'
+            limit: Return at most the N last errors (default: 100), 0 for
+                   every error
+
+        Returns:
+            'total' is the number of lines of the log, 'count' the number of
+            errors found and each entry of 'errors' has 'line' (its index in
+            the log, for job_logs), 'dt', 'lvl' and 'msg'.
+        """
+        if limit < 0:
+            raise ToolError("'limit' should be a positive number")
+        _, data = rpc(proxy.scheduler.jobs.logs, job_id, 0, None)
+        logs = safe_yaml.load(str(data)) or []
+        errors = [
+            {"line": index, **entry}
+            for index, entry in enumerate(logs)
+            if entry.get("lvl") in ("error", "exception")
+        ]
+        return {
+            "total": len(logs),
+            "count": len(errors),
+            "errors": to_json(errors[-limit:] if limit else errors),
+        }
+
+    @mcp.tool(annotations=READ_ONLY)
+    def job_validate(definition: str, strict: bool = False) -> dict:
+        """Check a job definition against the schema of the instance.
+
+        Nothing is submitted. Call it before job_submit: a definition the
+        schema refuses is rejected at submission time anyway.
+
+        Args:
+            definition: The yaml job definition
+            strict: Also refuse the keys the schema does not know about
+                    (default: False)
+
+        Returns:
+            'valid', and for an invalid definition 'path' (the faulty key)
+            and 'msg' (why it is refused).
+        """
+        ret = rpc(proxy.scheduler.jobs.validate, definition, strict)
+        if not ret:
+            return {"valid": True}
+        return {"valid": False, "path": ret.get("path"), "msg": ret.get("msg")}
+
+    @mcp.tool(annotations=READ_ONLY)
     def jobs_queue(device_types: list[str] | None = None, limit: int = 25) -> list:
         """List the jobs waiting for a device to become available.
 
@@ -498,7 +583,8 @@ def handle(proxy, options, config):
 
         Writing a definition from scratch rarely works: start from the
         job_definition of a job that ran on the same device-type, or read the
-        documentation of the job definition format first.
+        documentation of the job definition format first. Check it with
+        job_validate before submitting.
 
         Args:
             definition: The yaml job definition
@@ -721,6 +807,27 @@ def handle(proxy, options, config):
         """
         return str(rpc(proxy.scheduler.device_types.get_health_check, name))
 
+    @mcp.tool(annotations=WRITE)
+    def device_type_health_check_set(name: str, definition: str) -> str:
+        """Replace the health-check job definition of one device-type.
+
+        The health-check is used for every health-check started from then on,
+        on every device of the device-type at once: a broken one sends every
+        device to the BAD health. Read the current one with
+        device_type_health_check and keep everything that is not being
+        changed. Check the new definition with job_validate before setting
+        it.
+
+        Args:
+            name: Device-type name, e.g. 'qemu'
+            definition: The whole yaml job definition, not a patch of it. An
+                        empty definition removes the health-check.
+        """
+        rpc(proxy.scheduler.device_types.set_health_check, name, definition)
+        if not definition:
+            return f"health-check of device-type '{name}' removed"
+        return f"health-check of device-type '{name}' updated"
+
     ###########
     # Devices #
     ###########
@@ -752,6 +859,64 @@ def handle(proxy, options, config):
             tags, current job and whether a device dictionary is set.
         """
         return rpc(proxy.scheduler.devices.show, name)
+
+    @mcp.tool(annotations=WRITE)
+    def device_update(
+        name: str,
+        health: str | None = None,
+        description: str | None = None,
+        worker: str | None = None,
+        device_type: str | None = None,
+        user: str | None = None,
+        group: str | None = None,
+        public: bool | None = None,
+        reason: str | None = None,
+    ) -> dict:
+        """Update the properties of one device.
+
+        Only the given properties are changed. Setting the health to
+        MAINTENANCE or RETIRED stops the device from taking new jobs, but does
+        not cancel the job it is running: the answer gives that job, which
+        should only be canceled with job_cancel when the user asked for it.
+        Setting the health to UNKNOWN makes LAVA run a health-check before any
+        other job.
+
+        Args:
+            name: Device hostname, e.g. 'qemu-01'
+            health: New health — one of: GOOD, UNKNOWN, LOOPING, BAD,
+                    MAINTENANCE, RETIRED
+            description: New description
+            worker: Hostname of the worker the device is attached to
+            device_type: New device-type. Ignored by servers older than
+                         2022.4.
+            user: Username of the owner, exclusive with 'group'
+            group: Name of the group owning the device, exclusive with 'user'
+            public: Whether every user can see the device
+            reason: Why the health changed, kept in the device history.
+                    Ignored by servers older than 2025.12.
+
+        Returns:
+            'device', and for the MAINTENANCE and RETIRED healths
+            'current_job', the id of the job still running on the device or
+            null.
+        """
+        if health is not None and health not in DEVICE_HEALTHS:
+            raise ToolError(
+                f"invalid health '{health}': expected one of {DEVICE_HEALTHS}"
+            )
+        if user is not None and group is not None:
+            raise ToolError("'user' and 'group' are exclusive")
+        args = [name, worker, user, group, public, health, description]
+        if version >= (2022, 4):
+            args.append(device_type)
+        if version >= (2025, 12):
+            args.append(reason)
+        rpc(proxy.scheduler.devices.update, *args)
+        answer = {"device": name}
+        if health in ("MAINTENANCE", "RETIRED"):
+            device = rpc(proxy.scheduler.devices.show, name)
+            answer["current_job"] = device["current_job"]
+        return answer
 
     @mcp.tool(annotations=READ_ONLY)
     def device_dictionary(name: str, render: bool = True) -> str:
@@ -822,6 +987,52 @@ def handle(proxy, options, config):
         # reason to be handed over to an LLM.
         worker.pop("token", None)
         return worker
+
+    @mcp.tool(annotations=WRITE)
+    def worker_update(
+        name: str,
+        health: str | None = None,
+        description: str | None = None,
+        job_limit: int | None = None,
+    ) -> dict:
+        """Update the properties of one worker.
+
+        Only the given properties are changed. A worker in MAINTENANCE or
+        RETIRED does not start new jobs on any of its devices, but does not
+        cancel the jobs they are running: the answer gives those jobs, which
+        should only be canceled with job_cancel when the user asked for it.
+
+        Args:
+            name: Worker hostname, e.g. 'worker-01'
+            health: New health — one of: ACTIVE, MAINTENANCE, RETIRED
+            description: New description
+            job_limit: Maximum number of jobs running at once on the worker,
+                       0 for no limit. Ignored by servers older than 2020.1.
+
+        Returns:
+            'worker', and for the MAINTENANCE and RETIRED healths
+            'running_jobs', the mapping of device hostname -> id of the job
+            still running on it.
+        """
+        if health is not None and health not in WORKER_HEALTHS:
+            raise ToolError(
+                f"invalid health '{health}': expected one of {WORKER_HEALTHS}"
+            )
+        if job_limit is not None and job_limit < 0:
+            raise ToolError("'job_limit' should be a positive number")
+        args = [name, description, health]
+        if version >= (2020, 1):
+            args.append(job_limit)
+        rpc(proxy.scheduler.workers.update, *args)
+        answer = {"worker": name}
+        if health in ("MAINTENANCE", "RETIRED"):
+            devices = worker_device_names(name)
+            answer["running_jobs"] = {
+                device["hostname"]: device["current_job"]
+                for device in rpc(proxy.scheduler.devices.list)
+                if device["hostname"] in devices and device["current_job"] is not None
+            }
+        return answer
 
     #################
     # Documentation #
