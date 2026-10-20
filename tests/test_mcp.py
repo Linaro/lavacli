@@ -20,6 +20,7 @@
 
 import asyncio
 import json
+import re
 import sys
 import xmlrpc.client
 
@@ -1374,6 +1375,17 @@ def test_mcp_prompts(server):
         assert not any(arg.required for arg in p.arguments)  # nosec
 
 
+@pytest.mark.parametrize("name", PROMPTS)
+def test_mcp_prompt_tools(server, name):
+    """The prompts only call tools that exist."""
+    started = server([version()])
+    for arguments in ({}, {"device_type": "juno", "worker": "w4"}):
+        text = prompt(started["server"], name, **arguments)
+        called = set(re.findall(r"\b([a-z_]+)\(", text))
+        assert called  # nosec
+        assert called <= set(TOOLS), called - set(TOOLS)  # nosec
+
+
 def test_mcp_prompt_devices_status(server):
     started = server([version()])
     text = prompt(started["server"], "devices_status")
@@ -1381,6 +1393,9 @@ def test_mcp_prompt_devices_status(server):
     assert "jobs_stats(since=1440)" in text  # nosec
     assert "jobs_list(health='INCOMPLETE', since=1440, verbose=True)" in text  # nosec
     assert "device-type '" not in text  # nosec
+    assert "job_find_errors" in text  # nosec
+    assert "job_config" in text  # nosec
+    assert "device_update(health='MAINTENANCE'" in text  # nosec
 
     text = prompt(
         started["server"], "devices_status", hours="48", device_type="juno", worker="w4"
@@ -1395,6 +1410,7 @@ def test_mcp_prompt_device_dictionaries_review(server):
     text = prompt(started["server"], "device_dictionaries_review")
     assert "devices_list()" in text  # nosec
     assert "device_dictionary(render=False)" in text  # nosec
+    assert "job_config" in text  # nosec
 
     text = prompt(
         started["server"], "device_dictionaries_review", device_type="juno", worker="w4"

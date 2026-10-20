@@ -1123,7 +1123,10 @@ often without being worse than the others.
 3. List the failing jobs with jobs_list(health='INCOMPLETE', since={since}, \
 verbose=True{filters}). Keep reading while the answer is full, and never take \
 an answer ending with 'scan_limit_reached' for the complete list.
-4. For each failure, read the end of its log with job_logs(start=-100) and, \
+4. For each failure, find the errors of its log with job_find_errors, then \
+read the lines before them with job_logs(start=line - 50, limit=50): the \
+error is usually the consequence of what the board printed just before. When \
+no error was logged, read the end of the log with job_logs(start=-100) and, \
 when that is not enough, the lines before. Read job_definition to know what \
 was under test (the images, the firmware or kernel builds) and device_show \
 to know whether the device is still usable.
@@ -1145,14 +1148,18 @@ resource, like a download server or the network.
    When a device shows hardware or power failures, read its \
 device_dictionary(render=False): a wrong value (port, serial number, \
 command copied from another device) explains failures that the logs alone do \
-not.
+not. The dictionary may have changed since: job_config gives the device \
+configuration the failing job really ran with, and the configuration and \
+environment of its worker.
 7. When the window holds too few failures to tell, say so and widen it.
 
 Answer with one section per root cause (the jobs, device-types and devices \
 affected, what happened, the infrastructure or test verdict and why, how \
 confident you are), then a table of the devices ranked by failure rate and \
-the next steps. Do not change the instance: no job submission, cancellation or \
-configuration change without asking first."""
+the next steps. The next steps may propose to put the broken devices in \
+maintenance with device_update(health='MAINTENANCE', reason=...). Do not \
+change the instance: no job submission, cancellation, health or configuration \
+change without asking first."""
 
     @mcp.prompt()
     def device_dictionaries_review(
@@ -1196,7 +1203,9 @@ SD-mux ids, IP and MAC addresses.
 reset that never powers the board off, a command that only echoes.
 6. For each suspicious device, check with jobs_stats(since=10080{filters}) and \
 jobs_list(device=..., health='INCOMPLETE', since=10080, verbose=True) whether \
-it fails, and whether the logs show the wrong value in use.
+it fails, and whether the wrong value is in use: job_config gives the device \
+configuration a failing job really ran with, and its logs show the commands \
+that were run.
 
 Answer with a table of the findings ranked by severity: a bug causing \
 failures, a mistake not failing yet, probably deliberate, cosmetic. For each \
