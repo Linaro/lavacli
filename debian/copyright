@@ -3,9 +3,9 @@ Upstream-Name: lavacli
 Source: https://gitlab.com/lava/lavacli
 
 Files: *
-Copyright: 2017—2023 Linaro Limited
-           2017—2023 Remi Duraffort <remi.duraffort@linaro.org>
-License: AGPL-3.0
+Copyright: 2017—2026 Linaro Limited
+           2017—2026 Remi Duraffort <remi.duraffort@linaro.org>
+License: AGPL-3+
 
 Files: debian/*
 Copyright:
@@ -14,9 +14,10 @@ Copyright:
  2019 Steve McIntyre <93sam@debian.org>
  2019—2023 Rémi Duraffort <remi.duraffort@linaro.org>
  2019—2023 Antonio Terceiro <antonio.terceiro@linaro.org>
+ 2026 Qualcomm Technologies, Inc. and/or its subsidiaries
 License: MIT
 
-License: AGPL-3.0
+License: AGPL-3+
                     GNU AFFERO GENERAL PUBLIC LICENSE
                        Version 3, 19 November 2007
  .
