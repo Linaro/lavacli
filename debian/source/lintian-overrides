@@ -1,0 +1,2 @@
+# Upstream does not provide signed release tarballs.
+lavacli source: debian-watch-does-not-check-openpgp-signature [debian/watch]
