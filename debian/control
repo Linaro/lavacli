@@ -19,7 +19,6 @@ Build-Depends:
  python3-sphinx,
  python3-voluptuous,
  python3-zmq,
-X-Python-Version: >= 3.7
 Standards-Version: 4.7.4
 Homepage: https://gitlab.com/lava/lavacli
 Vcs-Git: https://salsa.debian.org/python-team/packages/lavacli.git
