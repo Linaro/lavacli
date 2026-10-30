@@ -3,7 +3,7 @@ Maintainer: Debian Python Team <team+python@tracker.debian.org>
 Uploaders:
  Remi Duraffort <remi.duraffort@linaro.org>,
  Andrej Shadura <andrewsh@debian.org>,
- Christopher Obbard <obbardc@debian.org>,
+ Christopher Obbard <chris.obbard@oss.qualcomm.com>,
 Section: admin
 Build-Depends:
  debhelper-compat (= 13),
