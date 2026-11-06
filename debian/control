@@ -12,6 +12,7 @@ Build-Depends:
  python3-aiohttp,
  python3-all,
  python3-jinja2,
+ python3-mcp <!nocheck>,
  python3-pytest <!nocheck>,
  python3-requests,
  python3-ruamel.yaml,
@@ -30,6 +31,8 @@ Depends:
  ${misc:Depends},
  ${python3:Depends},
  python3-zmq,
+Recommends:
+ python3-mcp,
 Description: LAVA XML-RPC command line interface
  LAVA is a continuous integration system for deploying operating
  systems onto physical and virtual hardware for running tests.
