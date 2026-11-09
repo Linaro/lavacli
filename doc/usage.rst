@@ -173,9 +173,11 @@ the same XML-RPC calls as every other lavacli command.
 The server provides tools to list and show jobs, device-types, devices and
 workers, to read the job queue, a job definition, the configuration files the
 dispatcher used to run a job, its logs or only the errors logged, a device-type
-template and health-check and a device dictionary, to validate a job definition
-without submitting it, to browse the results of a job (its suites, test cases
-and metadata), and to read the official LAVA documentation. The documentation
+template and health-check, a device dictionary and the configuration files of a
+worker, to list the device tags, to validate a job definition without
+submitting it, to browse the results of a job (its suites, test cases and
+metadata), to tell which LAVA version the instance runs and which user the
+server acts as, and to read the official LAVA documentation. The documentation
 is read from the markdown sources of the lava repository, at the tag of the
 release the instance runs when there is one, falling back to the development
 branch.
@@ -202,12 +204,12 @@ device-type or worker:
   configuration mistakes, like a command reaching the port of another device or
   a resource assigned to two devices.
 
-A few tools change the instance: submitting and canceling a job, setting a
-device-type template or health-check or a device dictionary, and updating the
-properties of a device or a worker (its health, description...). They are
-advertised as such in their MCP annotations, so that the client can ask for a
-confirmation before running them, while the other tools are flagged read-only.
-The tools act with the permissions of the token used by **--identity** or
+A few tools change the instance: submitting, resubmitting and canceling a job,
+setting a device-type template or health-check or a device dictionary, and
+updating the properties of a device-type, a device or a worker (its health,
+description...). They are advertised as such in their MCP annotations, so that
+the client can ask for a confirmation before running them, while the other tools
+are flagged read-only. The tools act with the permissions of the token used by **--identity** or
 **--uri**: give the server a token without the matching permissions to keep it
 read-only.
 

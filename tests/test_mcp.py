@@ -39,6 +39,7 @@ TOOLS = [
     "device_type_show",
     "device_type_template",
     "device_type_template_set",
+    "device_type_update",
     "device_types_list",
     "device_update",
     "devices_list",
@@ -50,6 +51,7 @@ TOOLS = [
     "job_find_errors",
     "job_logs",
     "job_metadata",
+    "job_resubmit",
     "job_results",
     "job_show",
     "job_submit",
@@ -58,6 +60,10 @@ TOOLS = [
     "jobs_list",
     "jobs_queue",
     "jobs_stats",
+    "system_info",
+    "tag_show",
+    "tags_list",
+    "worker_config",
     "worker_show",
     "worker_update",
     "workers_list",
@@ -1336,12 +1342,181 @@ def test_mcp_device_dictionary_set_refused(server):
     )
 
 
+@pytest.mark.parametrize(
+    "ret,job_ids", [(5678, ["5678"]), (["5678.0", "5678.1"], ["5678.0", "5678.1"])]
+)
+def test_mcp_job_resubmit(server, ret, job_ids):
+    started = server(
+        [
+            version(),
+            {"request": "scheduler.jobs.resubmit", "args": ("1234",), "ret": ret},
+        ]
+    )
+    answer = call(started["server"], "job_resubmit", job_id="1234")
+    assert json.loads(answer) == {"job_ids": job_ids}  # nosec
+
+
+def test_mcp_device_type_update(server):
+    started = server(
+        [
+            version(),
+            {
+                "request": "scheduler.device_types.update",
+                "args": ("qemu", None, False, None, 24, "hours", None),
+                "ret": None,
+            },
+        ]
+    )
+    assert "updated" in call(  # nosec
+        started["server"],
+        "device_type_update",
+        name="qemu",
+        display=False,
+        health_frequency=24,
+        health_denominator="hours",
+    )
+
+
+def test_mcp_device_type_update_invalid(server):
+    started = server([version()])
+    assert "invalid health_denominator 'days'" in call(  # nosec
+        started["server"], "device_type_update", name="qemu", health_denominator="days"
+    )
+    assert "positive" in call(  # nosec
+        started["server"], "device_type_update", name="qemu", health_frequency=0
+    )
+
+
+def test_mcp_worker_config(server):
+    started = server(
+        [
+            version(),
+            {
+                "request": "scheduler.workers.get_config",
+                "args": ("worker-01",),
+                "ret": xmlrpc.client.Binary(b"dispatcher_ip: 10.0.0.1\n"),
+            },
+            {
+                "request": "scheduler.workers.get_env",
+                "args": ("worker-01",),
+                "ret": "overrides: {}\n",
+            },
+            {
+                "request": "scheduler.workers.get_env_dut",
+                "args": ("worker-01",),
+                "ret": {"fault_code": 404},
+            },
+            {
+                "request": "scheduler.workers.show",
+                "args": ("worker-01",),
+                "ret": {"hostname": "worker-01"},
+            },
+        ]
+    )
+    answer = json.loads(call(started["server"], "worker_config", name="worker-01"))
+    assert answer == {  # nosec
+        "dispatcher": "dispatcher_ip: 10.0.0.1\n",
+        "env": "overrides: {}\n",
+        "env_dut": None,
+    }
+
+
+def test_mcp_worker_config_unknown_worker(server):
+    started = server(
+        [version()]
+        + [
+            {
+                "request": f"scheduler.workers.{getter}",
+                "args": ("nope",),
+                "ret": {"fault_code": 404},
+            }
+            for getter in ("get_config", "get_env", "get_env_dut")
+        ]
+        + [
+            {
+                "request": "scheduler.workers.show",
+                "args": ("nope",),
+                "ret": {"fault_code": 404},
+            }
+        ]
+    )
+    # Reported as an error, not as a worker without any file.
+    assert "fault string" in call(
+        started["server"], "worker_config", name="nope"
+    )  # nosec
+
+
+def test_mcp_worker_config_error(server):
+    started = server(
+        [
+            version(),
+            {
+                "request": "scheduler.workers.get_config",
+                "args": ("worker-01",),
+                "ret": {"fault_code": 403},
+            },
+        ]
+    )
+    assert "fault string" in call(  # nosec
+        started["server"], "worker_config", name="worker-01"
+    )
+
+
+def test_mcp_tags(server):
+    started = server(
+        [
+            version(),
+            {
+                "request": "scheduler.tags.list",
+                "args": (),
+                "ret": [{"name": "usb", "description": "USB stick"}],
+            },
+            {
+                "request": "scheduler.tags.show",
+                "args": ("usb",),
+                "ret": {
+                    "name": "usb",
+                    "description": "USB stick",
+                    "devices": ["qemu-01"],
+                },
+            },
+        ]
+    )
+    # A one-item list is answered as that item, like devices_list.
+    assert json.loads(call(started["server"], "tags_list")) == {  # nosec
+        "name": "usb",
+        "description": "USB stick",
+    }
+    assert json.loads(call(started["server"], "tag_show", name="usb")) == {  # nosec
+        "name": "usb",
+        "description": "USB stick",
+        "devices": ["qemu-01"],
+    }
+
+
+@pytest.mark.parametrize("user", ["admin", None])
+def test_mcp_system_info(server, user):
+    started = server(
+        [
+            version("2026.10"),
+            {"request": "system.whoami", "args": (), "ret": user},
+        ]
+    )
+    assert json.loads(call(started["server"], "system_info")) == {  # nosec
+        "instance": "lava.example.com",
+        "version": "2026.10",
+        "user": user,
+    }
+
+
 WRITE_TOOLS = [
     "device_dictionary_set",
     "device_type_health_check_set",
     "device_type_template_set",
+    "device_type_update",
     "device_update",
     "job_cancel",
+    "job_resubmit",
     "job_submit",
     "worker_update",
 ]

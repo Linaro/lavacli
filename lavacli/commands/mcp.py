@@ -85,9 +85,9 @@ the results to know which tests passed or failed. When a job is INCOMPLETE, one
 or multiple steps where not ran properly and the results may be incomplete or
 invalid.
 
-Most tools only read the instance. A few change it: job_submit, job_cancel,
-device_type_template_set, device_type_health_check_set, device_update,
-device_dictionary_set and worker_update.
+Most tools only read the instance. A few change it: job_submit, job_resubmit,
+job_cancel, device_type_template_set, device_type_health_check_set,
+device_type_update, device_update, device_dictionary_set and worker_update.
 
 A device-type template or a device dictionary is the configuration LAVA uses to
 run every job on the matching boards: read the current one and check the
@@ -611,6 +611,26 @@ def handle(proxy, options, config):
         rpc(proxy.scheduler.jobs.cancel, job_id)
         return f"job {job_id} canceled"
 
+    @mcp.tool(annotations=WRITE)
+    def job_resubmit(job_id: str) -> dict:
+        """Submit again the definition of an existing test job.
+
+        Use it to retry a job that failed because of the infrastructure: the
+        new job runs the very same definition, on any device of the
+        device-type. Follow it with job_show and job_logs.
+
+        Args:
+            job_id: Job id, e.g. '1234'
+
+        Returns:
+            'job_ids', the ids of the jobs that were created: one, or the
+            multinode job id for a multinode job.
+        """
+        job_ids = rpc(proxy.scheduler.jobs.resubmit, job_id)
+        if not isinstance(job_ids, list):
+            job_ids = [job_ids]
+        return {"job_ids": [str(job_id) for job_id in job_ids]}
+
     ###########
     # Results #
     ###########
@@ -828,6 +848,56 @@ def handle(proxy, options, config):
             return f"health-check of device-type '{name}' removed"
         return f"health-check of device-type '{name}' updated"
 
+    @mcp.tool(annotations=WRITE)
+    def device_type_update(
+        name: str,
+        description: str | None = None,
+        display: bool | None = None,
+        owners_only: bool | None = None,
+        health_frequency: int | None = None,
+        health_denominator: str | None = None,
+        health_disabled: bool | None = None,
+    ) -> str:
+        """Update the properties of one device-type.
+
+        Only the given properties are changed. Disabling the health-checks
+        stops LAVA from noticing a broken device: the devices keep taking
+        jobs and failing them.
+
+        Args:
+            name: Device-type name, e.g. 'qemu'
+            description: New description
+            display: Whether the device-type is shown in the web UI
+            owners_only: Whether the devices are only visible to their owners
+            health_frequency: Run a health-check every N hours or jobs, see
+                              'health_denominator'
+            health_denominator: Unit of 'health_frequency' — one of: hours,
+                                jobs
+            health_disabled: Stop running the health-checks of this
+                             device-type
+        """
+        if health_denominator is not None and health_denominator not in (
+            "hours",
+            "jobs",
+        ):
+            raise ToolError(
+                f"invalid health_denominator '{health_denominator}': "
+                "expected 'hours' or 'jobs'"
+            )
+        if health_frequency is not None and health_frequency <= 0:
+            raise ToolError("'health_frequency' should be a positive number")
+        rpc(
+            proxy.scheduler.device_types.update,
+            name,
+            description,
+            display,
+            owners_only,
+            health_frequency,
+            health_denominator,
+            health_disabled,
+        )
+        return f"device-type '{name}' updated"
+
     ###########
     # Devices #
     ###########
@@ -988,6 +1058,45 @@ def handle(proxy, options, config):
         worker.pop("token", None)
         return worker
 
+    @mcp.tool(annotations=READ_ONLY)
+    def worker_config(name: str) -> dict:
+        """Return the configuration files of one worker, as stored now.
+
+        These are the files the next jobs on the devices of this worker will
+        run with: compare them with job_config, the files a past job ran
+        with, to tell whether the worker configuration changed since.
+
+        Args:
+            name: Worker hostname, e.g. 'worker-01'
+
+        Returns:
+            'dispatcher' (the lava-dispatcher configuration), 'env' and
+            'env_dut' (the environment variables of the worker and of the
+            boards). A file the worker does not have is null.
+        """
+        getters = {
+            "dispatcher": "get_config",
+            "env": "get_env",
+            "env_dut": "get_env_dut",
+        }
+        files = {}
+        for key, getter in getters.items():
+            try:
+                files[key] = str(rpc(getattr(proxy.scheduler.workers, getter), name))
+            except ToolError as exc:
+                # A missing file is a 404, every other error is reported.
+                cause = exc.__cause__
+                if not (
+                    isinstance(cause, xmlrpc.client.Fault) and cause.faultCode == 404
+                ):
+                    raise
+                files[key] = None
+        # An unknown worker is a 404 as well: report it instead of three
+        # missing files.
+        if None in files.values():
+            rpc(proxy.scheduler.workers.show, name)
+        return files
+
     @mcp.tool(annotations=WRITE)
     def worker_update(
         name: str,
@@ -1033,6 +1142,55 @@ def handle(proxy, options, config):
                 if device["hostname"] in devices and device["current_job"] is not None
             }
         return answer
+
+    ########
+    # Tags #
+    ########
+    @mcp.tool(annotations=READ_ONLY)
+    def tags_list() -> list:
+        """List the device tags of the instance.
+
+        A tag marks a hardware feature of some devices of a device-type, like
+        a USB stick or a display. A job listing tags in its definition only
+        runs on a device carrying all of them: a job requiring a tag no idle
+        device carries waits in the queue.
+
+        Returns:
+            One entry per tag with its 'name' and 'description'.
+        """
+        return rpc(proxy.scheduler.tags.list)
+
+    @mcp.tool(annotations=READ_ONLY)
+    def tag_show(name: str) -> dict:
+        """Show one device tag and the devices carrying it.
+
+        Args:
+            name: Tag name, e.g. 'usb-stick'
+
+        Returns:
+            The 'name', 'description' and 'devices' (hostnames) of the tag.
+        """
+        return rpc(proxy.scheduler.tags.show, name)
+
+    ##########
+    # System #
+    ##########
+    @mcp.tool(annotations=READ_ONLY)
+    def system_info() -> dict:
+        """Tell which LAVA instance this server talks to, and as whom.
+
+        Call it when a tool is refused: the tools act with the permissions of
+        'user', and an anonymous user (null) can only read public data.
+
+        Returns:
+            'instance' (hostname), 'version' (the LAVA version it runs) and
+            'user' (the username the tools act as, null for anonymous).
+        """
+        return {
+            "instance": instance,
+            "version": config.get("server_version"),
+            "user": rpc(proxy.system.whoami),
+        }
 
     #################
     # Documentation #
