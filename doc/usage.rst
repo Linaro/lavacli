@@ -171,12 +171,14 @@ The instance is the one selected by **--identity** or **--uri**, reached over
 the same XML-RPC calls as every other lavacli command.
 
 The server provides tools to list and show jobs, device-types, devices and
-workers, to read the job queue, a job definition, its logs, a device-type
-template and health-check and a device dictionary, to browse the results of a
-job (its suites, test cases and metadata), and to read the official LAVA
-documentation. The documentation is read from the markdown sources of the lava
-repository, at the tag of the release the instance runs when there is one,
-falling back to the development branch.
+workers, to read the job queue, a job definition, the configuration files the
+dispatcher used to run a job, its logs or only the errors logged, a device-type
+template and health-check and a device dictionary, to validate a job definition
+without submitting it, to browse the results of a job (its suites, test cases
+and metadata), and to read the official LAVA documentation. The documentation
+is read from the markdown sources of the lava repository, at the tag of the
+release the instance runs when there is one, falling back to the development
+branch.
 
 The job list can be narrowed down to one device, device-type, worker,
 submitter or error type, on top of the state, health and time window the
@@ -201,11 +203,13 @@ device-type or worker:
   a resource assigned to two devices.
 
 A few tools change the instance: submitting and canceling a job, setting a
-device-type template or a device dictionary. They are advertised as
-such in their MCP annotations, so that the client can ask for a confirmation
-before running them, while the other tools are flagged read-only. The tools act
-with the permissions of the token used by **--identity** or **--uri**: give the
-server a token without the matching permissions to keep it read-only.
+device-type template or health-check or a device dictionary, and updating the
+properties of a device or a worker (its health, description...). They are
+advertised as such in their MCP annotations, so that the client can ask for a
+confirmation before running them, while the other tools are flagged read-only.
+The tools act with the permissions of the token used by **--identity** or
+**--uri**: give the server a token without the matching permissions to keep it
+read-only.
 
 This command requires the ``mcp`` python module, which is not installed by
 default:
