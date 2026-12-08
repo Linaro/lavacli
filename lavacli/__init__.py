@@ -134,7 +134,7 @@ def load_config(identity):
         with open(config_filename, encoding="utf-8") as f_conf:
             config = safe_yaml.load(f_conf.read())
         return config[identity]
-    except (FileNotFoundError, KeyError, TypeError):
+    except (KeyError, TypeError):
         return {}
 
 
@@ -238,7 +238,15 @@ def main():
     # Skip when not needed.
     if remaining[0] not in ["identities", "utils"] and not lab_validate:
         if uri is None:
-            config = load_config(options.identity)
+            try:
+                config = load_config(options.identity)
+            except FileNotFoundError as exc:
+                print(
+                    f"Configuration file '{exc.filename}' not found. "
+                    "Create it or pass the server URI with --uri.",
+                    file=sys.stderr,
+                )
+                return 1
             if config.get("uri") is None:
                 print("Unknown identity '%s'" % options.identity, file=sys.stderr)
                 return 1

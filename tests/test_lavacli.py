@@ -44,3 +44,14 @@ def test_lavacli_wrong_identity(setup, monkeypatch, capsys):
 
     assert main() == 1  # nosec
     assert capsys.readouterr()[1] == "Unknown identity 'bla'\n"  # nosec
+
+
+def test_lavacli_missing_config(monkeypatch, tmp_path, capsys):
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    monkeypatch.setattr(sys, "argv", ["lavacli", "devices", "list"])
+
+    assert main() == 1  # nosec
+    assert capsys.readouterr().err == (  # nosec
+        f"Configuration file '{tmp_path / 'lavacli.yaml'}' not found. "
+        "Create it or pass the server URI with --uri.\n"
+    )
