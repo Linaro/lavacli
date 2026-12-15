@@ -1,0 +1,37 @@
+{
+  "name": "lava",
+  "displayName": "LAVA",
+  "version": "3.2.0",
+  "description": "Query and drive a LAVA (Linaro Automated Validation Architecture) instance: jobs, logs, results, devices, device-types and workers, with failure triage prompts.",
+  "author": {
+    "name": "Rémi Duraffort",
+    "url": "https://gitlab.com/lava/lavacli"
+  },
+  "homepage": "https://lava.readthedocs.io/",
+  "repository": "https://gitlab.com/lava/lavacli",
+  "license": "AGPL-3.0-or-later",
+  "keywords": [
+    "lava",
+    "testing",
+    "ci",
+    "embedded",
+    "boards",
+    "linaro"
+  ],
+  "icon": "./.claude-plugin/icon.png",
+  "userConfig": {
+    "identity": {
+      "type": "string",
+      "title": "lavacli identity",
+      "description": "Name of the identity in ~/.config/lavacli.yaml that selects the LAVA instance and token (create one with 'lavacli identities add').",
+      "default": "default"
+    }
+  },
+  "network": {
+    "hosts": [
+      "gitlab.com",
+      "pypi.org",
+      "files.pythonhosted.org"
+    ]
+  }
+}
