@@ -167,6 +167,12 @@ LLM to LAVA via this MCP server:
     lavacli mcp
     lavacli mcp --transport streamable-http [--host <address>] [--port <port>]
 
+When listening on a loopback address (the default), the streamable-http server
+rejects the requests whose ``Host`` or ``Origin`` header is not a loopback one, to
+protect it from DNS rebinding attacks. There is no such check on any other
+address. The server never authenticates its clients, which act with your LAVA
+token: only listen on another address on a trusted network.
+
 The instance is the one selected by **--identity** or **--uri**, reached over
 the same XML-RPC calls as every other lavacli command.
 

@@ -65,7 +65,6 @@ def help_string():
 
 def create_server(options, instance):
     # Create the MCP server and return it with the arguments for run().
-    from mcp.server.transport_security import TransportSecuritySettings
     from mcp.server.mcpserver import MCPServer
 
     instructions = f"""Read and Write access to the LAVA instance at {instance}.
@@ -112,9 +111,6 @@ how to recognize them in the logs and how to fix them."""
             "host": options.host,
             "port": options.port,
             "streamable_http_path": "/",
-            "transport_security": TransportSecuritySettings(
-                enable_dns_rebinding_protection=False,
-            ),
         },
     )
 

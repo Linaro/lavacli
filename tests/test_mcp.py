@@ -149,8 +149,6 @@ def test_mcp_streamable_http(server):
         ["lavacli", "mcp", "--transport", "streamable-http", "--port", "8080"],
     )
     assert started["transport"] == "streamable-http"  # nosec
-    security = started["kwargs"].pop("transport_security")
-    assert security.enable_dns_rebinding_protection is False  # nosec
     assert started["kwargs"] == {  # nosec
         "host": "127.0.0.1",
         "port": 8080,
