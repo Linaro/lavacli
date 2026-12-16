@@ -66,7 +66,7 @@ def help_string():
 def create_server(options, instance):
     # Create the MCP server and return it with the arguments for run().
     from mcp.server.transport_security import TransportSecuritySettings
-    from mcp.server.fastmcp import FastMCP
+    from mcp.server.mcpserver import MCPServer
 
     instructions = f"""Read and Write access to the LAVA instance at {instance}.
 
@@ -103,17 +103,20 @@ To find out why a job is INCOMPLETE, or why its results are wrong, read the
 'user/advanced-tutorials/debugging-job' page: it lists the common failures,
 how to recognize them in the logs and how to fix them."""
 
-    server = FastMCP(
-        "lavacli",
-        instructions=instructions,
-        host=options.host,
-        port=options.port,
-        transport_security=TransportSecuritySettings(
-            enable_dns_rebinding_protection=False,
-        ),
+    server = MCPServer("lavacli", instructions=instructions, version=__version__)
+    if options.transport == "stdio":
+        return (server, {})
+    return (
+        server,
+        {
+            "host": options.host,
+            "port": options.port,
+            "streamable_http_path": "/",
+            "transport_security": TransportSecuritySettings(
+                enable_dns_rebinding_protection=False,
+            ),
+        },
     )
-    server.settings.streamable_http_path = "/"
-    return (server, {})
 
 
 def to_json(data):
@@ -155,7 +158,7 @@ def handle(proxy, options, config):
     # Imported here: the mcp module is an optional dependency, every other
     # lavacli command works without it.
     try:
-        from mcp.server.fastmcp.exceptions import ToolError
+        from mcp.server.mcpserver.exceptions import ToolError
         from mcp.types import ToolAnnotations
 
         mcp, run_args = create_server(options, instance)
@@ -164,7 +167,7 @@ def handle(proxy, options, config):
         # in a version this command cannot drive.
         print(
             f"Unable to start the MCP server: {exc}\n"
-            "The 'mcp' python module, version 1.x, is required by 'lavacli mcp'.\n"
+            "The 'mcp' python module, version 2.x, is required by 'lavacli mcp'.\n"
             "Install it with: pip install lavacli[mcp]",
             file=sys.stderr,
         )

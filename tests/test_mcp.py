@@ -72,15 +72,15 @@ TOOLS = [
 
 
 def server_class():
-    """Return the FastMCP class, skipping the test without the mcp module."""
-    pytest.importorskip("mcp.server.fastmcp")
-    from mcp.server.fastmcp import FastMCP
+    """Return the MCPServer class, skipping the test without the mcp module."""
+    pytest.importorskip("mcp")
+    from mcp.server.mcpserver import MCPServer
 
-    return FastMCP
+    return MCPServer
 
 
 def tool_error():
-    from mcp.server.fastmcp.exceptions import ToolError
+    from mcp.server.mcpserver.exceptions import ToolError
 
     return ToolError
 
@@ -113,12 +113,7 @@ def call(server, tool, /, **arguments):
         result = asyncio.run(server.call_tool(tool, arguments))
     except tool_error() as exc:
         return str(exc)
-    # mcp 1.x returns the content blocks (possibly with the structured
-    # output), mcp 2.x a CallToolResult.
-    content = getattr(result, "content", result)
-    if isinstance(content, tuple):
-        content = content[0]
-    return "".join(block.text for block in content if block.type == "text")
+    return "".join(block.text for block in result.content if block.type == "text")
 
 
 def version(value="2025.01"):
@@ -154,10 +149,13 @@ def test_mcp_streamable_http(server):
         ["lavacli", "mcp", "--transport", "streamable-http", "--port", "8080"],
     )
     assert started["transport"] == "streamable-http"  # nosec
-    # FastMCP takes the transport options in the constructor.
-    assert started["server"].settings.host == "127.0.0.1"  # nosec
-    assert started["server"].settings.port == 8080  # nosec
-    assert started["server"].settings.streamable_http_path == "/"  # nosec
+    security = started["kwargs"].pop("transport_security")
+    assert security.enable_dns_rebinding_protection is False  # nosec
+    assert started["kwargs"] == {  # nosec
+        "host": "127.0.0.1",
+        "port": 8080,
+        "streamable_http_path": "/",
+    }
 
 
 def test_mcp_devices_list(server):
@@ -1540,8 +1538,8 @@ def test_mcp_tools_annotations(server):
     tools = asyncio.run(started["server"].list_tools())
     for tool in tools:
         read_only = tool.name not in WRITE_TOOLS
-        assert tool.annotations.readOnlyHint is read_only  # nosec
-        assert tool.annotations.destructiveHint is not read_only  # nosec
+        assert tool.annotations.read_only_hint is read_only  # nosec
+        assert tool.annotations.destructive_hint is not read_only  # nosec
 
 
 PROMPTS = ["device_dictionaries_review", "devices_status"]
