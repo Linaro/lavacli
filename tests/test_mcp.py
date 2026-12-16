@@ -23,6 +23,7 @@ import json
 import re
 import sys
 import xmlrpc.client
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
@@ -126,6 +127,17 @@ def version(value="2025.01"):
 
 def logs_count(value, job_id="1234"):
     return {"request": "scheduler.jobs.logs_count", "args": (job_id,), "ret": value}
+
+
+def test_load_yaml_from_several_threads():
+    texts = [
+        "".join(f"- {{job: {job}, line: {line}}}\n" for line in range(100))
+        for job in range(8)
+    ]
+    with ThreadPoolExecutor(8) as executor:
+        loaded = list(executor.map(mcp_command.load_yaml, texts * 10))
+    expected = [[{"job": job, "line": line} for line in range(100)] for job in range(8)]
+    assert loaded == expected * 10  # nosec
 
 
 def test_mcp_tools(server):

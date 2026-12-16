@@ -41,6 +41,8 @@ from lavacli.utils import (
 # Jobs read at most by one filtered jobs_list call
 JOBS_SCAN_LIMIT = 5000
 
+_yaml_lock = threading.Lock()
+
 
 def configure_parser(parser, version):
     parser.add_argument(
@@ -129,9 +131,15 @@ def to_json(data):
     return data
 
 
+def load_yaml(text):
+    """Parse YAML, one thread at a time: the parser is shared."""
+    with _yaml_lock:
+        return safe_yaml.load(text)
+
+
 def to_cases(data, metadata):
     """Parse a YAML list of test cases, dropping the bulky metadata."""
-    cases = safe_yaml.load(str(data)) or []
+    cases = load_yaml(str(data)) or []
     if not metadata:
         for case in cases:
             case.pop("metadata", None)
@@ -475,7 +483,7 @@ def handle(proxy, options, config):
                 # Download the whole log and keep the requested lines from the
                 # end of the buffer.
                 finished, data = rpc(proxy.scheduler.jobs.logs, job_id, 0, None)
-                logs = safe_yaml.load(str(data)) or []
+                logs = load_yaml(str(data)) or []
                 total = len(logs)
                 start = max(0, total + start)
                 logs = logs[start : start + limit if limit else None]
@@ -488,7 +496,7 @@ def handle(proxy, options, config):
                     start,
                     start + limit if limit else None,
                 )
-                logs = safe_yaml.load(str(data)) or []
+                logs = load_yaml(str(data)) or []
         else:
             # Download the requested chunk
             finished, data = rpc(
@@ -497,7 +505,7 @@ def handle(proxy, options, config):
                 start,
                 start + limit if limit else None,
             )
-            logs = safe_yaml.load(str(data)) or []
+            logs = load_yaml(str(data)) or []
         answer = {
             "finished": finished,
             "start": start,
@@ -530,7 +538,7 @@ def handle(proxy, options, config):
         if limit < 0:
             raise ToolError("'limit' should be a positive number")
         _, data = rpc(proxy.scheduler.jobs.logs, job_id, 0, None)
-        logs = safe_yaml.load(str(data)) or []
+        logs = load_yaml(str(data)) or []
         errors = [
             {"line": index, **entry}
             for index, entry in enumerate(logs)
@@ -650,7 +658,7 @@ def handle(proxy, options, config):
             'job' it belongs to. Feed a name to job_results.
         """
         suites = rpc(proxy.results.get_testjob_suites_list_yaml, job_id)
-        return to_json(safe_yaml.load(str(suites)) or [])
+        return to_json(load_yaml(str(suites)) or [])
 
     @mcp.tool(annotations=READ_ONLY)
     def job_results(

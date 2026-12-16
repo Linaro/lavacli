@@ -26,6 +26,7 @@ navigation of the mkdocs configuration.
 
 import posixpath
 import re
+import threading
 from urllib.parse import quote
 
 import requests
@@ -62,6 +63,7 @@ LINK = re.compile(r"\]\(([^)\s]+\.md(?:#[^)\s]*)?)\)")
 # Only the navigation is needed: ignore the rest instead of failing.
 _yaml = YAML(typ="safe")
 _yaml.constructor.add_multi_constructor("", lambda loader, suffix, node: None)
+_yaml_lock = threading.Lock()
 
 # The documentation changes per release, not per minute: cache for the
 # lifetime of the process.
@@ -187,7 +189,9 @@ def pages(ref=DEFAULT_REF):
             else:
                 walk(value)
 
-    walk((_yaml.load(config) or {}).get("nav"))
+    with _yaml_lock:
+        data = _yaml.load(config)
+    walk((data or {}).get("nav"))
     if not found:
         raise ValueError("Empty documentation index")
     _pages_cache[resolved] = found
