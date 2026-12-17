@@ -1581,6 +1581,8 @@ def test_mcp_tools_annotations(server):
         read_only = tool.name not in WRITE_TOOLS
         assert tool.annotations.read_only_hint is read_only  # nosec
         assert tool.annotations.destructive_hint is not read_only  # nosec
+        assert tool.title  # nosec
+        assert tool.annotations.title == tool.title  # nosec
 
 
 PROMPTS = ["device_dictionaries_review", "devices_status"]

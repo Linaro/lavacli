@@ -172,10 +172,26 @@ def handle(proxy, options, config):
     # Annotations tell the client what a tool does before it runs it, so that
     # it can ask the user about the few tools changing the instance and leave
     # the others alone.
-    READ_ONLY = ToolAnnotations(
-        readOnlyHint=True, destructiveHint=False, idempotentHint=True
-    )
-    WRITE = ToolAnnotations(readOnlyHint=False, destructiveHint=True)
+    def read_only(title):
+        """Arguments of mcp.tool() for a tool that only reads the instance."""
+        return {
+            "title": title,
+            "annotations": ToolAnnotations(
+                title=title,
+                readOnlyHint=True,
+                destructiveHint=False,
+                idempotentHint=True,
+            ),
+        }
+
+    def write(title):
+        """Arguments of mcp.tool() for a tool that changes the instance."""
+        return {
+            "title": title,
+            "annotations": ToolAnnotations(
+                title=title, readOnlyHint=False, destructiveHint=True
+            ),
+        }
 
     # The XML-RPC proxy is not reentrant while the server answers requests
     # from several threads.
@@ -198,7 +214,7 @@ def handle(proxy, options, config):
     ########
     # Jobs #
     ########
-    @mcp.tool(annotations=READ_ONLY)
+    @mcp.tool(**read_only("List jobs"))
     def jobs_list(
         state: str | None = None,
         health: str | None = None,
@@ -306,7 +322,7 @@ def handle(proxy, options, config):
             matches.append({"scan_limit_reached": True, "scanned": scanned})
         return matches
 
-    @mcp.tool(annotations=READ_ONLY)
+    @mcp.tool(**read_only("Job statistics"))
     def jobs_stats(
         since: int = 1440, device_type: str | None = None, worker: str | None = None
     ) -> list:
@@ -387,7 +403,7 @@ def handle(proxy, options, config):
             reverse=True,
         )
 
-    @mcp.tool(annotations=READ_ONLY)
+    @mcp.tool(**read_only("Show job"))
     def job_show(job_id: str) -> dict:
         """Show the details of one test job.
 
@@ -401,7 +417,7 @@ def handle(proxy, options, config):
         """
         return rpc(proxy.scheduler.jobs.show, job_id)
 
-    @mcp.tool(annotations=READ_ONLY)
+    @mcp.tool(**read_only("Job definition"))
     def job_definition(job_id: str) -> str:
         """Return the yaml definition submitted for one test job.
 
@@ -413,7 +429,7 @@ def handle(proxy, options, config):
         """
         return str(rpc(proxy.scheduler.jobs.definition, job_id))
 
-    @mcp.tool(annotations=READ_ONLY)
+    @mcp.tool(**read_only("Job configuration"))
     def job_config(job_id: str) -> dict:
         """Return the configuration files the dispatcher used to run one job.
 
@@ -434,7 +450,7 @@ def handle(proxy, options, config):
         names = ("definition", "device", "dispatcher", "env", "env_dut")
         return dict(zip(names, rpc(proxy.scheduler.jobs.configuration, job_id)))
 
-    @mcp.tool(annotations=READ_ONLY)
+    @mcp.tool(**read_only("Job logs"))
     def job_logs(job_id: str, start: int = 0, limit: int = 100) -> dict:
         """Return the logs of one test job.
 
@@ -515,7 +531,7 @@ def handle(proxy, options, config):
             answer["total"] = total
         return answer
 
-    @mcp.tool(annotations=READ_ONLY)
+    @mcp.tool(**read_only("Find job errors"))
     def job_find_errors(job_id: str, limit: int = 100) -> dict:
         """Return the errors logged by one test job.
 
@@ -549,7 +565,7 @@ def handle(proxy, options, config):
             "errors": to_json(errors[-limit:] if limit else errors),
         }
 
-    @mcp.tool(annotations=READ_ONLY)
+    @mcp.tool(**read_only("Validate job definition"))
     def job_validate(definition: str, strict: bool = False) -> dict:
         """Check a job definition against the schema of the instance.
 
@@ -570,7 +586,7 @@ def handle(proxy, options, config):
             return {"valid": True}
         return {"valid": False, "path": ret.get("path"), "msg": ret.get("msg")}
 
-    @mcp.tool(annotations=READ_ONLY)
+    @mcp.tool(**read_only("Job queue"))
     def jobs_queue(device_types: list[str] | None = None, limit: int = 25) -> list:
         """List the jobs waiting for a device to become available.
 
@@ -581,7 +597,7 @@ def handle(proxy, options, config):
         """
         return rpc(proxy.scheduler.jobs.queue, device_types or None, 0, limit)
 
-    @mcp.tool(annotations=WRITE)
+    @mcp.tool(**write("Submit job"))
     def job_submit(definition: str) -> dict:
         """Submit a new test job to the instance.
 
@@ -605,7 +621,7 @@ def handle(proxy, options, config):
             job_ids = [job_ids]
         return {"job_ids": [str(job_id) for job_id in job_ids]}
 
-    @mcp.tool(annotations=WRITE)
+    @mcp.tool(**write("Cancel job"))
     def job_cancel(job_id: str) -> str:
         """Cancel one test job.
 
@@ -618,7 +634,7 @@ def handle(proxy, options, config):
         rpc(proxy.scheduler.jobs.cancel, job_id)
         return f"job {job_id} canceled"
 
-    @mcp.tool(annotations=WRITE)
+    @mcp.tool(**write("Resubmit job"))
     def job_resubmit(job_id: str) -> dict:
         """Submit again the definition of an existing test job.
 
@@ -641,7 +657,7 @@ def handle(proxy, options, config):
     ###########
     # Results #
     ###########
-    @mcp.tool(annotations=READ_ONLY)
+    @mcp.tool(**read_only("Job test suites"))
     def job_suites(job_id: str) -> list:
         """List the test suites of one finished test job.
 
@@ -659,7 +675,7 @@ def handle(proxy, options, config):
         suites = rpc(proxy.results.get_testjob_suites_list_yaml, job_id)
         return to_json(load_yaml(str(suites)) or [])
 
-    @mcp.tool(annotations=READ_ONLY)
+    @mcp.tool(**read_only("Job results"))
     def job_results(
         job_id: str,
         suite: str | None = None,
@@ -729,7 +745,7 @@ def handle(proxy, options, config):
             "results": page,
         }
 
-    @mcp.tool(annotations=READ_ONLY)
+    @mcp.tool(**read_only("Job metadata"))
     def job_metadata(job_id: str) -> dict:
         """Return the metadata of one test job.
 
@@ -745,7 +761,7 @@ def handle(proxy, options, config):
     ################
     # Device types #
     ################
-    @mcp.tool(annotations=READ_ONLY)
+    @mcp.tool(**read_only("List device-types"))
     def device_types_list(all_device_types: bool = False) -> list:
         """List the device-types of the instance.
 
@@ -762,7 +778,7 @@ def handle(proxy, options, config):
         """
         return rpc(proxy.scheduler.device_types.list, all_device_types)
 
-    @mcp.tool(annotations=READ_ONLY)
+    @mcp.tool(**read_only("Show device-type"))
     def device_type_show(name: str) -> dict:
         """Show the details of one device-type.
 
@@ -775,7 +791,7 @@ def handle(proxy, options, config):
         """
         return rpc(proxy.scheduler.device_types.show, name)
 
-    @mcp.tool(annotations=READ_ONLY)
+    @mcp.tool(**read_only("Device-type devices"))
     def device_type_devices(name: str, health: str | None = None) -> list:
         """List the devices of one device-type.
 
@@ -786,7 +802,7 @@ def handle(proxy, options, config):
         """
         return rpc(proxy.scheduler.device_types.devices, name, health)
 
-    @mcp.tool(annotations=READ_ONLY)
+    @mcp.tool(**read_only("Device-type template"))
     def device_type_template(name: str) -> str:
         """Return the jinja2 template of one device-type.
 
@@ -804,7 +820,7 @@ def handle(proxy, options, config):
         """
         return str(rpc(proxy.scheduler.device_types.get_template, name))
 
-    @mcp.tool(annotations=WRITE)
+    @mcp.tool(**write("Set device-type template"))
     def device_type_template_set(name: str, template: str) -> str:
         """Replace the jinja2 template of one device-type.
 
@@ -819,7 +835,7 @@ def handle(proxy, options, config):
         rpc(proxy.scheduler.device_types.set_template, name, template)
         return f"template of device-type '{name}' updated"
 
-    @mcp.tool(annotations=READ_ONLY)
+    @mcp.tool(**read_only("Device-type health-check"))
     def device_type_health_check(name: str) -> str:
         """Return the health-check job definition of one device-type.
 
@@ -834,7 +850,7 @@ def handle(proxy, options, config):
         """
         return str(rpc(proxy.scheduler.device_types.get_health_check, name))
 
-    @mcp.tool(annotations=WRITE)
+    @mcp.tool(**write("Set device-type health-check"))
     def device_type_health_check_set(name: str, definition: str) -> str:
         """Replace the health-check job definition of one device-type.
 
@@ -855,7 +871,7 @@ def handle(proxy, options, config):
             return f"health-check of device-type '{name}' removed"
         return f"health-check of device-type '{name}' updated"
 
-    @mcp.tool(annotations=WRITE)
+    @mcp.tool(**write("Update device-type"))
     def device_type_update(
         name: str,
         description: str | None = None,
@@ -908,7 +924,7 @@ def handle(proxy, options, config):
     ###########
     # Devices #
     ###########
-    @mcp.tool(annotations=READ_ONLY)
+    @mcp.tool(**read_only("List devices"))
     def devices_list(all_devices: bool = False) -> list:
         """List the devices of the instance.
 
@@ -924,7 +940,7 @@ def handle(proxy, options, config):
         """
         return rpc(proxy.scheduler.devices.list, all_devices)
 
-    @mcp.tool(annotations=READ_ONLY)
+    @mcp.tool(**read_only("Show device"))
     def device_show(name: str) -> dict:
         """Show the details of one device.
 
@@ -937,7 +953,7 @@ def handle(proxy, options, config):
         """
         return rpc(proxy.scheduler.devices.show, name)
 
-    @mcp.tool(annotations=WRITE)
+    @mcp.tool(**write("Update device"))
     def device_update(
         name: str,
         health: str | None = None,
@@ -995,7 +1011,7 @@ def handle(proxy, options, config):
             answer["current_job"] = device["current_job"]
         return answer
 
-    @mcp.tool(annotations=READ_ONLY)
+    @mcp.tool(**read_only("Device dictionary"))
     def device_dictionary(name: str, render: bool = True) -> str:
         """Return the device dictionary of one device.
 
@@ -1011,7 +1027,7 @@ def handle(proxy, options, config):
         """
         return str(rpc(proxy.scheduler.devices.get_dictionary, name, render, None))
 
-    @mcp.tool(annotations=WRITE)
+    @mcp.tool(**write("Set device dictionary"))
     def device_dictionary_set(name: str, config: str) -> str:
         """Replace the device dictionary of one device.
 
@@ -1033,7 +1049,7 @@ def handle(proxy, options, config):
     ###########
     # Workers #
     ###########
-    @mcp.tool(annotations=READ_ONLY)
+    @mcp.tool(**read_only("List workers"))
     def workers_list(all_workers: bool = False) -> list:
         """List the workers of the instance.
 
@@ -1048,7 +1064,7 @@ def handle(proxy, options, config):
             return rpc(proxy.scheduler.workers.list, all_workers)
         return rpc(proxy.scheduler.workers.list)
 
-    @mcp.tool(annotations=READ_ONLY)
+    @mcp.tool(**read_only("Show worker"))
     def worker_show(name: str) -> dict:
         """Show the details of one worker.
 
@@ -1065,7 +1081,7 @@ def handle(proxy, options, config):
         worker.pop("token", None)
         return worker
 
-    @mcp.tool(annotations=READ_ONLY)
+    @mcp.tool(**read_only("Worker configuration"))
     def worker_config(name: str) -> dict:
         """Return the configuration files of one worker, as stored now.
 
@@ -1104,7 +1120,7 @@ def handle(proxy, options, config):
             rpc(proxy.scheduler.workers.show, name)
         return files
 
-    @mcp.tool(annotations=WRITE)
+    @mcp.tool(**write("Update worker"))
     def worker_update(
         name: str,
         health: str | None = None,
@@ -1153,7 +1169,7 @@ def handle(proxy, options, config):
     ########
     # Tags #
     ########
-    @mcp.tool(annotations=READ_ONLY)
+    @mcp.tool(**read_only("List tags"))
     def tags_list() -> list:
         """List the device tags of the instance.
 
@@ -1167,7 +1183,7 @@ def handle(proxy, options, config):
         """
         return rpc(proxy.scheduler.tags.list)
 
-    @mcp.tool(annotations=READ_ONLY)
+    @mcp.tool(**read_only("Show tag"))
     def tag_show(name: str) -> dict:
         """Show one device tag and the devices carrying it.
 
@@ -1182,7 +1198,7 @@ def handle(proxy, options, config):
     ##########
     # System #
     ##########
-    @mcp.tool(annotations=READ_ONLY)
+    @mcp.tool(**read_only("System information"))
     def system_info() -> dict:
         """Tell which LAVA instance this server talks to, and as whom.
 
@@ -1207,7 +1223,7 @@ def handle(proxy, options, config):
     # parsed version drops the '.devNNNN' suffix of development builds.
     doc_ref = docs.ref_for_version(config.get("server_version"))
 
-    @mcp.tool(annotations=READ_ONLY)
+    @mcp.tool(**read_only("List documentation pages"))
     def documentation_list() -> dict[str, str]:
         """List the pages of the official LAVA documentation.
 
@@ -1222,7 +1238,7 @@ def handle(proxy, options, config):
         except (OSError, ValueError) as exc:
             raise ToolError(f"unable to list the documentation: {exc}") from exc
 
-    @mcp.tool(annotations=READ_ONLY)
+    @mcp.tool(**read_only("Fetch documentation page"))
     def documentation_fetch(page: str) -> str:
         """Download one page of the official LAVA documentation, as markdown.
 
