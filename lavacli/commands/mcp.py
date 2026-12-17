@@ -63,7 +63,7 @@ def help_string():
     return "start a MCP server"
 
 
-def create_server(options, instance):
+def create_server(options, instance, setup_error=None):
     # Create the MCP server and return it with the arguments for run().
     from mcp.server.mcpserver import MCPServer
 
@@ -101,6 +101,13 @@ documentation before guessing how a field or a job definition works.
 To find out why a job is INCOMPLETE, or why its results are wrong, read the
 'user/advanced-tutorials/debugging-job' page: it lists the common failures,
 how to recognize them in the logs and how to fix them."""
+    if setup_error is not None:
+        instructions += f"""
+
+lavacli is not set up, every tool using the instance fails with: {setup_error}
+Tell the user to create an identity with 'lavacli identities add' (see
+'lavacli identities add --help') and to reconnect this server. The
+documentation tools still work."""
 
     server = MCPServer("lavacli", instructions=instructions, version=__version__)
     if options.transport == "stdio":
@@ -157,7 +164,7 @@ def handle(proxy, options, config):
         from mcp.server.mcpserver.exceptions import ToolError
         from mcp.types import ToolAnnotations
 
-        mcp, run_args = create_server(options, instance)
+        mcp, run_args = create_server(options, instance, config.get("setup_error"))
     except ImportError as exc:
         # Report the real import error: the module is sometimes installed but
         # in a version this command cannot drive.
@@ -168,6 +175,19 @@ def handle(proxy, options, config):
             file=sys.stderr,
         )
         return 1
+
+    if "setup_error" in config:
+
+        class Unconfigured:
+            """Stand-in for the proxy: every XML-RPC call reports the setup error."""
+
+            def __getattr__(self, name):
+                return self
+
+            def __call__(self, *args):
+                raise ToolError(config["setup_error"])
+
+        proxy = Unconfigured()
 
     # Annotations tell the client what a tool does before it runs it, so that
     # it can ask the user about the few tools changing the instance and leave

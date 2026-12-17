@@ -795,7 +795,7 @@ def test_mcp_documentation_error(server, monkeypatch):
 
 
 def test_mcp_without_the_mcp_module(setup, monkeypatch, capsys):
-    def create_server(options, instance):
+    def create_server(options, instance, setup_error=None):
         raise ImportError("No module named 'mcp'")
 
     monkeypatch.setattr(mcp_command, "create_server", create_server)
@@ -1645,3 +1645,36 @@ def test_mcp_prompt_device_dictionaries_review(server):
     )
     assert "device_type_devices(name='juno')" in text  # nosec
     assert "worker_show(name='w4')" in text  # nosec
+
+
+def test_mcp_missing_config(server, monkeypatch, tmp_path):
+    """Without configuration, the server starts and its tools report why."""
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "empty"))
+    started = server([])
+    message = (
+        f"Configuration file '{tmp_path / 'empty' / 'lavacli.yaml'}' not found. "
+        "Create it or pass the server URI with --uri."
+    )
+    assert message in started["server"].instructions  # nosec
+    assert call(started["server"], "devices_list") == (  # nosec
+        f"Error executing tool devices_list: {message}"
+    )
+    assert call(started["server"], "job_show", job_id="1") == (  # nosec
+        f"Error executing tool job_show: {message}"
+    )
+
+
+def test_mcp_unknown_identity(server):
+    started = server([], ["lavacli", "--identity", "missing", "mcp"])
+    assert "Unknown identity 'missing'" in started["server"].instructions  # nosec
+    assert call(started["server"], "workers_list") == (  # nosec
+        "Error executing tool workers_list: Unknown identity 'missing'"
+    )
+
+
+def test_mcp_setup_error_keeps_documentation(server, monkeypatch, tmp_path):
+    """The documentation tools do not need the instance."""
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "empty"))
+    monkeypatch.setattr(docs, "pages", lambda ref: {"index": "LAVA"})
+    started = server([])
+    assert "LAVA" in call(started["server"], "documentation_list")  # nosec

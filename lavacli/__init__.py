@@ -125,6 +125,60 @@ class RequestsTransport(xmlrpc.client.Transport):
         return u.close()
 
 
+class SetupError(Exception):
+    """lavacli is not configured or cannot reach the instance."""
+
+
+def connect(options, config):
+    """Connect to the instance, filling config, and return (uri, proxy, version)."""
+    uri = options.uri
+    if uri is None:
+        try:
+            config.update(load_config(options.identity))
+        except FileNotFoundError as exc:
+            raise SetupError(
+                f"Configuration file '{exc.filename}' not found. "
+                "Create it or pass the server URI with --uri."
+            ) from exc
+        if config.get("uri") is None:
+            raise SetupError("Unknown identity '%s'" % options.identity)
+        username = config.get("username")
+        token = config.get("token")
+        if username is not None and token is not None:
+            p = urlparse(config["uri"])
+            path = "" if p.path == "/" else p.path
+            uri = f"{p.scheme}://{username}:{token}@{p.netloc}{path}"
+        else:
+            p = urlparse(config["uri"])
+            path = "" if p.path == "/" else p.path
+            uri = f"{p.scheme}://{p.netloc}{path}"
+    else:
+        p = urlparse(uri)
+        path = "" if p.path == "/" else p.path
+        uri = f"{p.scheme}://{p.netloc}{path}"
+
+    try:
+        # Create the Transport object
+        parsed_uri = urlparse(uri)
+        transport = RequestsTransport(
+            parsed_uri.scheme,
+            config.get("proxy"),
+            config.get("timeout", 20.0),
+            config.get("verify_ssl_cert", True),
+        )
+        # allow_none is True because the server does support it
+        proxy = xmlrpc.client.ServerProxy(uri, allow_none=True, transport=transport)
+        version = proxy.system.version()
+    except (OSError, xmlrpc.client.Error) as exc:
+        raise SetupError(f"Unable to connect: {exc2str(exc, options.uri)}") from exc
+
+    # Keep the version string: parse_version drops the '.devNNNN' suffix
+    # of development builds.
+    config["server_version"] = str(version)
+    # Parse version
+    return uri, proxy, parse_version(version)
+
+
 def load_config(identity):
     # Build the path to the configuration file
     config_dir = os.environ.get("XDG_CONFIG_HOME", "~/.config")
@@ -237,55 +291,15 @@ def main():
         lab_validate = True
     # Skip when not needed.
     if remaining[0] not in ["identities", "utils"] and not lab_validate:
-        if uri is None:
-            try:
-                config = load_config(options.identity)
-            except FileNotFoundError as exc:
-                print(
-                    f"Configuration file '{exc.filename}' not found. "
-                    "Create it or pass the server URI with --uri.",
-                    file=sys.stderr,
-                )
-                return 1
-            if config.get("uri") is None:
-                print("Unknown identity '%s'" % options.identity, file=sys.stderr)
-                return 1
-            username = config.get("username")
-            token = config.get("token")
-            if username is not None and token is not None:
-                p = urlparse(config["uri"])
-                path = "" if p.path == "/" else p.path
-                uri = f"{p.scheme}://{username}:{token}@{p.netloc}{path}"
-            else:
-                p = urlparse(config["uri"])
-                path = "" if p.path == "/" else p.path
-                uri = f"{p.scheme}://{p.netloc}{path}"
-        else:
-            p = urlparse(uri)
-            path = "" if p.path == "/" else p.path
-            uri = f"{p.scheme}://{p.netloc}{path}"
-
         try:
-            # Create the Transport object
-            parsed_uri = urlparse(uri)
-            transport = RequestsTransport(
-                parsed_uri.scheme,
-                config.get("proxy"),
-                config.get("timeout", 20.0),
-                config.get("verify_ssl_cert", True),
-            )
-            # allow_none is True because the server does support it
-            proxy = xmlrpc.client.ServerProxy(uri, allow_none=True, transport=transport)
-            version = proxy.system.version()
-        except (OSError, xmlrpc.client.Error) as exc:
-            print(f"Unable to connect: {exc2str(exc, options.uri)}", file=sys.stderr)
-            return 1
-
-        # Keep the version string: parse_version drops the '.devNNNN' suffix
-        # of development builds.
-        config["server_version"] = str(version)
-        # Parse version
-        version = parse_version(version)
+            uri, proxy, version = connect(options, config)
+        except SetupError as exc:
+            # MCP clients only show a closed connection when the server exits:
+            # 'lavacli mcp' starts anyway and reports the error in its tools.
+            if remaining[0] != "mcp":
+                print(exc, file=sys.stderr)
+                return 1
+            config["setup_error"] = str(exc)
     config["version"] = version
 
     # Parse the command line
