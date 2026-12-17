@@ -94,8 +94,10 @@ then
   gbp dch --ignore-branch --new-version="$TAG-1" --release --commit --commit-msg="Prepare for release v$TAG"
   echo "* lavacli/__about__.py version"
   read
-  edit lavacli/__about__.py
-  git commit --amend lavacli/__about__.py --message="Prepare for release v$TAG"
+  sed -i "s#__version__ = \".*\"#__version__ = \"$TAG\"#" lavacli/__about__.py
+  sed -i "s#\"version\": \".*\"#\"version\": \"$TAG\"#" plugin/.claude-plugin/plugin.json plugin/plugin.json
+  sed -i "s#\"lavacli\[mcp\]>=.*\"#\"lavacli[mcp]>=$TAG\"#" plugin/.mcp.json plugin/mcp.json
+  git commit --amend lavacli/__about__.py plugin/ --message="Prepare for release v$TAG"
   echo "* git tag"
   read
   git tag --annotate --sign "v$TAG"
