@@ -760,7 +760,7 @@ wheels = [
 ]
 
 [[package]]
-name = "lava-claude-plugin"
+name = "lava-agent-plugin"
 version = "3.2.0"
 source = { virtual = "." }
 dependencies = [
