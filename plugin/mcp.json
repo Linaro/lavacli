@@ -8,7 +8,7 @@
         "--no-config",
         "--no-python-downloads",
         "--from",
-        "lavacli[mcp]>=3.3.0",
+        "lavacli[mcp]>=3.4.0",
         "lavacli",
         "mcp"
       ]

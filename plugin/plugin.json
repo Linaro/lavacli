@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "lava",
-  "version": "3.3.0",
+  "version": "3.4.0",
   "description": "Query and drive a LAVA (Linaro Automation and Validation Architecture) instance: jobs, logs, results, devices, device-types and workers, with failure triage prompts.",
   "author": {
     "name": "Rémi Duraffort",
