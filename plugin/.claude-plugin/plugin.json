@@ -1,7 +1,7 @@
 {
   "name": "lava",
   "displayName": "LAVA",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "description": "Query and drive a LAVA (Linaro Automation and Validation Architecture) instance: jobs, logs, results, devices, device-types and workers, with failure triage prompts.",
   "author": {
     "name": "Rémi Duraffort",

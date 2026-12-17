@@ -6,7 +6,7 @@
         "--no-config",
         "--no-python-downloads",
         "--from",
-        "lavacli[mcp]>=3.2.0",
+        "lavacli[mcp]>=3.3.0",
         "lavacli",
         "--identity",
         "${user_config.identity}",
