@@ -49,9 +49,9 @@ The same folder is a plugin for several agents:
 
 ## What it runs and what data it sends
 
-- At startup it runs `uv run` in the plugin folder, which downloads `lavacli`
-  and its locked dependencies (`uv.lock`) from PyPI (`pypi.org`,
-  `files.pythonhosted.org`).
+- At startup it runs `uvx`, which downloads `lavacli` (3.2.0 or later) and
+  its dependencies from PyPI (`pypi.org`, `files.pythonhosted.org`), then
+  caches them.
 - It reads `~/.config/lavacli.yaml` to get the instance URL, username and
   token. The token is only sent to your LAVA instance. It is never passed to
   the AI Agent: the server only tells the AI Agent the instance hostname.

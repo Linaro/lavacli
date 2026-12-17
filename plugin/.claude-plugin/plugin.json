@@ -16,7 +16,7 @@
     "ci",
     "embedded",
     "boards",
-    "linaro",
+    "linaro"
   ],
   "icon": "./.claude-plugin/icon.png",
   "userConfig": {

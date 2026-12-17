@@ -3,18 +3,12 @@
   "mcpServers": {
     "lava": {
       "type": "stdio",
-      "command": "uv",
+      "command": "uvx",
       "args": [
-        "run",
-        "--directory",
-        "${PLUGIN_ROOT}",
-        "--project",
-        "${PLUGIN_ROOT}",
-        "--frozen",
-        "--isolated",
-        "--no-dev",
         "--no-config",
         "--no-python-downloads",
+        "--from",
+        "lavacli[mcp]>=3.2.0",
         "lavacli",
         "mcp"
       ]
