@@ -26,12 +26,5 @@
       "description": "Name of the identity in ~/.config/lavacli.yaml that selects the LAVA instance and token (create one with 'lavacli identities add').",
       "default": "default"
     }
-  },
-  "network": {
-    "hosts": [
-      "gitlab.com",
-      "pypi.org",
-      "files.pythonhosted.org"
-    ]
   }
 }

@@ -36,6 +36,29 @@ your LAVA token: use a token without write permissions to keep it read-only.
 3. Install the plugin. When asked, give the identity name (`default` by
    default).
 
+## Examples
+
+- "List the jobs that failed on my LAVA instance in the last 24 hours and group
+  them by error."
+- "Why did job 1234 fail? Show me the relevant part of the log."
+- "Which devices are offline or failing their health-checks, and why?"
+- "Validate this job definition and fix the errors." (with a job definition
+  attached or pasted)
+- "Review the device dictionaries of the `qemu` device-type for mistakes."
+
+## Troubleshooting
+
+- **The server does not start**: check that `uv` is installed and on the
+  `PATH`, and that `uvx lavacli --version` works.
+- **"Unknown identity"**: the identity given at install time is not in
+  `~/.config/lavacli.yaml`. List the identities with
+  `uvx lavacli identities list` and add one with `lavacli identities add`.
+- **Authentication or permission errors**: check the token with
+  `uvx lavacli --identity <name> system whoami`. Tools that change the
+  instance need a token with write permissions.
+- **Anything else**: run `uvx lavacli --identity <name> mcp` in a terminal to
+  see the server errors.
+
 ## Supported agents
 
 The same folder is a plugin for several agents:
@@ -47,7 +70,11 @@ The same folder is a plugin for several agents:
   `mcp.json`. They have no install-time settings, so the server uses the
   `default` identity.
 
-## What it runs and what data it sends
+## Privacy policy
+
+This section is the privacy policy of the plugin.
+
+### What it runs and what data it sends
 
 - At startup it runs `uvx`, which downloads `lavacli` (3.2.0 or later) and
   its dependencies from PyPI (`pypi.org`, `files.pythonhosted.org`), then
@@ -61,6 +88,21 @@ The same folder is a plugin for several agents:
   `lava/lava` project on `gitlab.com`.
 
 No other data is collected, stored or sent anywhere else.
+
+### Retention
+
+The plugin and lavacli store nothing themselves: no logs, no analytics and no
+copy of the requests or answers. What your LAVA instance records about your
+requests (jobs you submit, access logs) is governed by the policy of whoever
+runs that instance. Downloads from PyPI and `gitlab.com` are subject to the
+privacy policies of those services.
+
+## Support
+
+- Bugs, questions and feature requests:
+  <https://gitlab.com/lava/lavacli/-/issues>
+- Security issues: open a **confidential** issue on the same tracker, so that
+  only the maintainers can read it.
 
 ## License
 
