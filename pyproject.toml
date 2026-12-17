@@ -49,7 +49,7 @@ dependencies = [
     "ruamel.yaml",
     "voluptuous",
 ]
-optional-dependencies.mcp = ["mcp>=2,<3"]
+optional-dependencies.mcp = ["mcp>=2.2,<3"]
 
 [project.urls]
 Homepage = "https://gitlab.com/lava/lavacli"

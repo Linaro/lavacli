@@ -226,7 +226,7 @@ default:
 
     pip install lavacli[mcp]
 
-Only the 2.x series of the ``mcp`` module is supported.
+Only the 2.x series of the ``mcp`` module, from 2.2.0, is supported.
 
 Results
 =======
