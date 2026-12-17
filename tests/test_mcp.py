@@ -697,6 +697,49 @@ def test_mcp_fault(server):
     )  # nosec
 
 
+def client_call(server, tool, /, **arguments):
+    """Call one tool through a client, as an LLM would."""
+    from mcp import Client
+
+    async def run():
+        async with Client(server) as client:
+            return await client.call_tool(tool, arguments)
+
+    result = asyncio.run(run())
+    return result.is_error, "".join(block.text for block in result.content)
+
+
+def test_mcp_client_sees_the_connection_errors(server):
+    error = xmlrpc.client.ProtocolError(
+        "https://lava.example.com/RPC2", 500, "Connection refused", ""
+    )
+    started = server(
+        [
+            version(),
+            {"request": "scheduler.workers.show", "args": ("w1",), "ret": error},
+        ]
+    )
+    is_error, text = client_call(started["server"], "worker_show", name="w1")
+    assert is_error  # nosec
+    assert "Connection refused" in text  # nosec
+
+
+def test_mcp_client_does_not_see_the_unexpected_errors(server):
+    started = server(
+        [
+            version(),
+            {
+                "request": "scheduler.workers.show",
+                "args": ("w1",),
+                "ret": KeyError("private detail"),
+            },
+        ]
+    )
+    is_error, text = client_call(started["server"], "worker_show", name="w1")
+    assert is_error  # nosec
+    assert text == "Error executing tool worker_show"  # nosec
+
+
 def test_mcp_documentation(server, monkeypatch):
     refs = []
 
