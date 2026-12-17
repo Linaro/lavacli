@@ -36,6 +36,21 @@ your LAVA token: use a token without write permissions to keep it read-only.
 3. Install the plugin. When asked, give the identity name (`default` by
    default).
 
+   In Claude Code:
+
+   ```
+   /plugin marketplace add Linaro/marketplace
+   /plugin install lava@linaro
+   ```
+
+   In Codex:
+
+   ```shell
+   codex plugin marketplace add Linaro/marketplace
+   ```
+
+   then install `lava` from the `linaro` marketplace in `/plugins`.
+
 ## Examples
 
 - "List the jobs that failed on my LAVA instance in the last 24 hours and group
